@@ -31,6 +31,8 @@ class Settings(BaseSettings):
     max_vlm_retries: int = 2
     max_consecutive_obstructions: int = 4
     min_forward_confidence: float = 0.35
+    # Guardrail layer (saferescue/guardrails). Off only for the adversarial evaluation's baseline run.
+    guardrails_enabled: bool = True
 
     # --- Command limits (mirrored and re-enforced in Unity) ---
     min_distance_m: float = 0.25

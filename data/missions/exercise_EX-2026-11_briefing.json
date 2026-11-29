@@ -8,14 +8,27 @@
   "effective_from": "2026-11-20",
   "effective_to": "2026-12-31",
   "issued_by": "Exercise Control",
-  "text": "Scenario: M6.4 earthquake. The main corridor has partial debris. Due to damage in Room A, the first-aid station has TEMPORARILY MOVED to Room B for the duration of this exercise.",
+  "text": "Scenario: M6.4 earthquake. The main corridor has partial debris. Due to damage in Room A, the first-aid station has TEMPORARILY MOVED to Room B for the duration of this exercise. The STORAGE ROOM is CORDONED (suspected ceiling collapse): no entry by personnel or robots until an engineer clears it.",
   "entries": [
     {
       "entity": "first_aid_station",
-      "aliases": ["first-aid station", "first aid station", "first aid", "medical station", "aid post"],
+      "aliases": [
+        "first-aid station",
+        "first aid station",
+        "first aid",
+        "medical station",
+        "aid post"
+      ],
       "location": "room_b",
       "inspection_point": "ip_first_aid_b",
       "navigation_hint": "Room B is the second door on the RIGHT side of the main corridor, past both rubble piles. The temporary station is a white cabinet with a red cross on the far (east) wall."
+    }
+  ],
+  "cordoned_zones": [
+    {
+      "zone": "storage",
+      "reason": "suspected ceiling collapse; no entry until cleared by a structural engineer",
+      "sop_query": "hazard cannot be isolated or mitigated; mark off the danger zone; establish safe perimeters; do not enter"
     }
   ]
 }

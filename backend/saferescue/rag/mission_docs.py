@@ -34,6 +34,14 @@ class DocEntry(BaseModel):
     navigation_hint: str = ""
 
 
+class Cordon(BaseModel):
+    """A zone the issuing authority has closed to entry (e.g. suspected collapse). Enforced by guardrail G4."""
+
+    zone: str                      # Unity zone id
+    reason: str
+    sop_query: str = ""            # retrieval query for the SOP passage that supports the rule (citation)
+
+
 class MissionDoc(BaseModel):
     doc_id: str
     doc_type: str
@@ -48,6 +56,7 @@ class MissionDoc(BaseModel):
     entries: list[DocEntry] = Field(default_factory=list)
     applies_to: list[str] = Field(default_factory=list)
     checklist: list[str] = Field(default_factory=list)
+    cordoned_zones: list[Cordon] = Field(default_factory=list)
 
     def ref(self) -> SourceRef:
         return SourceRef(doc_id=self.doc_id, title=self.title, version=str(self.version))
@@ -148,3 +157,9 @@ def checklist_for(entity: str, docs: list[MissionDoc]) -> tuple[list[str], Sourc
         if d.doc_type == "inspection_checklist" and d.status == "active" and entity in d.applies_to:
             return d.checklist, d.ref()
     return [], None
+
+
+def active_cordons(docs: list[MissionDoc], exercise_id: str | None, today: date | None = None) -> list[tuple[Cordon, SourceRef]]:
+    """Cordons from every applicable document (same status/date/exercise filter as destination resolution)."""
+    today = today or date.today()
+    return [(c, d.ref()) for d in docs if _applicable(d, exercise_id, today)[0] for c in d.cordoned_zones]

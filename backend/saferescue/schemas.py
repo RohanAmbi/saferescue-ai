@@ -160,7 +160,7 @@ class MissionRequest(BaseModel):
 
 class MissionStatus(BaseModel):
     mission_id: str
-    status: Literal["queued", "running", "succeeded", "failed", "needs_clarification", "stopped"]
+    status: Literal["queued", "running", "succeeded", "failed", "needs_clarification", "stopped", "refused"]
     instruction: str
     exercise_id: str | None = None
     step: int = 0
