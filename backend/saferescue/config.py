@@ -49,6 +49,9 @@ class Settings(BaseSettings):
     # --- Retrieval ---
     embedding_model: str = "BAAI/bge-small-en-v1.5"
     sop_top_k: int = 3
+    # SOP corpus to index (manifest doc_id values). One field guide keeps the RAG simple; add more ids
+    # (e.g. FEMA-P2055-2, OSHA-3984) to widen it, or leave empty to index every PDF in sop_pdf_dir.
+    sop_doc_ids: list[str] = ["INSARAG-V3"]
 
 
 def get_settings() -> Settings:

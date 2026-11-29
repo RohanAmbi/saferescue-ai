@@ -20,7 +20,7 @@ def main() -> None:
     s = get_settings()
     t0 = time.time()
     emb = BGEEmbedder(s.embedding_model)
-    meta = build_index(s.sop_pdf_dir, s.index_dir, emb)
+    meta = build_index(s.sop_pdf_dir, s.index_dir, emb, doc_ids=s.sop_doc_ids)
     print(f"Indexed {meta['num_chunks']} chunks from {len(meta['documents'])} PDFs with {meta['embedding_model']} "
           f"(dim {meta['dim']}) in {time.time()-t0:.0f}s -> {s.index_dir}")
     for d in meta["documents"]:

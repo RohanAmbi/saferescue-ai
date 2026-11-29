@@ -96,6 +96,19 @@ def test_index_build_and_cited_search(pdf_dir, tmp_path):
     assert "Test Field Guide" in cite and "p.2" in cite
 
 
+def test_index_can_be_restricted_to_selected_documents(pdf_dir, tmp_path):
+    make_pdf(pdf_dir / "other.pdf")
+    (pdf_dir / "manifest.json").write_text(json.dumps({"documents": [
+        {"file": "guide.pdf", "doc_id": "TEST-FG", "title": "Test Field Guide", "version": "2020"},
+        {"file": "other.pdf", "doc_id": "OTHER", "title": "Other Guide", "version": "2019"}]}))
+    everything = build_index(pdf_dir, tmp_path / "all", HashingEmbedder())
+    assert {d["doc_id"] for d in everything["documents"]} == {"TEST-FG", "OTHER"}
+    only_one = build_index(pdf_dir, tmp_path / "one", HashingEmbedder(), doc_ids=["TEST-FG"])
+    assert [d["doc_id"] for d in only_one["documents"]] == ["TEST-FG"]
+    with pytest.raises(FileNotFoundError, match="NOPE"):
+        build_index(pdf_dir, tmp_path / "none", HashingEmbedder(), doc_ids=["NOPE"])
+
+
 def test_retriever_refuses_mismatched_embedder(pdf_dir, tmp_path):
     build_index(pdf_dir, tmp_path / "index", HashingEmbedder(512))
     with pytest.raises(ValueError, match="rebuild"):

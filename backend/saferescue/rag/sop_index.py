@@ -39,11 +39,16 @@ def load_manifest(pdf_dir: Path) -> dict[str, dict]:
     return {d["file"]: d for d in json.loads(path.read_text(encoding="utf-8"))["documents"]}
 
 
-def build_index(pdf_dir: Path, index_dir: Path, embedder: Embedder) -> dict:
+def build_index(pdf_dir: Path, index_dir: Path, embedder: Embedder, doc_ids: list[str] | None = None) -> dict:
+    """Index the PDFs in pdf_dir. doc_ids (manifest doc_id values) restricts the corpus; None/empty = all PDFs."""
     manifest = load_manifest(pdf_dir)
     pdfs = sorted(pdf_dir.glob("*.pdf"))
+    if doc_ids:
+        wanted = set(doc_ids)
+        pdfs = [p for p in pdfs if manifest.get(p.name, {}).get("doc_id", p.stem) in wanted]
     if not pdfs:
-        raise FileNotFoundError(f"no PDFs in {pdf_dir} (run scripts/fetch_sop_pdfs.py first)")
+        raise FileNotFoundError(f"no PDFs in {pdf_dir}" + (f" matching {doc_ids}" if doc_ids else "")
+                                + " (run scripts/fetch_sop_pdfs.py first)")
 
     rows: list[dict] = []
     docs_meta: list[dict] = []
