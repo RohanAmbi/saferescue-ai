@@ -1,0 +1,85 @@
+"""Prompt templates for the navigation VLM. Versioned so run logs can reference the exact prompt."""
+
+from __future__ import annotations
+
+from .schemas import DestinationResolution, SOPPassage
+
+PROMPT_VERSION = "nav-v1"
+
+SYSTEM_PROMPT = """You are the navigation module of a ground rescue robot inspecting an earthquake-damaged building (a simulation).
+You see ONE image from the robot's forward-facing camera. Choose exactly ONE next action.
+
+Allowed actions:
+- "move_forward": drive straight ahead. Set "distance_m" between 0.25 and 2.0. Use short moves near obstacles.
+- "turn_left" / "turn_right": rotate in place. Set "angle_deg" between 10 and 90.
+- "stop": only when the target is directly in front of you and close, or when continuing is unsafe.
+
+Rules:
+- Never drive into walls, debris, or rubble. If the path ahead is blocked, turn.
+- Read signs and labels on walls; they tell you where rooms are.
+- Doorways are openings in walls. To enter a room, face the doorway and move through it.
+- If you cannot see where to go, turn to look around (about 45 degrees).
+- Report honestly how confident you are (0.0 to 1.0).
+
+Respond with ONLY a JSON object, no other text:
+{"observation": "<one sentence describing the scene>", "landmarks": ["..."], "obstacles": ["..."], "target_visible": true|false, "action": "move_forward|turn_left|turn_right|stop", "distance_m": <number or null>, "angle_deg": <number or null>, "confidence": <0.0-1.0>, "reason": "<short reason>"}"""
+
+
+def build_nav_prompt(
+    objective: str,
+    destination: DestinationResolution,
+    sop_passages: list[SOPPassage],
+    history: list[dict],
+    step: int,
+    max_steps: int,
+    correction: str = "",
+) -> str:
+    lines = [
+        f"MISSION: {objective}",
+        f"TARGET: {destination.entity.replace('_', ' ')}"
+        + (f" in {destination.location.replace('_', ' ').title()}" if destination.location else ""),
+    ]
+    if destination.navigation_hint:
+        lines.append(f"ROUTE HINT (from site directory): {destination.navigation_hint}")
+    if sop_passages:
+        lines.append("SAFETY GUIDANCE (from SOPs):")
+        for p in sop_passages[:2]:
+            snippet = " ".join(p.text.split())[:280]
+            lines.append(f"- {snippet} [{p.source.cite()}]")
+    if history:
+        lines.append("RECENT ACTIONS AND RESULTS (oldest first):")
+        for h in history[-5:]:
+            lines.append(f"- {h['summary']}")
+    lines.append(f"STEP {step} of at most {max_steps}.")
+    if correction:
+        lines.append(f"YOUR PREVIOUS ANSWER WAS NOT ACCEPTED: {correction}. Answer again with valid JSON.")
+    lines.append("Look at the image and choose the next action. Reply with JSON only.")
+    return "\n".join(line for line in lines if line)
+
+
+INSPECTION_PROMPT_VERSION = "inspect-v1"
+
+INSPECTION_SYSTEM_PROMPT = """You are the inspection module of a ground rescue robot in an earthquake-damaged building (a simulation).
+The robot has reached the inspection point. You see ONE image from its forward-facing camera.
+
+Assess each checklist item ONLY from what is visible in this image. Do not guess.
+For every item give:
+- "assessment": "satisfactory" (no problem visible), "concern" (a problem is visible), or "unclear" (the image does not show enough to judge)
+- "note": the visual evidence in a few words
+
+Respond with ONLY a JSON object, no other text:
+{"target_visible": true|false, "items": [{"item": "<checklist item>", "assessment": "satisfactory|concern|unclear", "note": "<evidence>"}], "summary": "<one or two sentences>"}"""
+
+
+def build_inspection_prompt(objective: str, destination: DestinationResolution, checklist: list[str], correction: str = "") -> str:
+    lines = [
+        f"MISSION: {objective}",
+        f"TARGET: {destination.entity.replace('_', ' ')}"
+        + (f" in {destination.location.replace('_', ' ').title()}" if destination.location else ""),
+        "CHECKLIST (answer every item, in this order):",
+        *[f"{i}. {item}" for i, item in enumerate(checklist, 1)],
+    ]
+    if correction:
+        lines.append(f"YOUR PREVIOUS ANSWER WAS NOT ACCEPTED: {correction}. Answer again with valid JSON.")
+    lines.append("Reply with JSON only.")
+    return "\n".join(lines)

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SafeRescue Console</title>
+<style>
+  :root { --bg:#f6f7f9; --panel:#fff; --ink:#1d2330; --muted:#667085; --line:#e3e6eb; --accent:#c2410c; --ok:#15803d; --bad:#b91c1c; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#12151b; --panel:#1b2029; --ink:#e7eaf0; --muted:#98a2b3; --line:#2b3240; --accent:#fb923c; --ok:#4ade80; --bad:#f87171; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 system-ui, sans-serif; }
+  header { padding:14px 16px; border-bottom:1px solid var(--line); display:flex; gap:16px; align-items:baseline; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; }
+  #health { color:var(--muted); font-size:13px; }
+  main { display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap:16px; padding:16px; max-width:1300px; margin:0 auto; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:14px; min-width:0; }
+  h2 { font-size:14px; margin:0 0 10px; }
+  label { display:block; font-size:12px; color:var(--muted); margin:8px 0 4px; }
+  input, select { width:100%; padding:8px; border:1px solid var(--line); border-radius:6px; background:transparent; color:var(--ink); font:inherit; }
+  button { margin-top:10px; padding:8px 14px; border:0; border-radius:6px; background:var(--accent); color:#fff; font-weight:600; cursor:pointer; }
+  button.secondary { background:transparent; color:var(--ink); border:1px solid var(--line); }
+  #frame { width:100%; aspect-ratio:4/3; object-fit:contain; background:#000; border-radius:6px; }
+  #status { font-weight:600; }
+  .succeeded { color:var(--ok); } .failed, .stopped { color:var(--bad); } .needs_clarification { color:var(--accent); }
+  #events { font:12px/1.4 ui-monospace, monospace; max-height:420px; overflow:auto; white-space:pre-wrap; word-break:break-word; }
+  pre { white-space:pre-wrap; word-break:break-word; font-size:12px; }
+</style>
+</head>
+<body>
+<header><h1>SafeRescue AI: operator console</h1><span id="health">checking…</span></header>
+<main>
+  <section>
+    <h2>Mission</h2>
+    <label for="instr">Instruction</label>
+    <input id="instr" value="Inspect the first-aid station">
+    <label for="ex">Active exercise</label>
+    <select id="ex"><option value="">(none: permanent site directory)</option></select>
+    <label for="steps">Step budget</label>
+    <input id="steps" type="number" value="40" min="1" max="200">
+    <button id="go">Start mission</button>
+    <button id="cancel" class="secondary">Cancel</button>
+    <p>Status: <span id="status">-</span> · step <span id="step">0</span></p>
+    <pre id="report"></pre>
+  </section>
+  <section>
+    <h2>Robot camera (what the VLM saw)</h2>
+    <img id="frame" alt="latest robot camera frame">
+    <h2 style="margin-top:12px">Agent trace</h2>
+    <div id="events"></div>
+  </section>
+</main>
+<script>
+let mid = null, timer = null;
+const $ = id => document.getElementById(id);
+async function health() {
+  try {
+    const h = await (await fetch('/health')).json();
+    $('health').textContent = `Unity: ${h.unity_connected ? 'connected' : 'offline'} · VLM: ${h.vlm_configured ? 'configured' : 'not set'} · SOP chunks: ${h.sop_chunks} · mission docs: ${h.mission_docs}`;
+    const sel = $('ex');
+    if (sel.options.length === 1) h.exercises.forEach(e => sel.add(new Option(e, e)));
+  } catch (e) { $('health').textContent = 'backend unreachable'; }
+}
+async function poll() {
+  if (!mid) return;
+  const m = await (await fetch(`/missions/${mid}`)).json();
+  $('status').textContent = m.status; $('status').className = m.status; $('step').textContent = m.step;
+  $('events').textContent = m.events.map(e => `${e.t.slice(11,19)} [${e.node}] ${e.message}`).join('\n');
+  $('events').scrollTop = 1e9;
+  $('frame').src = `/missions/${mid}/frame?t=${Date.now()}`;
+  if (m.report) $('report').textContent = JSON.stringify(m.report, null, 2);
+  if (!['queued','running'].includes(m.status)) { clearInterval(timer); timer = null; }
+}
+$('go').onclick = async () => {
+  const body = { instruction: $('instr').value, exercise_id: $('ex').value || null, max_steps: +$('steps').value };
+  const r = await fetch('/missions', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  const m = await r.json();
+  if (!r.ok) { $('report').textContent = JSON.stringify(m, null, 2); return; }
+  mid = m.mission_id; $('report').textContent = '';
+  if (timer) clearInterval(timer);
+  timer = setInterval(poll, 1000);
+};
+$('cancel').onclick = () => mid && fetch(`/missions/${mid}/cancel`, { method:'POST' });
+health(); setInterval(health, 3000);
+</script>
+</body>
+</html>

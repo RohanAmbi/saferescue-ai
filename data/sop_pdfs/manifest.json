@@ -1,0 +1,88 @@
+{
+  "_note": "Official, freely available SOP / guidance PDFs. URLs verified 2026-11-23 (HTTP 200, text-based). PDFs are not committed to git: run scripts/fetch_sop_pdfs.py. fema.gov and dco.uscg.mil block scripted downloads (403): download entries marked manual_download in a browser and save them under the 'file' name shown.",
+  "documents": [
+    {
+      "file": "insarag_vol2_manual_b_operations.pdf",
+      "doc_id": "INSARAG-V2B",
+      "title": "INSARAG Guidelines Vol II, Manual B: Operations",
+      "publisher": "INSARAG / UN OCHA",
+      "year": 2020,
+      "version": "2020",
+      "url": "https://insarag.org/wp-content/uploads/2021/06/INSARAG20Guidelines20Vol20II2C20Man20B.pdf",
+      "relevance": "ASR levels, worksite triage, INSARAG marking, hazards, structural engineering, safety and security"
+    },
+    {
+      "file": "insarag_vol3_operational_field_guide.pdf",
+      "doc_id": "INSARAG-V3",
+      "title": "INSARAG Guidelines Vol III: Operational Field Guide",
+      "publisher": "INSARAG / UN OCHA",
+      "year": 2020,
+      "version": "2020",
+      "url": "https://insarag.org/wp-content/uploads/2021/06/INSARAG20Guidelines20Vol20III.pdf",
+      "relevance": "Field checklists: safety and security, hazard identification, search, marking, triage"
+    },
+    {
+      "file": "fema_p2055_post_disaster_building_safety_evaluation.pdf",
+      "doc_id": "FEMA-P2055",
+      "title": "FEMA P-2055 Post-disaster Building Safety Evaluation Guidance",
+      "publisher": "FEMA / ATC",
+      "year": 2019,
+      "version": "2019",
+      "url": "https://www.fema.gov/sites/default/files/2020-07/fema_p-2055_post-disaster_buildingsafety_evaluation_2019.pdf",
+      "manual_download": true,
+      "relevance": "Rapid/detailed evaluation, placarding, structural and nonstructural hazards"
+    },
+    {
+      "file": "fema_p2055_2_cordoning_earthquake_damaged_buildings.pdf",
+      "doc_id": "FEMA-P2055-2",
+      "title": "FEMA P-2055-2 Recommendations for Cordoning Earthquake-Damaged Buildings",
+      "publisher": "FEMA",
+      "year": 2023,
+      "version": "2023",
+      "url": "https://www.fema.gov/sites/default/files/documents/fema_rsl_cordoning-earthquake-damaged-buildings_042025.pdf",
+      "manual_download": true,
+      "relevance": "Falling-debris and collapse hazard zones, restricted access around damaged buildings"
+    },
+    {
+      "file": "usr_field_operations_guide_2003.pdf",
+      "doc_id": "USR-FOG",
+      "title": "National US&R Response System Field Operations Guide (US&R-2-FG)",
+      "publisher": "FEMA (hosted by US Coast Guard)",
+      "year": 2003,
+      "version": "2003",
+      "url": "https://www.dco.uscg.mil/Portals/9/CG-5R/nsarc/Nat.UrbanSAR_fog25sept2003.pdf",
+      "manual_download": true,
+      "relevance": "Structure marking, search procedures, hazard and signalling procedures"
+    },
+    {
+      "file": "osha_3984_rescue_workers_after_earthquake.pdf",
+      "doc_id": "OSHA-3984",
+      "title": "OSHA Hazard Alert: Protect Rescue Workers and Emergency Responders After an Earthquake",
+      "publisher": "OSHA",
+      "year": 2020,
+      "version": "2020",
+      "url": "https://www.osha.gov/sites/default/files/publications/OSHA3984.pdf",
+      "relevance": "Secondary collapse, debris, gas leaks, reporting structural hazards"
+    },
+    {
+      "file": "osha_search_and_rescue_fact_sheet.pdf",
+      "doc_id": "OSHA-SAR",
+      "title": "OSHA Fact Sheet: Search and Rescue",
+      "publisher": "OSHA",
+      "year": 2005,
+      "version": "2005",
+      "url": "https://www.osha.gov/sites/default/files/publications/SEARCH_AND_RESCUE.pdf",
+      "relevance": "Unstable structures, confined spaces, PPE"
+    },
+    {
+      "file": "ndma_guidelines_management_of_earthquakes.pdf",
+      "doc_id": "NDMA-EQ",
+      "title": "NDMA National Disaster Management Guidelines: Management of Earthquakes",
+      "publisher": "NDMA, Government of India",
+      "year": 2007,
+      "version": "2007",
+      "url": "https://ndma.gov.in/sites/default/files/PDF/Guidelines/earthquakes.pdf",
+      "relevance": "India-specific: search and rescue in collapsed structures, NDRF role, medical triage"
+    }
+  ]
+}

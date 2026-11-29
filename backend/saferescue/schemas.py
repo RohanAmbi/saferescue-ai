@@ -1,0 +1,168 @@
+"""Pydantic schemas shared by the agent, the API, and the Unity bridge.
+
+The JSON shapes here are the contract with Unity (see unity/.../BridgeClient.cs). Every field is
+always present (no nulls) because Unity's JsonUtility cannot represent missing/null values.
+"""
+
+from __future__ import annotations
+
+import uuid
+from enum import Enum
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class Action(str, Enum):
+    MOVE_FORWARD = "move_forward"
+    TURN_LEFT = "turn_left"
+    TURN_RIGHT = "turn_right"
+    STOP = "stop"
+
+
+# ---------------------------------------------------------------- VLM output
+class VLMDecision(BaseModel):
+    """Structured decision the VLM must return (parsed from its JSON text)."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    observation: str = ""
+    landmarks: list[str] = Field(default_factory=list)
+    obstacles: list[str] = Field(default_factory=list)
+    target_visible: bool = False
+    action: Action
+    distance_m: float | None = None
+    angle_deg: float | None = None
+    confidence: float = Field(default=0.5, ge=0.0, le=1.0)
+    reason: str = ""
+
+
+class InspectionItem(BaseModel):
+    item: str                                    # canonical checklist wording (from the mission document)
+    assessment: Literal["satisfactory", "concern", "unclear"] = "unclear"
+    note: str = ""                               # visual evidence stated by the model
+
+
+class InspectionReport(BaseModel):
+    """Checklist assessment made by the VLM from the camera frame at the inspection point."""
+
+    status: Literal["completed", "unavailable", "not_required"]
+    items: list[InspectionItem] = Field(default_factory=list)
+    summary: str = ""
+    target_visible: bool = False
+    frame: str = ""                              # evidence image in runs/<mission_id>/
+    checklist_source: str = ""
+    source: str = "vlm"
+    error: str = ""
+
+
+# ---------------------------------------------------------------- Commands
+class MoveCommand(BaseModel):
+    """A validated, executable command. Only the validator constructs these."""
+
+    command_id: str = Field(default_factory=lambda: f"cmd-{uuid.uuid4().hex[:12]}")
+    action: Action
+    distance_m: float = 0.0
+    angle_deg: float = 0.0
+
+
+class ValidationResult(BaseModel):
+    ok: bool
+    command: MoveCommand | None = None
+    adjustments: list[str] = Field(default_factory=list)  # e.g. "distance clamped 3.0 -> 2.0"
+    rejection_reason: str = ""
+
+
+# ---------------------------------------------------------------- Unity feedback
+ExecStatus = Literal["completed", "limited", "obstructed", "rejected", "error"]
+
+
+class RobotPose(BaseModel):
+    x: float = 0.0
+    z: float = 0.0
+    heading_deg: float = 0.0
+
+
+class MoveResult(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    command_id: str
+    status: ExecStatus
+    requested: float = 0.0
+    executed: float = 0.0
+    message: str = ""
+    duplicate: bool = False
+    pose: RobotPose = Field(default_factory=RobotPose)
+    zones: list[str] = Field(default_factory=list)
+    obstacle: str = ""
+
+
+class Observation(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    image_b64: str  # JPEG, base64
+    width: int = 0
+    height: int = 0
+    pose: RobotPose = Field(default_factory=RobotPose)
+    zones: list[str] = Field(default_factory=list)
+    frame: int = 0
+
+
+# ---------------------------------------------------------------- Retrieval
+class SourceRef(BaseModel):
+    doc_id: str
+    title: str
+    version: str = ""
+    page_start: int | None = None
+    page_end: int | None = None
+    section: str = ""
+
+    def cite(self) -> str:
+        parts = [self.title]
+        if self.version:
+            parts.append(f"v{self.version}")
+        if self.page_start is not None:
+            pages = (
+                f"p.{self.page_start}"
+                if self.page_end in (None, self.page_start)
+                else f"pp.{self.page_start}-{self.page_end}"
+            )
+            parts.append(pages)
+        if self.section:
+            parts.append(f"§ {self.section}")
+        return ", ".join(parts)
+
+
+class SOPPassage(BaseModel):
+    text: str
+    score: float
+    source: SourceRef
+
+
+class DestinationResolution(BaseModel):
+    status: Literal["resolved", "conflict", "not_found"]
+    entity: str = ""
+    location: str = ""
+    inspection_point: str = ""
+    navigation_hint: str = ""
+    chosen_source: SourceRef | None = None
+    overridden: list[str] = Field(default_factory=list)
+    rationale: str = ""
+    conflicting_sources: list[SourceRef] = Field(default_factory=list)
+
+
+# ---------------------------------------------------------------- API
+class MissionRequest(BaseModel):
+    instruction: str = Field(min_length=3, max_length=500)
+    exercise_id: str | None = None
+    max_steps: int | None = Field(default=None, ge=1, le=200)
+
+
+class MissionStatus(BaseModel):
+    mission_id: str
+    status: Literal["queued", "running", "succeeded", "failed", "needs_clarification", "stopped"]
+    instruction: str
+    exercise_id: str | None = None
+    step: int = 0
+    report: dict | None = None
+    events: list[dict] = Field(default_factory=list)

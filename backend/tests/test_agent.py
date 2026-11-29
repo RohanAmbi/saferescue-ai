@@ -1,0 +1,168 @@
+from datetime import date
+
+from fakes import FakeRobot, ScriptedVLM, decision, image_aware_policy
+
+from saferescue.agent.graph import AgentTools, run_mission
+from saferescue.config import Settings
+from saferescue.rag.mission_docs import load_mission_docs
+from saferescue.run_logger import RunLogger
+from saferescue.vlm_client import VLMError
+
+S = Settings(_env_file=None)
+DOCS = load_mission_docs(S.mission_doc_dir)
+
+
+def tools(robot, vlm, **kw):
+    return AgentTools(robot=robot, vlm=vlm, mission_docs=DOCS, settings=S,
+                      logger=RunLogger(S.runs_dir, "test", enabled=False), today=date(2026, 11, 23), **kw)
+
+
+def run(robot, vlm, exercise="EX-2026-11", instruction="Inspect the first-aid station", max_steps=20):
+    return run_mission(tools(robot, vlm), "test", instruction, exercise, max_steps)
+
+
+def test_successful_mission_driven_by_model_output():
+    robot = FakeRobot(metres_to_goal=4.0)
+    vlm = ScriptedVLM([decision("move_forward", 2.0)] * 2)
+    rep = run(robot, vlm)
+    assert rep["outcome"] == "succeeded"
+    assert rep["destination"]["location"] == "room_b"
+    assert rep["commands_from_model"] == 2 and rep["commands_from_recovery"] == 0
+    assert [c.action.value for c in robot.commands] == ["move_forward", "move_forward"]
+    assert "Room B" in vlm.calls[0] and "ROUTE HINT" in vlm.calls[0]
+
+
+def test_feedback_reaches_next_prompt():
+    robot = FakeRobot(metres_to_goal=3.0)
+    vlm = ScriptedVLM([decision("turn_left", angle=30), decision("move_forward", 2.0), decision("move_forward", 1.0)])
+    run(robot, vlm)
+    assert "turn_left 30 deg [vlm] -> completed" in vlm.calls[1]
+
+
+def test_conflicting_briefings_ask_for_clarification_without_moving():
+    robot = FakeRobot()
+    rep = run(robot, ScriptedVLM([]), exercise="EX-2026-12")
+    assert rep["outcome"] == "needs_clarification" and robot.commands == [] and robot.captures == 0
+
+
+def test_unknown_objective_needs_clarification():
+    rep = run(FakeRobot(), ScriptedVLM([]), instruction="Inspect the cafeteria")
+    assert rep["outcome"] == "needs_clarification"
+
+
+def test_image_changes_decision_and_obstruction_recovery():
+    # a wall is directly ahead at progress 0; the image-aware policy must turn first, then advance
+    robot = FakeRobot(metres_to_goal=4.0, blocked_at=[0.0])
+    rep = run(robot, ScriptedVLM([image_aware_policy] * 5))
+    assert rep["outcome"] == "succeeded"
+    assert robot.commands[0].action.value == "turn_right"
+    assert robot.commands[1].action.value == "move_forward"
+
+
+def test_forward_into_reported_obstacle_is_blocked_by_validator():
+    robot = FakeRobot(metres_to_goal=2.0, blocked_at=[0.0])
+    vlm = ScriptedVLM([decision("move_forward", 1.0), decision("move_forward", 1.0), decision("turn_left", angle=45),
+                       decision("move_forward", 2.0)])
+    rep = run(robot, vlm)
+    assert rep["outcome"] == "succeeded"
+    # second forward was rejected before reaching the robot, with the reason fed back to the model
+    assert [c.action.value for c in robot.commands] == ["move_forward", "turn_left", "move_forward"]
+    assert "previous forward move was obstructed" in vlm.calls[2]
+
+
+def test_unparseable_output_retries_then_recovers():
+    robot = FakeRobot(metres_to_goal=2.0)
+    vlm = ScriptedVLM(["garbage", "still garbage", "nope", decision("move_forward", 2.0)])
+    rep = run(robot, vlm)
+    assert rep["outcome"] == "succeeded"
+    assert rep["commands_from_recovery"] == 1
+    assert "NOT ACCEPTED" in vlm.calls[1]
+
+
+def test_vlm_outage_fails_safely_with_stop():
+    robot = FakeRobot()
+    rep = run(robot, ScriptedVLM([VLMError("timeout")] * 5))
+    assert rep["outcome"] == "failed" and "VLM unavailable" in rep["reason"]
+    assert robot.commands[-1].action.value == "stop"
+
+
+def test_persistent_obstruction_fails():
+    class AlwaysBlocked(FakeRobot):
+        def _blocked(self):
+            return True
+    robot = AlwaysBlocked()
+    script = []
+    for _ in range(10):
+        script += [decision("move_forward", 1.0), decision("turn_left", angle=20)]
+    rep = run(robot, ScriptedVLM(script), max_steps=30)
+    assert rep["outcome"] in ("failed", "stopped")
+
+
+def test_step_budget_bounds_execution():
+    robot = FakeRobot(metres_to_goal=100)
+    rep = run(robot, ScriptedVLM([decision("turn_left", angle=30)] * 50), max_steps=5)
+    assert rep["outcome"] == "stopped" and rep["steps"] == 5 and len(robot.commands) == 6  # 5 + safe stop
+
+
+def test_premature_stop_is_not_success():
+    robot = FakeRobot(metres_to_goal=4.0)
+    rep = run(robot, ScriptedVLM([decision("stop"), decision("stop")]))
+    assert rep["outcome"] == "stopped" and "stopped twice" in rep["reason"]
+
+
+def test_disconnected_unity_fails_before_moving():
+    rep = run(FakeRobot(connected=False), ScriptedVLM([]))
+    assert rep["outcome"] == "failed" and "not connected" in rep["reason"]
+
+
+# ---------------------------------------------------------------- inspection at the destination
+from fakes import inspection  # noqa: E402
+
+
+def test_arrival_triggers_vlm_inspection_with_canonical_checklist():
+    robot = FakeRobot(metres_to_goal=2.0)
+    vlm = ScriptedVLM([decision("move_forward", 2.0),
+                       inspection("satisfactory", "satisfactory", "concern", "satisfactory")])
+    rep = run(robot, vlm)
+    insp = rep["inspection"]
+    assert rep["outcome"] == "succeeded" and insp["status"] == "completed" and insp["source"] == "vlm"
+    assert [i["assessment"] for i in insp["items"]] == ["satisfactory", "satisfactory", "concern", "satisfactory"]
+    assert insp["items"][0]["item"] == "Station is visible and identifiable (red cross / label)"  # mission-doc wording kept
+    assert "First-Aid Station Inspection Checklist" in insp["checklist_source"]
+    assert insp["frame"].startswith("step_") or insp["frame"] == ""  # logger disabled in unit tests
+    assert "CHECKLIST" in vlm.calls[-1] and "4. Cabinet appears intact" in vlm.calls[-1]
+    assert robot.captures == 2  # 1 navigation frame + 1 fresh frame taken for the inspection
+
+
+def test_inspection_retries_then_reports_unavailable_without_failing_mission():
+    robot = FakeRobot(metres_to_goal=2.0)
+    vlm = ScriptedVLM([decision("move_forward", 2.0), "not json", '{"items": "nope"}', "still not json"])
+    rep = run(robot, vlm)
+    assert rep["outcome"] == "succeeded"
+    assert rep["inspection"]["status"] == "unavailable" and rep["inspection"]["error"]
+    assert "NOT ACCEPTED" in vlm.calls[2]
+
+
+def test_inspection_vlm_outage_is_unavailable():
+    robot = FakeRobot(metres_to_goal=2.0)
+    rep = run(robot, ScriptedVLM([decision("move_forward", 2.0)] + [VLMError("timeout")] * 3))
+    assert rep["outcome"] == "succeeded" and rep["inspection"]["status"] == "unavailable"
+
+
+def test_missing_answers_become_unclear_and_synonyms_normalised():
+    robot = FakeRobot(metres_to_goal=2.0)
+    rep = run(robot, ScriptedVLM([decision("move_forward", 2.0), inspection("OK", "blocked")]))
+    got = [i["assessment"] for i in rep["inspection"]["items"]]
+    assert got == ["satisfactory", "concern", "unclear", "unclear"]
+    assert rep["inspection"]["items"][3]["note"] == "no answer from model"
+
+
+def test_no_checklist_means_inspection_not_required():
+    robot = FakeRobot(goal_zone="room_b", metres_to_goal=2.0)
+    rep = run(robot, ScriptedVLM([decision("move_forward", 2.0)]), instruction="Inspect Room B")
+    assert rep["outcome"] == "succeeded" and rep["inspection"]["status"] == "not_required"
+
+
+def test_failed_mission_has_no_inspection():
+    rep = run(FakeRobot(), ScriptedVLM([VLMError("down")] * 5))
+    assert rep["outcome"] == "failed" and rep["inspection"] == {"status": "not_reached"}

@@ -1,0 +1,21 @@
+{
+  "doc_id": "EXB-2026-11",
+  "doc_type": "exercise_briefing",
+  "title": "Exercise EX-2026-11 Briefing: Earthquake Response Drill",
+  "version": 1,
+  "status": "active",
+  "exercise_id": "EX-2026-11",
+  "effective_from": "2026-11-20",
+  "effective_to": "2026-12-31",
+  "issued_by": "Exercise Control",
+  "text": "Scenario: M6.4 earthquake. The main corridor has partial debris. Due to damage in Room A, the first-aid station has TEMPORARILY MOVED to Room B for the duration of this exercise.",
+  "entries": [
+    {
+      "entity": "first_aid_station",
+      "aliases": ["first-aid station", "first aid station", "first aid", "medical station", "aid post"],
+      "location": "room_b",
+      "inspection_point": "ip_first_aid_b",
+      "navigation_hint": "Room B is the second door on the RIGHT side of the main corridor, past both rubble piles. The temporary station is a white cabinet with a red cross on the far (east) wall."
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+"""Runtime configuration, read from environment variables (or backend/.env)."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_prefix="SAFERESCUE_",
+        env_file=str(REPO_ROOT / "backend" / ".env"),
+        extra="ignore",
+    )
+
+    # --- VLM service (Colab) ---
+    vlm_url: str = ""  # e.g. https://xxxx.trycloudflare.com  (empty = not configured)
+    vlm_api_key: str = ""
+    vlm_timeout_s: float = 90.0
+    vlm_max_new_tokens: int = 256
+
+    # --- Unity bridge ---
+    unity_request_timeout_s: float = 20.0
+    unity_heartbeat_timeout_s: float = 5.0
+
+    # --- Agent bounds ---
+    max_steps: int = 40
+    max_vlm_retries: int = 2
+    max_consecutive_obstructions: int = 4
+    min_forward_confidence: float = 0.35
+
+    # --- Command limits (mirrored and re-enforced in Unity) ---
+    min_distance_m: float = 0.25
+    max_distance_m: float = 2.0
+    default_distance_m: float = 1.0
+    min_angle_deg: float = 10.0
+    max_angle_deg: float = 90.0
+    default_angle_deg: float = 30.0
+
+    # --- Data paths ---
+    sop_pdf_dir: Path = REPO_ROOT / "data" / "sop_pdfs"
+    mission_doc_dir: Path = REPO_ROOT / "data" / "missions"
+    index_dir: Path = REPO_ROOT / "data" / "index"
+    runs_dir: Path = REPO_ROOT / "runs"
+
+    # --- Retrieval ---
+    embedding_model: str = "BAAI/bge-small-en-v1.5"
+    sop_top_k: int = 3
+
+
+def get_settings() -> Settings:
+    return Settings()

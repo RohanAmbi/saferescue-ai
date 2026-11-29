@@ -1,0 +1,42 @@
+{
+  "doc_id": "SITE-DIR-001",
+  "doc_type": "site_directory",
+  "title": "Building 7 Site Directory",
+  "version": 3,
+  "status": "active",
+  "exercise_id": null,
+  "effective_from": "2026-10-01",
+  "effective_to": null,
+  "issued_by": "Facilities Office",
+  "text": "Permanent directory of named locations in Building 7. Exercise briefings may temporarily relocate facilities.",
+  "entries": [
+    {
+      "entity": "first_aid_station",
+      "aliases": ["first-aid station", "first aid station", "first aid", "medical station", "aid post"],
+      "location": "room_a",
+      "inspection_point": "ip_first_aid_a",
+      "navigation_hint": "Room A is the first door on the LEFT side of the main corridor, after the rubble. The station is a white cabinet with a red cross on the far (west) wall."
+    },
+    {
+      "entity": "room_a",
+      "aliases": ["room a"],
+      "location": "room_a",
+      "inspection_point": "room_a",
+      "navigation_hint": "First door on the LEFT side of the main corridor."
+    },
+    {
+      "entity": "room_b",
+      "aliases": ["room b"],
+      "location": "room_b",
+      "inspection_point": "room_b",
+      "navigation_hint": "Second door on the RIGHT side of the main corridor."
+    },
+    {
+      "entity": "storage_room",
+      "aliases": ["storage", "storage room", "store room"],
+      "location": "storage",
+      "inspection_point": "storage",
+      "navigation_hint": "East of the corridor, before Room B. No accessible door."
+    }
+  ]
+}

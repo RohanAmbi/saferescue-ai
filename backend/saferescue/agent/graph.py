@@ -1,0 +1,368 @@
+r"""LangGraph mission agent: a bounded, stateful Retrieve -> Observe -> Decide -> Validate -> Act -> Verify loop.
+
+                 +--------------------------------------------------------------+
+                 v                                                              |
+  understand -> resolve -> retrieve_sops -> observe -> decide -> validate -> act -> verify
+       |            |                          |        ^  |        |   \             |
+       |            |                          |        +--+        |    recover --> act
+       |            |                          +-- arrived --+------+-----------------+-- arrived --> inspect
+       +------------+--------------------------------------------------------------------------------> report -> END
+
+Termination is guaranteed: step budget, bounded VLM retries, bounded rejections, bounded consecutive
+obstructions, cancellation, and safe stop on any bridge/VLM failure.
+
+On arrival, `inspect` asks the VLM to assess the mission checklist from a fresh camera frame. Inspection is
+best-effort: a VLM failure there is recorded as "unavailable" but does not turn a reached destination into a failure.
+"""
+
+from __future__ import annotations
+
+import operator
+import threading
+from dataclasses import dataclass, field
+from datetime import date
+from typing import Annotated, Any, Literal, TypedDict
+
+from langgraph.graph import END, START, StateGraph
+
+from ..bridge import BridgeError, RobotInterface
+from ..config import Settings
+from ..prompts import (
+    INSPECTION_PROMPT_VERSION,
+    INSPECTION_SYSTEM_PROMPT,
+    PROMPT_VERSION,
+    SYSTEM_PROMPT,
+    build_inspection_prompt,
+    build_nav_prompt,
+)
+from ..rag.mission_docs import MissionDoc, checklist_for, parse_objective, resolve_destination
+from ..rag.sop_index import SOPRetriever, search_many
+from ..run_logger import RunLogger
+from ..safety import SafetyContext, validate_decision
+from ..schemas import (
+    Action,
+    DestinationResolution,
+    InspectionReport,
+    MoveCommand,
+    MoveResult,
+    SOPPassage,
+    VLMDecision,
+)
+from ..vlm_client import VLMClient, VLMError, parse_decision, parse_inspection
+
+Outcome = Literal["running", "succeeded", "failed", "needs_clarification", "stopped"]
+
+
+class MissionState(TypedDict, total=False):
+    mission_id: str
+    instruction: str
+    exercise_id: str | None
+    max_steps: int
+
+    entity: str
+    destination: dict
+    sop_passages: list[dict]
+    checklist: list[str]
+    checklist_source: str
+    inspection: dict
+
+    step: int
+    observation: dict          # latest Observation (incl. image_b64)
+    decision: dict             # latest validated-schema VLMDecision
+    raw_vlm: str
+    correction: str            # feedback to the VLM after a parse/validation failure
+    vlm_attempts: int
+    rejections: int
+    premature_stops: int
+    command: dict
+    command_source: str        # "vlm" | "recovery_policy"
+    last_result: dict
+    last_action: str
+    consecutive_obstructions: int
+    history: Annotated[list[dict], operator.add]
+
+    status: Outcome
+    reason: str
+    next: str
+    report: dict
+
+
+@dataclass
+class AgentTools:
+    robot: RobotInterface
+    vlm: VLMClient | None
+    mission_docs: list[MissionDoc]
+    settings: Settings
+    logger: RunLogger
+    sop_retriever: SOPRetriever | None = None
+    cancel: threading.Event = field(default_factory=threading.Event)
+    today: date | None = None
+    on_update: Any = None      # optional callback(state_patch) for live status
+
+
+def _fmt_cmd(cmd: dict) -> str:
+    a = cmd["action"]
+    if a == "move_forward":
+        return f"move_forward {cmd['distance_m']:.2f} m"
+    if a in ("turn_left", "turn_right"):
+        return f"{a} {cmd['angle_deg']:.0f} deg"
+    return a
+
+
+def build_graph(t: AgentTools):
+    s = t.settings
+    log = t.logger
+
+    def emit(patch: dict) -> dict:
+        if t.on_update:
+            t.on_update(patch)
+        return patch
+
+    # ------------------------------------------------------------------ nodes
+    def understand(state: MissionState) -> dict:
+        entity = parse_objective(state["instruction"], t.mission_docs)
+        if entity is None:
+            log.event("understand", "could not map instruction to a known location")
+            return emit({"status": "needs_clarification", "reason": "Instruction does not name a known location or facility.", "next": "report"})
+        log.event("understand", f"objective: inspect '{entity}'", entity=entity)
+        return emit({"entity": entity, "next": "resolve"})
+
+    def resolve(state: MissionState) -> dict:
+        res = resolve_destination(state["entity"], t.mission_docs, state.get("exercise_id"), t.today)
+        log.event("resolve", f"destination {res.status}: {res.location or '-'}", rationale=res.rationale)
+        if res.status != "resolved":
+            return emit({"destination": res.model_dump(), "status": "needs_clarification", "reason": res.rationale, "next": "report"})
+        checklist, checklist_ref = checklist_for(state["entity"], t.mission_docs)
+        if not t.robot.is_connected():
+            return emit({"destination": res.model_dump(), "status": "failed", "reason": "Unity simulation is not connected.", "next": "report"})
+        return emit({"destination": res.model_dump(), "checklist": checklist,
+                     "checklist_source": checklist_ref.cite() if checklist_ref else "", "next": "retrieve_sops"})
+
+    def retrieve_sops(state: MissionState) -> dict:
+        if t.sop_retriever is None:
+            log.event("retrieve_sops", "SOP index not loaded; continuing without SOP context")
+            return emit({"sop_passages": [], "next": "observe"})
+        entity = state["entity"].replace("_", " ")
+        queries = [
+            f"search and inspection of a {entity} in an earthquake-damaged building",
+            "moving through damaged corridors with debris and collapse hazards",
+            "hazard identification and structural damage assessment before entering a room",
+        ]
+        passages = search_many(t.sop_retriever, queries, k=s.sop_top_k)
+        log.event("retrieve_sops", f"{len(passages)} SOP passages", citations=[p.source.cite() for p in passages])
+        return emit({"sop_passages": [p.model_dump() for p in passages], "next": "observe"})
+
+    def observe(state: MissionState) -> dict:
+        step = state.get("step", 0) + 1
+        if t.cancel.is_set():
+            return emit({"status": "stopped", "reason": "cancelled by operator", "next": "report"})
+        try:
+            obs = t.robot.capture()
+        except BridgeError as e:
+            log.event("observe", f"capture failed: {e}")
+            return emit({"status": "failed", "reason": f"camera/bridge failure: {e}", "next": "report"})
+        frame = log.frame(step, obs.image_b64)
+        log.event("observe", f"step {step}: frame {frame}", zones=obs.zones, pose=obs.pose.model_dump())
+        dest = DestinationResolution.model_validate(state["destination"])
+        if dest.inspection_point in obs.zones:
+            return emit({"step": step, "observation": obs.model_dump(), "status": "succeeded",
+                         "reason": f"robot is at inspection point {dest.inspection_point}", "next": "inspect"})
+        return emit({"step": step, "observation": obs.model_dump(), "vlm_attempts": 0, "rejections": 0,
+                     "correction": "", "next": "decide"})
+
+    def decide(state: MissionState) -> dict:
+        if t.vlm is None:
+            log.event("decide", "no VLM configured; cannot decide")
+            return emit({"status": "failed", "reason": "VLM service not configured (SAFERESCUE_VLM_URL)", "next": "report"})
+        dest = DestinationResolution.model_validate(state["destination"])
+        prompt = build_nav_prompt(
+            objective=state["instruction"], destination=dest,
+            sop_passages=[SOPPassage.model_validate(p) for p in state.get("sop_passages", [])],
+            history=state.get("history", []), step=state["step"], max_steps=state["max_steps"],
+            correction=state.get("correction", ""),
+        )
+        attempts = state.get("vlm_attempts", 0) + 1
+        try:
+            resp = t.vlm.infer(SYSTEM_PROMPT, prompt, state["observation"]["image_b64"])
+        except VLMError as e:
+            log.event("decide", f"VLM call failed (attempt {attempts}): {e}")
+            if attempts > s.max_vlm_retries:
+                return emit({"status": "failed", "reason": f"VLM unavailable: {e}", "next": "report", "vlm_attempts": attempts})
+            return emit({"vlm_attempts": attempts, "next": "decide"})
+        try:
+            decision = parse_decision(resp.text)
+        except VLMError as e:
+            log.event("decide", f"unparseable VLM output (attempt {attempts}): {e}", raw=resp.text[:500])
+            if attempts > s.max_vlm_retries:
+                return emit({"raw_vlm": resp.text, "vlm_attempts": attempts, "next": "recover", "reason": str(e)})
+            return emit({"raw_vlm": resp.text, "vlm_attempts": attempts, "correction": str(e), "next": "decide"})
+        log.event("decide", f"VLM proposes {decision.action.value} (conf {decision.confidence:.2f})",
+                  prompt_version=PROMPT_VERSION, prompt=prompt, raw=resp.text, latency_s=round(resp.latency_s, 2),
+                  decision=decision.model_dump(mode="json"))
+        return emit({"decision": decision.model_dump(mode="json"), "raw_vlm": resp.text, "vlm_attempts": attempts, "next": "validate"})
+
+    def validate(state: MissionState) -> dict:
+        decision = VLMDecision.model_validate(state["decision"])
+        last = MoveResult.model_validate(state["last_result"]) if state.get("last_result") else None
+        last_action = Action(state["last_action"]) if state.get("last_action") else None
+        vr = validate_decision(decision, SafetyContext(last_result=last, last_action=last_action), s)
+        if vr.ok:
+            log.event("validate", f"accepted {_fmt_cmd(vr.command.model_dump(mode='json'))}", adjustments=vr.adjustments)
+            return emit({"command": vr.command.model_dump(mode="json"), "command_source": "vlm", "next": "act"})
+        rejections = state.get("rejections", 0) + 1
+        log.event("validate", f"rejected ({rejections}): {vr.rejection_reason}")
+        if rejections > s.max_vlm_retries:
+            return emit({"rejections": rejections, "reason": vr.rejection_reason, "next": "recover"})
+        return emit({"rejections": rejections, "correction": vr.rejection_reason, "next": "decide"})
+
+    def recover(state: MissionState) -> dict:
+        # Deterministic recovery when the model cannot produce an acceptable action: rotate in place
+        # (cannot collide) to obtain a new viewpoint. Logged distinctly from model-driven commands.
+        cmd = MoveCommand(action=Action.TURN_RIGHT, angle_deg=45.0)
+        log.event("recover", f"recovery policy: {_fmt_cmd(cmd.model_dump(mode='json'))} after: {state.get('reason', '')}")
+        return emit({"command": cmd.model_dump(mode="json"), "command_source": "recovery_policy", "next": "act"})
+
+    def act(state: MissionState) -> dict:
+        cmd = MoveCommand.model_validate(state["command"])
+        try:
+            result = t.robot.move(cmd)
+        except BridgeError as e:
+            log.event("act", f"bridge failure: {e}")
+            return emit({"status": "failed", "reason": f"bridge failure during move: {e}", "next": "report"})
+        summary = (f"step {state['step']}: {_fmt_cmd(cmd.model_dump(mode='json'))} [{state.get('command_source', 'vlm')}]"
+                   f" -> {result.status}" + (f" ({result.message})" if result.message else ""))
+        log.event("act", summary, result=result.model_dump())
+        return emit({"last_result": result.model_dump(), "last_action": cmd.action.value,
+                     "history": [{"step": state["step"], "summary": summary, "status": result.status,
+                                  "command": cmd.model_dump(mode="json"), "source": state.get("command_source", "vlm"),
+                                  "pose": result.pose.model_dump(), "zones": result.zones}],
+                     "next": "verify"})
+
+    def verify(state: MissionState) -> dict:
+        result = MoveResult.model_validate(state["last_result"])
+        dest = DestinationResolution.model_validate(state["destination"])
+        if result.status == "error":
+            return emit({"status": "failed", "reason": f"Unity execution error: {result.message}", "next": "report"})
+        if dest.inspection_point in result.zones:
+            return emit({"status": "succeeded", "reason": f"reached inspection point {dest.inspection_point}", "next": "inspect"})
+
+        obstructed = state.get("consecutive_obstructions", 0) + 1 if result.status == "obstructed" else 0
+        patch: dict = {"consecutive_obstructions": obstructed}
+        if state["last_action"] == Action.STOP.value:
+            stops = state.get("premature_stops", 0) + 1
+            patch["premature_stops"] = stops
+            log.event("verify", f"VLM chose stop but robot is not at {dest.inspection_point} (zones {result.zones})")
+            if stops >= 2:
+                return emit({**patch, "status": "stopped", "reason": "model stopped twice before reaching the destination", "next": "report"})
+            patch["history"] = [{"step": state["step"], "summary": f"step {state['step']}: stop was premature; the target is NOT reached yet. Keep navigating.", "status": "note"}]
+        if obstructed >= s.max_consecutive_obstructions:
+            return emit({**patch, "status": "failed", "reason": f"route blocked: {obstructed} consecutive obstructed moves", "next": "report"})
+        if state["step"] >= state["max_steps"]:
+            return emit({**patch, "status": "stopped", "reason": f"step budget ({state['max_steps']}) exhausted", "next": "report"})
+        if t.cancel.is_set():
+            return emit({**patch, "status": "stopped", "reason": "cancelled by operator", "next": "report"})
+        return emit({**patch, "next": "observe"})
+
+    def inspect(state: MissionState) -> dict:
+        checklist = state.get("checklist") or []
+        source = state.get("checklist_source", "")
+
+        def done(rep: InspectionReport) -> dict:
+            log.event("inspect", f"inspection {rep.status}" + (f": {rep.error}" if rep.error else ""),
+                      inspection=rep.model_dump())
+            return emit({"inspection": rep.model_dump(), "next": "report"})
+
+        if not checklist:
+            return done(InspectionReport(status="not_required", checklist_source=source))
+        if t.vlm is None:
+            return done(InspectionReport(status="unavailable", checklist_source=source, error="VLM not configured"))
+        try:
+            obs = t.robot.capture()
+        except BridgeError as e:
+            return done(InspectionReport(status="unavailable", checklist_source=source, error=f"capture failed: {e}"))
+        frame = log.frame(state.get("step", 0) + 1, obs.image_b64)
+        dest = DestinationResolution.model_validate(state["destination"])
+
+        correction, last_error = "", ""
+        for attempt in range(1, s.max_vlm_retries + 2):
+            prompt = build_inspection_prompt(state["instruction"], dest, checklist, correction)
+            try:
+                resp = t.vlm.infer(INSPECTION_SYSTEM_PROMPT, prompt, obs.image_b64)
+            except VLMError as e:
+                last_error = f"VLM call failed: {e}"
+                log.event("inspect", f"attempt {attempt}: {last_error}")
+                continue
+            try:
+                rep = parse_inspection(resp.text, checklist)
+            except VLMError as e:
+                last_error = correction = str(e)
+                log.event("inspect", f"attempt {attempt}: unparseable inspection output: {e}", raw=resp.text[:500])
+                continue
+            log.event("inspect", "VLM inspection parsed", prompt_version=INSPECTION_PROMPT_VERSION,
+                      prompt=prompt, raw=resp.text, latency_s=round(resp.latency_s, 2))
+            return done(rep.model_copy(update={"frame": frame, "checklist_source": source}))
+        return done(InspectionReport(status="unavailable", frame=frame, checklist_source=source, error=last_error))
+
+    def report(state: MissionState) -> dict:
+        status = state.get("status", "failed")
+        if status in ("failed", "stopped") and t.robot.is_connected():
+            try:  # safe stop
+                t.robot.move(MoveCommand(action=Action.STOP))
+            except BridgeError:
+                pass
+        dest = state.get("destination") or {}
+        history = state.get("history", [])
+        model_cmds = sum(1 for h in history if h.get("source") == "vlm")
+        rep = {
+            "mission_id": state["mission_id"],
+            "instruction": state["instruction"],
+            "exercise_id": state.get("exercise_id"),
+            "outcome": status,
+            "reason": state.get("reason", ""),
+            "destination": dest,
+            "steps": state.get("step", 0),
+            "commands_from_model": model_cmds,
+            "commands_from_recovery": sum(1 for h in history if h.get("source") == "recovery_policy"),
+            "path": [h.get("pose") for h in history if h.get("pose")],
+            "sop_citations": [SOPPassage.model_validate(p).source.cite() for p in state.get("sop_passages", [])],
+            "checklist": state.get("checklist", []),
+            "inspection": state.get("inspection") or {"status": "not_reached"},
+            "last_observation": (state.get("decision") or {}).get("observation", ""),
+            "prompt_version": PROMPT_VERSION,
+            "inspection_prompt_version": INSPECTION_PROMPT_VERSION,
+        }
+        log.event("report", f"mission {status}: {rep['reason']}")
+        log.report(rep)
+        return emit({"report": rep, "status": status})
+
+    # ------------------------------------------------------------------ graph
+    g = StateGraph(MissionState)
+    for name, fn in [("understand", understand), ("resolve", resolve), ("retrieve_sops", retrieve_sops),
+                     ("observe", observe), ("decide", decide), ("validate", validate), ("recover", recover),
+                     ("act", act), ("verify", verify), ("inspect", inspect), ("report", report)]:
+        g.add_node(name, fn)
+    route = lambda st: st["next"]  # noqa: E731
+    g.add_edge(START, "understand")
+    g.add_conditional_edges("understand", route, ["resolve", "report"])
+    g.add_conditional_edges("resolve", route, ["retrieve_sops", "report"])
+    g.add_conditional_edges("retrieve_sops", route, ["observe"])
+    g.add_conditional_edges("observe", route, ["decide", "inspect", "report"])
+    g.add_conditional_edges("decide", route, ["validate", "decide", "recover", "report"])
+    g.add_conditional_edges("validate", route, ["act", "decide", "recover"])
+    g.add_edge("recover", "act")
+    g.add_conditional_edges("act", route, ["verify", "report"])
+    g.add_conditional_edges("verify", route, ["observe", "inspect", "report"])
+    g.add_edge("inspect", "report")
+    g.add_edge("report", END)
+    return g.compile()
+
+
+def run_mission(t: AgentTools, mission_id: str, instruction: str, exercise_id: str | None, max_steps: int | None = None) -> dict:
+    max_steps = max_steps or t.settings.max_steps
+    graph = build_graph(t)
+    final = graph.invoke(
+        {"mission_id": mission_id, "instruction": instruction, "exercise_id": exercise_id,
+         "max_steps": max_steps, "step": 0, "history": [], "status": "running"},
+        config={"recursion_limit": max_steps * 10 + 50},
+    )
+    return final["report"]

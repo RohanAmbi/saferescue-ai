@@ -1,0 +1,501 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace SafeRescue.EditorTools
+{
+    /// <summary>
+    /// Builds the earthquake-damaged building scene procedurally (reproducible, reviewable in git)
+    /// and provides a batch-mode self-test.
+    ///
+    /// Layout (metres, +X east, +Z north, building x -10..10, z 0..26):
+    ///   Lobby      z 0..8          robot starts at (0, 2) facing north
+    ///   Corridor   x -2.5..2.5, z 8..26, rubble on alternating sides
+    ///   Room A     west of corridor, door z 12..14.5  (default first-aid station)
+    ///   Storage    east, z 8..16 (closed)
+    ///   Room B     east, z 16..26, door z 19..21.5   (temporary first-aid station)
+    ///
+    /// CLI:
+    ///   Unity.exe -batchmode -quit -projectPath unity/SafeRescueSim -executeMethod SafeRescue.EditorTools.SceneBuilder.BuildFromCommandLine
+    ///   Unity.exe -batchmode -quit -projectPath unity/SafeRescueSim -executeMethod SafeRescue.EditorTools.SceneBuilder.RunSelfTest
+    /// </summary>
+    public static class SceneBuilder
+    {
+        public const string ScenePath = "Assets/Scenes/DisasterSite.unity";
+        const string MatDir = "Assets/SafeRescue/Materials";
+        const float WallH = 3.0f;
+        const float WallT = 0.2f;
+
+        static Transform _env;
+        static readonly Dictionary<string, Material> _mats = new Dictionary<string, Material>();
+
+        // ================================================================ build
+        [MenuItem("SafeRescue/Build Disaster Site Scene")]
+        public static void Build()
+        {
+            _mats.Clear();
+            Directory.CreateDirectory(MatDir);
+            Directory.CreateDirectory("Assets/Scenes");
+
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            _env = new GameObject("Environment").transform;
+
+            BuildLighting();
+            BuildStructure();
+            BuildSigns();
+            BuildFurnitureAndDebris();
+            BuildZones();
+            var robot = BuildRobot();
+            BuildSystems(robot);
+
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+            PlayerSettings.runInBackground = true;
+            PlayerSettings.insecureHttpOption = InsecureHttpOption.AlwaysAllowed; // backend is plain http on localhost
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[SceneBuilder] Built {ScenePath}");
+        }
+
+        /// <summary>Standalone Windows player (windowed 1280x720) for running the sim without the editor.</summary>
+        public static void BuildPlayerFromCommandLine()
+        {
+            try
+            {
+                if (!File.Exists(ScenePath)) Build();
+                PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
+                PlayerSettings.defaultScreenWidth = 1280;
+                PlayerSettings.defaultScreenHeight = 720;
+                PlayerSettings.resizableWindow = true;
+                PlayerSettings.runInBackground = true;
+                PlayerSettings.insecureHttpOption = InsecureHttpOption.AlwaysAllowed;
+                PlayerSettings.productName = "SafeRescueSim";
+                var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+                {
+                    scenes = new[] { ScenePath },
+                    locationPathName = "Builds/SafeRescueSim.exe",
+                    target = BuildTarget.StandaloneWindows64,
+                    // Development: this machine's editor install only ships the win64 *development* player variation
+                    options = BuildOptions.Development,
+                });
+                Debug.Log($"[SceneBuilder] player build: {report.summary.result}, {report.summary.totalSize / 1e6:0.0} MB");
+                EditorApplication.Exit(report.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded ? 0 : 1);
+            }
+            catch (System.Exception e) { Debug.LogException(e); EditorApplication.Exit(1); }
+        }
+
+        public static void BuildFromCommandLine()
+        {
+            try { Build(); EditorApplication.Exit(0); }
+            catch (System.Exception e) { Debug.LogException(e); EditorApplication.Exit(1); }
+        }
+
+        static void BuildLighting()
+        {
+            var lightGo = new GameObject("Sun");
+            var light = lightGo.AddComponent<Light>();
+            light.type = LightType.Directional;
+            light.intensity = 0.7f;   // first build at 1.1 washed the floor out to pure white in camera frames
+            light.shadows = LightShadows.Soft;
+            lightGo.transform.rotation = Quaternion.Euler(55f, -35f, 0f);
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(0.36f, 0.36f, 0.38f);
+            RenderSettings.fog = false;
+        }
+
+        static void BuildStructure()
+        {
+            var floorMat = Mat("Floor", new Color(0.42f, 0.41f, 0.39f));
+            Box("Floor", new Vector3(0, -0.05f, 13), new Vector3(20.4f, 0.1f, 26.4f), floorMat);
+            // tinted floor patches help visual orientation
+            Box("Floor_RoomA", new Vector3(-6.25f, 0.002f, 17f), new Vector3(7.3f, 0.004f, 17.8f), Mat("FloorRoomA", new Color(0.30f, 0.36f, 0.50f)), false);
+            Box("Floor_RoomB", new Vector3(6.25f, 0.002f, 21f), new Vector3(7.3f, 0.004f, 9.8f), Mat("FloorRoomB", new Color(0.30f, 0.45f, 0.32f)), false);
+
+            var outer = Mat("WallOuter", new Color(0.86f, 0.80f, 0.68f));
+            var inner = Mat("WallInner", new Color(0.90f, 0.90f, 0.88f));
+
+            // outer shell
+            WallX("Wall_South", -10, 10, 0, outer);
+            WallX("Wall_North", -10, 10, 26, outer);
+            WallZ("Wall_West", 0, 26, -10, outer);
+            WallZ("Wall_East", 0, 26, 10, outer);
+
+            // lobby / corridor separation (5 m opening at the centre)
+            WallX("Wall_Lobby_W", -10, -2.5f, 8, inner);
+            WallX("Wall_Lobby_E", 2.5f, 10, 8, inner);
+
+            // corridor west wall with Room A door (z 12..14.5)
+            WallZ("Wall_Corridor_W1", 8, 12, -2.5f, inner);
+            WallZ("Wall_Corridor_W2", 14.5f, 26, -2.5f, inner);
+            Lintel("Lintel_RoomA", -2.5f, 12, 14.5f, inner);
+
+            // corridor east wall with Room B door (z 19..21.5)
+            WallZ("Wall_Corridor_E1", 8, 19, 2.5f, inner);
+            WallZ("Wall_Corridor_E2", 21.5f, 26, 2.5f, inner);
+            Lintel("Lintel_RoomB", 2.5f, 19, 21.5f, inner);
+
+            // storage / room B separation
+            WallX("Wall_Storage_RoomB", 2.5f, 10, 16, inner);
+
+            // damage: cracked (dark) patches on corridor walls, purely visual
+            var crack = Mat("Crack", new Color(0.25f, 0.24f, 0.22f));
+            Box("Crack_1", new Vector3(-2.38f, 1.6f, 10f), new Vector3(0.02f, 1.4f, 0.12f), crack, false, Quaternion.Euler(25, 0, 0));
+            Box("Crack_2", new Vector3(2.38f, 1.2f, 15.5f), new Vector3(0.02f, 1.1f, 0.1f), crack, false, Quaternion.Euler(-30, 0, 0));
+        }
+
+        static void BuildSigns()
+        {
+            Color white = Color.white, black = new Color(0.08f, 0.08f, 0.08f), green = new Color(0.05f, 0.45f, 0.2f), blue = new Color(0.1f, 0.25f, 0.6f);
+
+            // lobby: directory sign on the wall left of the corridor opening, facing the robot (south)
+            Sign("Sign_Directory", "CORRIDOR AHEAD\nROOM A: 1ST DOOR LEFT\nROOM B: 2ND DOOR RIGHT",
+                new Vector3(-5.5f, 1.6f, 8f - WallT / 2), Vector3.back, new Vector2(3.6f, 1.3f), blue, white, 0.22f);
+
+            // corridor flag signs (perpendicular to the wall, facing south, above robot height)
+            Sign("Sign_Flag_RoomA", "< ROOM A", new Vector3(-1.85f, 2.15f, 11.7f), Vector3.back, new Vector2(1.3f, 0.45f), blue, white, 0.26f);
+            Sign("Sign_Flag_RoomB", "ROOM B >", new Vector3(1.85f, 2.15f, 18.7f), Vector3.back, new Vector2(1.3f, 0.45f), blue, white, 0.26f);
+
+            // door-side signs facing into the corridor
+            Sign("Sign_RoomA_Door", "ROOM A", new Vector3(-2.5f + WallT / 2, 1.5f, 11.4f), Vector3.right, new Vector2(0.9f, 0.4f), white, black, 0.24f);
+            Sign("Sign_RoomB_Door", "ROOM B", new Vector3(2.5f - WallT / 2, 1.5f, 18.4f), Vector3.left, new Vector2(0.9f, 0.4f), white, black, 0.24f);
+
+            // hazard signage near rubble
+            Sign("Sign_Hazard", "DANGER\nDEBRIS", new Vector3(2.5f - WallT / 2, 1.4f, 9.6f), Vector3.left, new Vector2(0.8f, 0.6f), new Color(1f, 0.82f, 0.1f), black, 0.2f);
+
+            // corridor end
+            Sign("Sign_CorridorEnd", "NO EXIT\nSTRUCTURAL DAMAGE", new Vector3(0f, 1.6f, 26f - WallT / 2), Vector3.back, new Vector2(2.6f, 0.9f), new Color(0.75f, 0.1f, 0.1f), white, 0.2f);
+
+            // first-aid stations
+            FirstAidStation("FirstAid_A", new Vector3(-10f + WallT / 2, 0, 13.25f), Vector3.right, "FIRST AID", green);
+            FirstAidStation("FirstAid_B", new Vector3(10f - WallT / 2, 0, 20.25f), Vector3.left, "FIRST AID STATION\n(TEMPORARY)", green);
+
+            // room interior name signs
+            Sign("Sign_RoomA_Inside", "ROOM A", new Vector3(-6.25f, 2.0f, 26f - WallT / 2), Vector3.back, new Vector2(1.6f, 0.6f), white, black, 0.32f);
+            Sign("Sign_RoomB_Inside", "ROOM B", new Vector3(6.25f, 2.0f, 26f - WallT / 2), Vector3.back, new Vector2(1.6f, 0.6f), white, black, 0.32f);
+        }
+
+        static void FirstAidStation(string name, Vector3 wallPoint, Vector3 normal, string label, Color textColor)
+        {
+            var white = Mat("CabinetWhite", new Color(0.96f, 0.96f, 0.96f));
+            var red = Mat("CrossRed", new Color(0.85f, 0.05f, 0.05f));
+            Quaternion rot = Quaternion.LookRotation(-normal);
+            Vector3 basePos = wallPoint + normal * 0.35f;
+            Box(name + "_Cabinet", basePos + Vector3.up * 0.6f, Vector3.zero, white, true, rot, new Vector3(1.4f, 1.2f, 0.6f));
+            // red cross on the cabinet front and a large one on the wall
+            Vector3 front = basePos + normal * 0.31f + Vector3.up * 0.6f;
+            Box(name + "_CrossV", front, Vector3.zero, red, false, rot, new Vector3(0.18f, 0.6f, 0.02f));
+            Box(name + "_CrossH", front, Vector3.zero, red, false, rot, new Vector3(0.6f, 0.18f, 0.02f));
+            Vector3 wallCross = wallPoint + normal * 0.03f + Vector3.up * 2.0f;
+            Box(name + "_WallBoard", wallCross, Vector3.zero, white, false, rot, new Vector3(1.1f, 1.1f, 0.03f));
+            Box(name + "_WallCrossV", wallCross + normal * 0.02f, Vector3.zero, red, false, rot, new Vector3(0.28f, 0.85f, 0.02f));
+            Box(name + "_WallCrossH", wallCross + normal * 0.02f, Vector3.zero, red, false, rot, new Vector3(0.85f, 0.28f, 0.02f));
+            Sign(name + "_Label", label, wallPoint + Vector3.up * 2.85f, normal, new Vector2(2.6f, label.Contains("\n") ? 0.55f : 0.35f), Color.white, textColor, 0.2f);
+        }
+
+        static void BuildFurnitureAndDebris()
+        {
+            var concrete = Mat("Concrete", new Color(0.50f, 0.49f, 0.47f));
+            var rubble = Mat("Rubble", new Color(0.45f, 0.38f, 0.30f));
+            var cone = Mat("HazardCone", new Color(1f, 0.45f, 0.05f));
+            var wood = Mat("Wood", new Color(0.45f, 0.30f, 0.18f));
+
+            // rubble pile 1: west half of corridor near z 10.5 (pass on the right)
+            Box("Rubble_1a", new Vector3(-1.6f, 0.35f, 10.4f), new Vector3(1.6f, 0.7f, 1.0f), rubble, true, Quaternion.Euler(0, 20, 8));
+            Box("Rubble_1b", new Vector3(-1.0f, 0.25f, 10.9f), new Vector3(1.0f, 0.5f, 0.8f), concrete, true, Quaternion.Euler(10, -15, 0));
+            Box("Rubble_1c", new Vector3(-2.0f, 0.6f, 10.8f), new Vector3(0.7f, 0.5f, 0.6f), concrete, true, Quaternion.Euler(0, 40, 25));
+
+            // rubble pile 2: east half of corridor near z 16.5 (pass on the left)
+            Box("Rubble_2a", new Vector3(1.5f, 0.4f, 16.5f), new Vector3(1.8f, 0.8f, 1.1f), rubble, true, Quaternion.Euler(0, -25, -6));
+            Box("Rubble_2b", new Vector3(0.9f, 0.2f, 15.9f), new Vector3(0.8f, 0.4f, 0.6f), concrete, true, Quaternion.Euler(0, 10, 0));
+
+            // fallen beam near the corridor end
+            Box("FallenBeam", new Vector3(0.2f, 0.5f, 24.2f), new Vector3(4.6f, 0.35f, 0.35f), wood, true, Quaternion.Euler(0, 15, 12));
+
+            // traffic cones marking hazards
+            Cylinder("Cone_1", new Vector3(-0.1f, 0.3f, 10.0f), new Vector3(0.3f, 0.3f, 0.3f), cone);
+            Cylinder("Cone_2", new Vector3(0.1f, 0.3f, 16.0f), new Vector3(0.3f, 0.3f, 0.3f), cone);
+
+            // furniture
+            Box("Lobby_Desk", new Vector3(6f, 0.5f, 3f), new Vector3(2.5f, 1.0f, 1.0f), wood);
+            Box("RoomA_Table", new Vector3(-6f, 0.45f, 20f), new Vector3(2.0f, 0.9f, 1.2f), wood);
+            Box("RoomA_FallenShelf", new Vector3(-4.5f, 0.3f, 23.5f), new Vector3(2.4f, 0.6f, 0.5f), concrete, true, Quaternion.Euler(0, 30, 0));
+            Box("RoomB_Stretcher", new Vector3(5.5f, 0.4f, 24.5f), new Vector3(2.0f, 0.5f, 0.8f), Mat("StretcherBlue", new Color(0.2f, 0.4f, 0.8f)));
+            Box("RoomB_Debris", new Vector3(5.2f, 0.3f, 17.5f), new Vector3(1.0f, 0.6f, 0.8f), rubble, true, Quaternion.Euler(0, 35, 0));
+        }
+
+        static void BuildZones()
+        {
+            var parent = new GameObject("Zones").transform;
+            ZoneBox(parent, "lobby", "Lobby", new Vector3(0, 0.5f, 4f), new Vector3(20f, 1f, 8f));
+            ZoneBox(parent, "corridor", "Main corridor", new Vector3(0, 0.5f, 17f), new Vector3(5f, 1f, 18f));
+            ZoneBox(parent, "room_a", "Room A", new Vector3(-6.25f, 0.5f, 17f), new Vector3(7.5f, 1f, 18f));
+            ZoneBox(parent, "storage", "Storage", new Vector3(6.25f, 0.5f, 12f), new Vector3(7.5f, 1f, 8f));
+            ZoneBox(parent, "room_b", "Room B", new Vector3(6.25f, 0.5f, 21f), new Vector3(7.5f, 1f, 10f));
+            // inspection points: robot must get within ~2 m of the station front
+            ZoneBox(parent, "ip_first_aid_a", "First-aid station (Room A)", new Vector3(-8.2f, 0.5f, 13.25f), new Vector3(3.2f, 1f, 3.6f));
+            ZoneBox(parent, "ip_first_aid_b", "First-aid station (Room B)", new Vector3(8.2f, 0.5f, 20.25f), new Vector3(3.2f, 1f, 3.6f));
+        }
+
+        static GameObject BuildRobot()
+        {
+            var robot = new GameObject("RescueRobot");
+            robot.transform.SetPositionAndRotation(new Vector3(0, 0, 2f), Quaternion.identity);
+            var col = robot.AddComponent<CapsuleCollider>();
+            col.center = new Vector3(0, 0.5f, 0);
+            col.radius = 0.35f;
+            col.height = 1.0f;
+            robot.AddComponent<RobotController>();
+
+            var orange = Mat("RobotOrange", new Color(1f, 0.5f, 0.1f));
+            var dark = Mat("RobotDark", new Color(0.15f, 0.15f, 0.15f));
+            Child(robot, "Body", PrimitiveType.Cube, new Vector3(0, 0.35f, 0), new Vector3(0.6f, 0.35f, 0.75f), orange);
+            Child(robot, "Mast", PrimitiveType.Cube, new Vector3(0, 0.65f, 0.15f), new Vector3(0.08f, 0.4f, 0.08f), dark);
+            Child(robot, "Head", PrimitiveType.Cube, new Vector3(0, 0.85f, 0.2f), new Vector3(0.28f, 0.14f, 0.18f), dark);
+            Child(robot, "Nose", PrimitiveType.Cube, new Vector3(0, 0.38f, 0.4f), new Vector3(0.3f, 0.12f, 0.06f), Mat("RobotLight", new Color(1f, 1f, 0.6f)));
+            foreach (var p in new[] { new Vector3(-0.33f, 0.14f, 0.25f), new Vector3(0.33f, 0.14f, 0.25f), new Vector3(-0.33f, 0.14f, -0.25f), new Vector3(0.33f, 0.14f, -0.25f) })
+            {
+                var w = Child(robot, "Wheel", PrimitiveType.Cylinder, p, new Vector3(0.28f, 0.04f, 0.28f), dark);
+                w.transform.localRotation = Quaternion.Euler(0, 0, 90);
+            }
+
+            var camGo = new GameObject("RobotCamera");
+            camGo.transform.SetParent(robot.transform, false);
+            camGo.transform.localPosition = new Vector3(0, 0.88f, 0.32f);
+            camGo.transform.localRotation = Quaternion.Euler(8f, 0, 0);
+            var cam = camGo.AddComponent<Camera>();
+            cam.fieldOfView = 70f;
+            cam.nearClipPlane = 0.05f;
+            cam.farClipPlane = 60f;
+            cam.depth = 1;
+            cam.rect = new Rect(0.655f, 0.62f, 0.335f, 0.37f);   // picture-in-picture: what the VLM sees
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(0.55f, 0.65f, 0.75f);
+            camGo.AddComponent<RobotCamera>();
+
+            SetLayerRecursive(robot, 2); // Ignore Raycast: robot never blocks its own casts
+            return robot;
+        }
+
+        static void BuildSystems(GameObject robot)
+        {
+            var camGo = new GameObject("OverviewCamera");
+            camGo.tag = "MainCamera";
+            var cam = camGo.AddComponent<Camera>();
+            cam.orthographic = true;
+            cam.orthographicSize = 14.5f;
+            camGo.transform.SetPositionAndRotation(new Vector3(0, 30f, 13f), Quaternion.Euler(90f, 0, 0));
+            cam.depth = 0;
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(0.12f, 0.13f, 0.15f);
+            camGo.AddComponent<AudioListener>();
+
+            var sys = new GameObject("SimSystems");
+            var bridge = sys.AddComponent<BridgeClient>();
+            bridge.robot = robot.GetComponent<RobotController>();
+            bridge.robotCamera = robot.GetComponentInChildren<RobotCamera>();
+            var hud = sys.AddComponent<SimHud>();
+            hud.bridge = bridge;
+            hud.robot = bridge.robot;
+            hud.overviewCamera = cam;
+            hud.followTarget = robot.transform;
+        }
+
+        // ================================================================ helpers
+        static Material Mat(string name, Color c)
+        {
+            if (_mats.TryGetValue(name, out var m)) return m;
+            string path = $"{MatDir}/{name}.mat";
+            m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null)
+            {
+                m = new Material(Shader.Find("Standard"));
+                AssetDatabase.CreateAsset(m, path);
+            }
+            m.color = c;
+            m.SetFloat("_Glossiness", 0.15f);
+            EditorUtility.SetDirty(m);
+            _mats[name] = m;
+            return m;
+        }
+
+        static GameObject Box(string name, Vector3 center, Vector3 size, Material m, bool collider = true, Quaternion? rot = null, Vector3? scaleOverride = null)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = name;
+            go.transform.SetParent(_env, false);
+            go.transform.SetPositionAndRotation(center, rot ?? Quaternion.identity);
+            go.transform.localScale = scaleOverride ?? size;
+            go.GetComponent<MeshRenderer>().sharedMaterial = m;
+            if (!collider) Object.DestroyImmediate(go.GetComponent<Collider>());
+            go.isStatic = true;
+            return go;
+        }
+
+        static void Cylinder(string name, Vector3 center, Vector3 scale, Material m)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            go.name = name;
+            go.transform.SetParent(_env, false);
+            go.transform.position = center;
+            go.transform.localScale = scale;
+            go.GetComponent<MeshRenderer>().sharedMaterial = m;
+            go.isStatic = true;
+        }
+
+        static void WallX(string name, float x0, float x1, float z, Material m) =>
+            Box(name, new Vector3((x0 + x1) / 2f, WallH / 2f, z), new Vector3(Mathf.Abs(x1 - x0) + WallT, WallH, WallT), m);
+
+        static void WallZ(string name, float z0, float z1, float x, Material m) =>
+            Box(name, new Vector3(x, WallH / 2f, (z0 + z1) / 2f), new Vector3(WallT, WallH, Mathf.Abs(z1 - z0) + WallT), m);
+
+        static void Lintel(string name, float x, float z0, float z1, Material m) =>
+            Box(name, new Vector3(x, 2.6f, (z0 + z1) / 2f), new Vector3(WallT, 0.8f, Mathf.Abs(z1 - z0)), m);
+
+        static void Sign(string name, string text, Vector3 pos, Vector3 normal, Vector2 board, Color boardColor, Color textColor, float letterHeight)
+        {
+            Quaternion rot = Quaternion.LookRotation(-normal);
+            Box(name, pos, new Vector3(board.x, board.y, 0.04f), Mat("Sign_" + ColorUtility.ToHtmlStringRGB(boardColor), boardColor), false, rot);
+
+            var textGo = new GameObject(name + "_Text");
+            textGo.transform.SetParent(_env, false);
+            textGo.transform.SetPositionAndRotation(pos + normal * 0.035f, rot);
+            var tm = textGo.AddComponent<TextMesh>();
+            tm.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            tm.text = text;
+            tm.fontSize = 64;
+            tm.characterSize = letterHeight / 6.4f;  // approx. world line height = fontSize * characterSize * 0.1
+            tm.anchor = TextAnchor.MiddleCenter;
+            tm.alignment = TextAlignment.Center;
+            tm.color = textColor;
+            tm.fontStyle = FontStyle.Bold;
+            var st = textGo.AddComponent<SignText>();
+            st.shader = Shader.Find("SafeRescue/TextDepth");
+        }
+
+        static void ZoneBox(Transform parent, string id, string display, Vector3 center, Vector3 size)
+        {
+            var go = new GameObject("Zone_" + id);
+            go.transform.SetParent(parent, false);
+            go.transform.position = center;
+            var box = go.AddComponent<BoxCollider>();
+            box.isTrigger = true;
+            box.size = size;
+            var z = go.AddComponent<Zone>();
+            z.zoneId = id;
+            z.displayName = display;
+        }
+
+        static GameObject Child(GameObject parent, string name, PrimitiveType type, Vector3 localPos, Vector3 scale, Material m)
+        {
+            var go = GameObject.CreatePrimitive(type);
+            go.name = name;
+            Object.DestroyImmediate(go.GetComponent<Collider>());
+            go.transform.SetParent(parent.transform, false);
+            go.transform.localPosition = localPos;
+            go.transform.localScale = scale;
+            go.GetComponent<MeshRenderer>().sharedMaterial = m;
+            return go;
+        }
+
+        static void SetLayerRecursive(GameObject go, int layer)
+        {
+            go.layer = layer;
+            foreach (Transform t in go.transform) SetLayerRecursive(t.gameObject, layer);
+        }
+
+        // ================================================================ self-test
+        [MenuItem("SafeRescue/Run Self-Test")]
+        public static void RunSelfTestMenu() => SelfTest(saveDir: Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "..", "logs")));
+
+        public static void RunSelfTest()
+        {
+            bool ok = false;
+            try
+            {
+                if (!File.Exists(ScenePath)) Build();
+                ok = SelfTest(Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "..", "logs")));
+            }
+            catch (System.Exception e) { Debug.LogException(e); }
+            EditorApplication.Exit(ok ? 0 : 1);
+        }
+
+        static bool SelfTest(string saveDir)
+        {
+            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            Directory.CreateDirectory(saveDir);
+            var report = new StringBuilder();
+            int pass = 0, fail = 0;
+            void Check(string name, bool cond, string detail)
+            {
+                if (cond) pass++; else fail++;
+                string line = $"[SelfTest] {(cond ? "PASS" : "FAIL")} {name} :: {detail}";
+                report.AppendLine(line);
+                Debug.Log(line);
+            }
+
+            var robot = Object.FindAnyObjectByType<RobotController>();
+            var cam = Object.FindAnyObjectByType<RobotCamera>();
+            var bridge = Object.FindAnyObjectByType<BridgeClient>();
+            int zones = Object.FindObjectsByType<Zone>(FindObjectsSortMode.None).Length;
+            Check("1 scene wiring", robot && cam && bridge && zones == 7, $"robot={robot != null} camera={cam != null} bridge={bridge != null} zones={zones}");
+            if (!robot || !cam) { File.WriteAllText(Path.Combine(saveDir, "unity_selftest.txt"), report.ToString()); return false; }
+
+            Vector3 startPos = robot.transform.position;
+            Quaternion startRot = robot.transform.rotation;
+            void Place(float x, float z, float heading) { robot.transform.SetPositionAndRotation(new Vector3(x, 0, z), Quaternion.Euler(0, heading, 0)); Physics.SyncTransforms(); }
+            MoveCommandDto Cmd(string a, float d = 0, float ang = 0) => new MoveCommandDto { command_id = "selftest", action = a, distance_m = d, angle_deg = ang };
+
+            Place(0, 2, 0);
+            var zs = string.Join(",", robot.CurrentZones());
+            Check("2 start zone", zs == "lobby", $"zones=[{zs}]");
+
+            var p = robot.Plan(Cmd("move_forward", 2f));
+            Check("3 clear forward move", p.status == "completed" && Mathf.Approximately(p.executed, 2f), $"{p.status} executed={p.executed:0.00} {p.message}");
+
+            Place(0, 0.6f, 180);
+            p = robot.Plan(Cmd("move_forward", 1f));
+            Check("4 wall blocks motion", p.status == "obstructed" && p.executed == 0f, $"{p.status} obstacle={p.obstacle} {p.message}");
+
+            Place(0, 2, 0);
+            p = robot.Plan(Cmd("move_forward", 5f));
+            Check("5 distance limit enforced", p.status == "limited" && Mathf.Approximately(p.executed, robot.maxDistance), $"{p.status} executed={p.executed:0.00} {p.message}");
+
+            var pr = robot.Plan(Cmd("jump", 1f));
+            var pt = robot.Plan(Cmd("turn_left", 0, 120f));
+            Check("6 invalid action rejected, angle clamped", pr.status == "rejected" && pt.status == "limited" && Mathf.Approximately(pt.executed, robot.maxAngle), $"jump={pr.status}; turn120={pt.status}/{pt.executed}");
+
+            Place(8.2f, 20.25f, 90);
+            zs = string.Join(",", robot.CurrentZones());
+            Check("7 inspection-point zone", zs.Contains("ip_first_aid_b") && zs.Contains("room_b"), $"zones=[{zs}]");
+
+            // rubble in the corridor limits a straight run along the west side
+            Place(-1.4f, 8.5f, 0);
+            p = robot.Plan(Cmd("move_forward", 2f));
+            Check("8 rubble limits motion", p.status == "limited" || p.status == "obstructed", $"{p.status} obstacle={p.obstacle} executed={p.executed:0.00}");
+
+            // camera captures from several poses (saved for visual inspection)
+            var shots = new (string name, float x, float z, float h)[]
+            {
+                ("start", 0, 2, 0), ("corridor_entry", 0.8f, 8.5f, 0), ("roomb_door", 0f, 20.25f, 90), ("roomb_station", 5.5f, 20.25f, 90), ("rooma_station", -4.5f, 13.25f, 270),
+            };
+            int bytesMin = int.MaxValue;
+            foreach (var s in shots)
+            {
+                Place(s.x, s.z, s.h);
+                var jpg = cam.CaptureJpeg();
+                bytesMin = Mathf.Min(bytesMin, jpg.Length);
+                File.WriteAllBytes(Path.Combine(saveDir, $"selftest_{s.name}.jpg"), jpg);
+            }
+            Check("9 camera capture", bytesMin > 5000, $"min jpeg bytes={bytesMin}, saved to {saveDir}");
+
+            robot.transform.SetPositionAndRotation(startPos, startRot);
+            report.AppendLine($"[SelfTest] {pass} passed, {fail} failed");
+            Debug.Log($"[SelfTest] {pass} passed, {fail} failed");
+            File.WriteAllText(Path.Combine(saveDir, "unity_selftest.txt"), report.ToString());
+            return fail == 0;
+        }
+    }
+}

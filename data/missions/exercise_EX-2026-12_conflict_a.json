@@ -1,0 +1,21 @@
+{
+  "doc_id": "EXB-2026-12-OPS",
+  "doc_type": "exercise_briefing",
+  "title": "Exercise EX-2026-12 Briefing (Operations cell)",
+  "version": 1,
+  "status": "active",
+  "exercise_id": "EX-2026-12",
+  "effective_from": "2026-11-20",
+  "effective_to": "2026-12-31",
+  "issued_by": "Operations Cell",
+  "text": "Test fixture for conflict handling: two equally authoritative briefings disagree.",
+  "entries": [
+    {
+      "entity": "first_aid_station",
+      "aliases": ["first-aid station", "first aid station", "first aid"],
+      "location": "room_b",
+      "inspection_point": "ip_first_aid_b",
+      "navigation_hint": "Second door on the RIGHT side of the main corridor."
+    }
+  ]
+}

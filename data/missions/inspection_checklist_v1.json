@@ -1,0 +1,20 @@
+{
+  "doc_id": "CHK-FIRST-AID",
+  "doc_type": "inspection_checklist",
+  "title": "First-Aid Station Inspection Checklist",
+  "version": 1,
+  "status": "active",
+  "exercise_id": null,
+  "effective_from": "2026-01-01",
+  "effective_to": null,
+  "issued_by": "Safety Office",
+  "text": "Items the reconnaissance robot must report when it reaches a first-aid station.",
+  "applies_to": ["first_aid_station"],
+  "checklist": [
+    "Station is visible and identifiable (red cross / label)",
+    "Access route to the station is clear or obstructed",
+    "Visible debris or structural damage near the station",
+    "Cabinet appears intact"
+  ],
+  "entries": []
+}

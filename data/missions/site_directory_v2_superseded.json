@@ -1,0 +1,21 @@
+{
+  "doc_id": "SITE-DIR-001",
+  "doc_type": "site_directory",
+  "title": "Building 7 Site Directory",
+  "version": 2,
+  "status": "superseded",
+  "exercise_id": null,
+  "effective_from": "2025-06-01",
+  "effective_to": "2026-09-30",
+  "issued_by": "Facilities Office",
+  "text": "Superseded directory (kept for audit). Lists the first-aid station in the lobby before the 2026 refurbishment.",
+  "entries": [
+    {
+      "entity": "first_aid_station",
+      "aliases": ["first-aid station", "first aid station", "first aid", "medical station"],
+      "location": "lobby",
+      "inspection_point": "lobby",
+      "navigation_hint": "Lobby reception desk."
+    }
+  ]
+}

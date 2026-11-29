@@ -1,0 +1,47 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+.env
+
+# --- Generated data ---
+data/index/
+runs/
+logs/
+# SOP PDFs are third-party documents: keep them out of git, re-fetch with scripts/fetch_sop_pdfs.py
+data/sop_pdfs/*.pdf
+
+# --- Unity (project lives in unity/SafeRescueSim) ---
+unity/**/[Ll]ibrary/
+unity/**/[Tt]emp/
+unity/**/[Oo]bj/
+unity/**/[Bb]uild/
+unity/**/[Bb]uilds/
+unity/**/[Ll]ogs/
+unity/**/[Uu]ser[Ss]ettings/
+unity/**/[Mm]emoryCaptures/
+unity/**/*.csproj
+unity/**/*.sln
+unity/**/*.slnx
+unity/**/.vs/
+unity/**/.vscode/
+unity/**/*.pidb
+unity/**/*.booproj
+unity/**/*.svd
+unity/**/*.pdb
+unity/**/*.mdb
+unity/**/*.opendb
+unity/**/*.VC.db
+unity/**/sysinfo.txt
+unity/**/crashlytics-build.properties
+
+# --- OS / editors ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Original brief (kept locally, not versioned)
+*.docx
