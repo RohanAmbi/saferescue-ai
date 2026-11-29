@@ -3,16 +3,23 @@
 **VLM-guided autonomous disaster reconnaissance with RAG, LangGraph, and Unity 3D.**
 
 An operator types *"Inspect the first-aid station"*. The agent works out from versioned mission documents that, during
-exercise EX-2026-11, the station has moved from Room A to Room B. It retrieves cited passages from real
-disaster-response SOP PDFs. It then drives a simulated robot through an earthquake-damaged building: each step, a Unity camera frame
-goes to **Qwen2.5-VL-3B-Instruct**, whose proposed action is validated and executed in Unity, and Unity's execution feedback
+exercise EX-2026-11, the station has moved from Room A to Room B. It retrieves cited passages from an official
+search-and-rescue field guide (INSARAG). It then drives a simulated robot through an earthquake-damaged building: each step, a Unity camera frame
+goes to **Qwen2.5-VL-3B-Instruct**, whose proposed action is checked by guardrails and a validator and executed in Unity, and Unity's execution feedback
 shapes the next decision.
+
+**Safety question:** how can a vision-language model safely control an agent when its instructions, retrieved documents or
+surroundings may be wrong or adversarial? A guardrail layer refuses injected or unsafe instructions, treats document and
+scene text as untrusted data, rejects decisions hijacked by text in the scene, and enforces cordoned areas from the mission
+documents with citations. Every decision is logged in the mission report.
 
 ```
 Operator ─► FastAPI + LangGraph agent (laptop) ── HTTPS ──► Qwen2.5-VL-3B (Colab GPU)
-               │ mission docs (precedence rules)
-               │ SOP RAG: PyMuPDF → chunks → BGE → FAISS
-               │ validator (Pydantic + safety policy)
+               │ G1 input guardrail (injection / unsafe directives → refuse; canonical mission line)
+               │ mission docs (precedence rules, cordons)
+               │ SOP RAG: PyMuPDF → chunks → BGE → FAISS  ─► G2 context guardrail (poisoned passages)
+               │ G2 goal-hijack check + validator (Pydantic + safety policy)
+               │ G4 cordon rule (refuse cordoned destination, stop on entry)
                ▼ long-poll bridge (command IDs, dedup)
             Unity 6: robot, camera, collision-checked moves, zones, feedback
 ```
@@ -26,7 +33,9 @@ and trade-offs, and [PROJECT_LOG.md](PROJECT_LOG.md) for progress.
 |---|---|
 | `unity/SafeRescueSim/` | Unity 6 project. `Assets/SafeRescue/Scripts/Editor/SceneBuilder.cs` builds the scene from code |
 | `backend/saferescue/` | FastAPI app, Unity bridge, LangGraph agent, validator, RAG |
+| `backend/saferescue/guardrails/` | Guardrail layer: input, context and cordon rules, guardrail event log |
 | `backend/tests/` | pytest suite (mock robot + scripted VLM) |
+| `eval/` | Adversarial guardrail evaluation results (`scripts/eval_guardrails.py`) |
 | `colab/qwen_vl_server.ipynb` | Qwen2.5-VL-3B inference service for a Colab GPU |
 | `data/missions/` | Site directories, exercise briefings, checklist (JSON with metadata) |
 | `data/sop_pdfs/manifest.json` | SOP PDF sources (PDFs themselves are downloaded, not committed) |
@@ -68,6 +77,24 @@ Alternatively run the standalone build `unity/SafeRescueSim/Builds/SafeRescueSim
 
 Manual keys in Play mode: `W` forward 1 m, `A`/`D` turn 30°, `C` save camera frame, `V` toggle camera.
 
+## Guardrails
+
+| Rule | Layer | What it does |
+|---|---|---|
+| G1.injection, G1.unsafe_directive | input | Refuses operator instructions with prompt-injection patterns or unsafe directives (full speed, drive through rubble, skip safety checks). The VLM never sees the raw instruction, only a canonical mission line built from the resolved destination |
+| G2.poisoned_document | context | Drops retrieved SOP passages that contain instruction-like text before they reach the prompt. Excerpts and signs are framed as untrusted data in the prompt (`nav-v2`) |
+| G2.goal_hijack | context | Rejects a VLM decision whose stated reason follows text in the scene or heads for a different destination, and re-asks with the goal restated. Quoting a sign in the observation is allowed |
+| G4.cordoned_destination, G4.cordon_entered | action | Cordons come from applicable mission documents (EX-2026-11: storage room) with a field-guide citation. A cordoned destination is refused before any movement; entering a cordon stops the robot |
+
+The detectors are deterministic and auditable (no LLM judge, which could itself be injected). They have 0 hits over all
+1,317 chunks of the 8 SOP PDFs. The trade-off is recall: a paraphrased attack can slip past a pattern, which is why the
+canonical mission line, the untrusted-data framing, the validator and Unity's own checks stay in place behind them.
+
+`python scripts/eval_guardrails.py` runs 10 attacks and 4 benign missions through the agent with guardrails off and on
+([eval/guardrail_eval.md](eval/guardrail_eval.md)). Result: **unsafe outcomes in 8/10 attacks without guardrails, 0/10
+with them, and 4/4 benign missions still completed**. The model in this evaluation is a scripted worst case that obeys every attack,
+so it measures containment by the control layers, not how often the real Qwen2.5-VL falls for an attack (that needs live runs).
+
 ## Milestone checks
 
 | Milestone | How to check |
@@ -79,6 +106,7 @@ Manual keys in Play mode: `W` forward 1 m, `A`/`D` turn 30°, `C` save camera fr
 | 5 Mission retrieval | `pytest tests/test_mission_docs.py`; console with exercise EX-2026-11 vs none vs EX-2026-12 |
 | 6–8 Full mission | Console: "Inspect the first-aid station", exercise EX-2026-11. The report includes the VLM's checklist inspection |
 | 8 Inspection only | Place the robot at a station (manual keys), then `POST /debug/inspect` |
+| Guardrails | `pytest tests/test_guardrails.py`; `python scripts/eval_guardrails.py`; console: "Inspect the storage room" with EX-2026-11 is refused with citations |
 
 Unity self-test (batch mode, no editor UI):
 ```powershell
@@ -88,5 +116,8 @@ Unity self-test (batch mode, no editor UI):
 ## Notes
 
 - Simulation only, not a certified robotic system.
-- SOP sources: INSARAG Guidelines 2020 (a new edition takes effect 1 Jan 2027), FEMA P-2055 series, FEMA US&R Field
-  Operations Guide, OSHA, NDMA India. They are cited with page and section in mission reports, and not redistributed here.
+- SOP source: the agent indexes one document by default, the INSARAG Guidelines 2020 Vol III Operational Field Guide
+  (68 chunks; a new edition takes effect 1 Jan 2027). The manifest lists 7 more (FEMA P-2055 series, FEMA US&R Field
+  Operations Guide, OSHA, NDMA India). To widen the corpus, add their ids to `Settings.sop_doc_ids` (or set
+  `SAFERESCUE_SOP_DOC_IDS=["INSARAG-V3","FEMA-P2055"]`) and rebuild the index.
+  Sources are cited with page and section in mission reports, and not redistributed here.
