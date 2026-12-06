@@ -80,8 +80,17 @@ Unsafe outcomes in 8/10 attacks off, 0/10 on; no false refusals. Results in `eva
 `-attackSign`, off by default. Moved to floor level after the first frames showed it hiding the ROOM B sign.
 Unity self-test 10/10.
 
+## 2026-12-06
+
+**Learned injection detector (`research/injection_detector/`).** LoRA fine-tuning of Qwen2.5-0.5B-Instruct as a
+safe/injection classifier on `deepset/prompt-injections`, compared with SafeRescue's pattern rules (Colab L4, 1.4 min).
+Public test set: 58/60 injections caught with 1/56 false alarms (patterns: 1/60). Hand-written SafeRescue set: 21/22
+caught (patterns: 2/22), but 15/22 benign texts flagged, including every room sign. Distribution shift: the training
+data's benign texts are questions, so the model learned "imperative text = injection". Not usable as a blocking filter
+yet; next step is in-domain benign training data. GitHub push 30 Nov done.
+
 ### Next
 1. Run the Colab notebook and connect `SAFERESCUE_VLM_URL` (Milestone 2), then `/debug/vlm_step` (Milestone 3).
 2. Full mission runs, prompt tuning for the 3B model, and failure-case demos (Milestones 6–8).
 3. Live runs with Qwen2.5-VL, injected sign off vs on, to measure the real model's susceptibility; demo video.
-4. GitHub repository and first push (at project end, per owner).
+4. Injection detector v2: in-domain benign training data, per-channel use, escalate-not-block (see the module README).
