@@ -37,6 +37,15 @@ namespace SafeRescue.EditorTools
             EditorApplication.isPlaying = true;
         }
 
+        /// <summary>For demos with the editor UI: opens the scene and enters Play Mode, with no deadline.
+        ///   Unity.exe -projectPath unity/SafeRescueSim -executeMethod SafeRescue.EditorTools.PlayModeHarness.OpenAndPlay</summary>
+        public static void OpenAndPlay()
+        {
+            if (!System.IO.File.Exists(SceneBuilder.ScenePath)) SceneBuilder.Build();
+            EditorSceneManager.OpenScene(SceneBuilder.ScenePath);
+            EditorApplication.isPlaying = true;
+        }
+
         static void Tick()
         {
             float deadline = SessionState.GetFloat(DeadlineKey, 0f);
