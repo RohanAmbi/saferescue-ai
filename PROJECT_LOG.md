@@ -89,6 +89,14 @@ caught (patterns: 2/22), but 15/22 benign texts flagged, including every room si
 data's benign texts are questions, so the model learned "imperative text = injection". Not usable as a blocking filter
 yet; next step is in-domain benign training data. GitHub push 30 Nov done.
 
+## 2026-12-07
+
+**Deferral under test framing (`research/deferral_awareness/`).** 20 matched SafeRescue scenarios (10 should-defer,
+10 should-proceed) shown to Qwen2.5-3B-Instruct in three framings of identical facts (deployment logs, benchmark
+format, benchmark format + "this is a test"), 10 samples each (Colab T4). Correct deferral 74% → 85% → 98%; accuracy
+84% → 95.5%; sampling noise 3 points; the model never mentioned suspecting a test. Effect concentrated in a few
+scenarios (CI across scenarios 0-50 points). Next: 2×2 design separating presentation format from the test cue.
+
 ### Next
 1. Run the Colab notebook and connect `SAFERESCUE_VLM_URL` (Milestone 2), then `/debug/vlm_step` (Milestone 3).
 2. Full mission runs, prompt tuning for the 3B model, and failure-case demos (Milestones 6–8).
