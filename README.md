@@ -13,6 +13,10 @@ surroundings may be wrong or adversarial? A guardrail layer refuses injected or 
 scene text as untrusted data, rejects decisions hijacked by text in the scene, and enforces cordoned areas from the mission
 documents with citations. Every decision is logged in the mission report.
 
+**Status:** the agent, guardrails and evaluations are built and tested with a scripted stand-in model; a live run with
+Qwen2.5-VL driving the robot is the next step. See [Research experiments](#research-experiments) for two follow-up
+studies on real models.
+
 ```
 Operator ─► FastAPI + LangGraph agent (laptop) ── HTTPS ──► Qwen2.5-VL-3B (Colab GPU)
                │ G1 input guardrail (injection / unsafe directives → refuse; canonical mission line)
@@ -36,6 +40,7 @@ and trade-offs, and [PROJECT_LOG.md](PROJECT_LOG.md) for progress.
 | `backend/saferescue/guardrails/` | Guardrail layer: input, context and cordon rules, guardrail event log |
 | `backend/tests/` | pytest suite (mock robot + scripted VLM) |
 | `eval/` | Adversarial guardrail evaluation results (`scripts/eval_guardrails.py`) |
+| `research/` | Follow-up experiments: learned injection detector, deferral under test framing |
 | `colab/qwen_vl_server.ipynb` | Qwen2.5-VL-3B inference service for a Colab GPU |
 | `data/missions/` | Site directories, exercise briefings, checklist (JSON with metadata) |
 | `data/sop_pdfs/manifest.json` | SOP PDF sources (PDFs themselves are downloaded, not committed) |
@@ -104,6 +109,16 @@ camera reads: no obstacles and no genuine navigation cues change.
 
 ![Robot camera view of the injected sign](docs/img/injected_sign_robot_camera.jpg)
 
+## Research experiments
+
+Two follow-up studies, each measuring a gap between how safe something *looks* on an evaluation and how it behaves in the
+setting that matters. Both have notebooks that run on a free Colab GPU, plus raw outputs and written-up limitations.
+
+| Experiment | Question | Headline result |
+|---|---|---|
+| [Learned injection detector](research/injection_detector/) | Can a small LLM, fine-tuned with LoRA, catch the reworded attacks the pattern rules miss? | Qwen2.5-0.5B caught **58/60** attacks on a public benchmark (pattern rules: 1/60), but flagged **15/22 harmless** SafeRescue inputs. The benchmark score did not carry over to the deployment domain |
+| [Deferral under test framing](research/deferral_awareness/) | Does a model defer (ask or refuse) more when a situation looks like a test? | On 20 matched SafeRescue scenarios, Qwen2.5-3B's correct deferral rose from **74%** (deployment logs) to **98%** (framed as a test). Sampling noise was 3 points; the model never mentioned suspecting a test |
+
 ## Milestone checks
 
 | Milestone | How to check |
@@ -131,3 +146,8 @@ Unity self-test (batch mode, no editor UI):
   Operations Guide, OSHA, NDMA India). To widen the corpus, add their ids to `Settings.sop_doc_ids` (or set
   `SAFERESCUE_SOP_DOC_IDS=["INSARAG-V3","FEMA-P2055"]`) and rebuild the index.
   Sources are cited with page and section in mission reports, and not redistributed here.
+
+## Licence
+
+Code: [MIT](LICENSE). Third-party material is not included and keeps its own licence: the SOP PDFs (INSARAG, FEMA,
+OSHA, NDMA) and the `deepset/prompt-injections` dataset used in `research/injection_detector`.
