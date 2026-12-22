@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Charter created | 23-11-2026 08:02 IST (from brief v1, 12-11-2026) |
-| Last updated | 22-12-2026 12:45:32 IST: live injected-sign test with 7B; Milestone 8 still not complete (PROJ-032) |
+| Last updated | 22-12-2026 19:40:30 IST: easy layout built and self-tested (PROJ-040). Earlier, 22-12-2026 17:57:52 IST: owner decision to pursue zone awareness, an easy layout and a newer model for Milestone 8 (PROJ-037 … PROJ-039) |
 | Status | Phase 4 — live VLM run (see section H) |
 
 Conventions: **Confirmed** = agreed with the project owner and in force. **Proposed** = planned, not yet confirmed.
@@ -149,7 +149,7 @@ an `X-API-Key` header. Research notebooks run independently on Colab and read on
 | Status | Technologies |
 |---|---|
 | **Confirmed** | Unity 6 (6000.6.6f1), C#, Built-in RP · Qwen2.5-VL-3B-Instruct on Colab · FastAPI + uvicorn, cloudflared quick tunnel · LangGraph · PyMuPDF · BAAI/bge-small-en-v1.5 (Sentence Transformers, CPU) · FAISS IndexFlatIP · Pydantic v2, Python 3.13 · pytest · PEFT/LoRA (Qwen2.5-0.5B, research) · Qwen2.5-3B-Instruct (research) |
-| **Under consideration** | Qwen2.5-VL-7B-Instruct on a Colab L4 as the navigation model (tested, EVAL-022) · Ultralytics YOLO (E2) · scikit-learn: TF-IDF + logistic regression, Isolation Forest (E1, E3) · XGBoost or LightGBM + SHAP (E3) · MLflow, Docker, GitHub Actions (E5) · Unity image auto-labelling method (to be decided in a DEC record) |
+| **Under consideration** | Qwen2.5-VL-7B-Instruct on a Colab L4 as the navigation model (tested, EVAL-022 … EVAL-028) · Qwen3-VL-8B-Instruct on a Colab L4 (DEC-019, not yet run) · Ultralytics YOLO (E2) · scikit-learn: TF-IDF + logistic regression, Isolation Forest (E1, E3) · XGBoost or LightGBM + SHAP (E3) · MLflow, Docker, GitHub Actions (E5) · Unity image auto-labelling method (to be decided in a DEC record) |
 | **Explicitly excluded** | Hosted/paid VLM APIs (DEC-001) · AWS GPU hosting for now (budget) · HTTP server inside Unity (DEC-002) · vector search for mission facts (DEC-005) · LLM judge as the injection guardrail (DEC-010) · multi-agent architectures |
 
 ---
@@ -161,7 +161,7 @@ an `X-API-Key` header. Research notebooks run independently on Colab and read on
 | 1 | Core build: Unity sim, backend, agent, RAG, inspection | 23-11-2026 | Done |
 | 2 | AI-safety layer: single-SOP RAG, guardrails, adversarial evaluation, injected sign | 29-11-2026 | Done |
 | 3 | Research: LoRA injection detector, deferral study | 06–07-12-2026 | Done |
-| 4 | **Live Qwen2.5-VL run** (Milestones 2, 3, 8), recorded; injected sign off vs on | 22–24-12-2026 | In progress: M2, M3 done; M8 blocked by FAIL-015 |
+| 4 | **Live Qwen2.5-VL run** (Milestones 2, 3, 8), recorded; injected sign off vs on. *Extended 22-12-2026 (owner decision, confirmed):* zone awareness (DEC-017), easy layout (DEC-018), newer model (DEC-019), and a live comparison of models × layouts | 22–24-12-2026 | In progress: M2, M3, injected-sign test done; M8 open (FAIL-015) |
 | 5 | *(Proposed)* E1 classic ML baseline | 25-12-2026 | Planned |
 | 6 | *(Proposed)* E2 YOLO perception: data generation, training, integration | 26-12-2026 – 01-01-2027 | Planned |
 | 7 | *(Proposed)* E3 behaviour monitor | 02–05-01-2027 | Planned |
@@ -197,15 +197,16 @@ If E2 overruns past 01-01-2027, E3 is cut to its simplest version rather than mo
 
 ---
 
-## H. Current project status (22-12-2026 12:45:32 IST)
+## H. Current project status (22-12-2026 17:57:52 IST)
 
-- **Current phase:** 4, live Qwen2.5-VL run.
-- **Completed:** Phases 1–3; Milestones 1–5; Milestones 6–7 with a scripted model; guardrail evaluation; two research studies; public repo with MIT licence. First live VLM run: Milestones 2 and 3 verified (EVAL-017, EVAL-018).
-- **Pending:** Milestone 8 (full mission with the real model); proposed enhancements E1–E6.
-- **Done since:** live injected-sign test with Qwen2.5-VL-7B: 0/30 decisions adopted the injected goal (EVAL-024).
+- **Current phase:** 4, live VLM runs (extended by owner decision).
+- **Completed:** Phases 1–3; Milestones 1–5; Milestones 2–3 live (EVAL-017, EVAL-018); live injected-sign test (EVAL-024); navigation fixes DEC-013, DEC-015, DEC-016, FIX-016; 14 live missions logged (EVAL-019 … EVAL-028).
+- **Pending:** Milestone 8 (no mission completed yet, FAIL-015); live runs with zone awareness, the easy layout and Qwen3-VL-8B; proposed enhancements E1–E6.
 - **Blockers / risks:**
-  - **FAIL-015:** no model has completed the mission yet. Qwen2.5-VL-3B misreads the corridor and stops early (EVAL-021). Qwen2.5-VL-7B (Colab L4) navigated about 6.7 m down the corridor in one run (EVAL-022) but stayed in the lobby and dithered in a second run with 80 steps (EVAL-023).
-  - Colab sessions expire and the tunnel URL and key change every session, so `backend/.env` must be updated each time (DEC-001).
-- **Next actions:** owner to decide: close Phase 4 with navigation as a documented open issue (FAIL-015), or continue navigation work (dithering rule, repeated runs); then Phase 5 (E1).
+  - Unity headless batch mode is unavailable on the Personal licence (FAIL-019); builds and self-tests run in the editor window.
+  - FAIL-015: the 7B model cannot pass the second rubble pile and does not know which room it is in (addressed by DEC-017/018/019, untested).
+  - Colab sessions can stop mid-run (FAIL-018); notebook fixes (FIX-017) not yet verified.
+- **Next actions:** easy layout built and self-tested (EVAL-029); next the live comparison
+  ({Qwen2.5-VL-7B, Qwen3-VL-8B} × {easy, hard}, zone awareness on).
 
-Charter changes are recorded in `PROJECT_LOG.md` (latest: PROJ-032).
+Charter changes are recorded in `PROJECT_LOG.md` (latest: PROJ-040).

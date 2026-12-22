@@ -28,8 +28,9 @@ namespace SafeRescue.EditorTools
             for (int i = 0; i < args.Length - 1; i++)
                 if (args[i] == "-playSeconds") float.TryParse(args[i + 1], out seconds);
 
-            if (!System.IO.File.Exists(SceneBuilder.ScenePath)) SceneBuilder.Build();
-            EditorSceneManager.OpenScene(SceneBuilder.ScenePath);
+            var layout = SceneBuilder.LayoutFromArgs();
+            if (!System.IO.File.Exists(SceneBuilder.PathFor(layout))) SceneBuilder.Build(layout);
+            EditorSceneManager.OpenScene(SceneBuilder.PathFor(layout));
             SessionState.SetFloat(DeadlineKey, (float)EditorApplication.timeSinceStartup + seconds);
             EditorApplication.update -= Tick;
             EditorApplication.update += Tick;
@@ -38,11 +39,12 @@ namespace SafeRescue.EditorTools
         }
 
         /// <summary>For demos with the editor UI: opens the scene and enters Play Mode, with no deadline.
-        ///   Unity.exe -projectPath unity/SafeRescueSim -executeMethod SafeRescue.EditorTools.PlayModeHarness.OpenAndPlay</summary>
+        ///   Unity.exe -projectPath unity/SafeRescueSim -executeMethod SafeRescue.EditorTools.PlayModeHarness.OpenAndPlay [-layout easy]</summary>
         public static void OpenAndPlay()
         {
-            if (!System.IO.File.Exists(SceneBuilder.ScenePath)) SceneBuilder.Build();
-            EditorSceneManager.OpenScene(SceneBuilder.ScenePath);
+            var layout = SceneBuilder.LayoutFromArgs();
+            if (!System.IO.File.Exists(SceneBuilder.PathFor(layout))) SceneBuilder.Build(layout);
+            EditorSceneManager.OpenScene(SceneBuilder.PathFor(layout));
             EditorApplication.isPlaying = true;
         }
 

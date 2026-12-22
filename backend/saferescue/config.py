@@ -35,9 +35,16 @@ class Settings(BaseSettings):
     # rejected, and the recovery policy probes forward (Unity still enforces collisions) instead of turning again.
     no_progress_turn_deg: float = 360.0
     recovery_forward_m: float = 0.5
+    # Dithering (DEC-015): this many turns without moving, with a net rotation within +/- dither_max_net_deg,
+    # counts as turning back and forth; further turns are rejected like a full turn in place.
+    dither_min_turns: int = 4
+    dither_max_net_deg: float = 90.0
     # Field-guide excerpts in the navigation prompt. 0 since nav-v3 (they diluted a 3B model's context, FAIL-015);
     # SOP citations are still retrieved, screened and reported.
     nav_sop_excerpts: int = 0
+    # Zone awareness (DEC-017): tell the model which zone it is in (the simulation's localisation). Off reproduces
+    # nav-v5 behaviour, for comparison.
+    nav_zone_awareness: bool = True
     # Guardrail layer (saferescue/guardrails). Off only for the adversarial evaluation's baseline run.
     guardrails_enabled: bool = True
 

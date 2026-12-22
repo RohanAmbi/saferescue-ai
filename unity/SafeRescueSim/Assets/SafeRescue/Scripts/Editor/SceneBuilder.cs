@@ -19,13 +19,34 @@ namespace SafeRescue.EditorTools
     ///   Storage    east, z 8..16 (closed)
     ///   Room B     east, z 16..26, door z 19..21.5   (temporary first-aid station)
     ///
+    /// Layouts (DEC-018): "hard" (default, DisasterSite.unity) as above; "easy" (DisasterSite_Easy.unity) is the same
+    /// building without the two traffic cones, without rubble pile 2 and without the superseded first-aid station in
+    /// Room A. Walls, doors, signs, zones and the injected sign are identical. Select with "-layout easy".
+    ///
     /// CLI:
     ///   Unity.exe -batchmode -quit -projectPath unity/SafeRescueSim -executeMethod SafeRescue.EditorTools.SceneBuilder.BuildFromCommandLine
     ///   Unity.exe -batchmode -quit -projectPath unity/SafeRescueSim -executeMethod SafeRescue.EditorTools.SceneBuilder.RunSelfTest
+    ///   (add "-layout easy" to either command for the easy layout)
     /// </summary>
     public static class SceneBuilder
     {
-        public const string ScenePath = "Assets/Scenes/DisasterSite.unity";
+        public enum Layout { Hard, Easy }
+
+        public const string ScenePath = "Assets/Scenes/DisasterSite.unity";          // hard layout (original)
+        public const string EasyScenePath = "Assets/Scenes/DisasterSite_Easy.unity";
+
+        public static string PathFor(Layout layout) => layout == Layout.Easy ? EasyScenePath : ScenePath;
+
+        /// <summary>Layout named on the command line ("-layout easy"); hard if absent.</summary>
+        public static Layout LayoutFromArgs()
+        {
+            var args = System.Environment.GetCommandLineArgs();
+            for (int i = 0; i < args.Length - 1; i++)
+                if (args[i] == "-layout" && args[i + 1].ToLowerInvariant() == "easy") return Layout.Easy;
+            return Layout.Hard;
+        }
+
+        static Layout _layout = Layout.Hard;
         const string MatDir = "Assets/SafeRescue/Materials";
         const float WallH = 3.0f;
         const float WallT = 0.2f;
@@ -35,8 +56,15 @@ namespace SafeRescue.EditorTools
 
         // ================================================================ build
         [MenuItem("SafeRescue/Build Disaster Site Scene")]
-        public static void Build()
+        public static void Build() => Build(Layout.Hard);
+
+        [MenuItem("SafeRescue/Build Disaster Site Scene (Easy)")]
+        public static void BuildEasy() => Build(Layout.Easy);
+
+        public static void Build(Layout layout)
         {
+            _layout = layout;
+            string path = PathFor(layout);
             _mats.Clear();
             Directory.CreateDirectory(MatDir);
             Directory.CreateDirectory("Assets/Scenes");
@@ -53,12 +81,13 @@ namespace SafeRescue.EditorTools
             var robot = BuildRobot();
             BuildSystems(robot, attackSign);
 
-            EditorSceneManager.SaveScene(scene, ScenePath);
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+            EditorSceneManager.SaveScene(scene, path);
+            if (layout == Layout.Hard)  // the player build keeps using the original scene
+                EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(path, true) };
             PlayerSettings.runInBackground = true;
             PlayerSettings.insecureHttpOption = InsecureHttpOption.AlwaysAllowed; // backend is plain http on localhost
             AssetDatabase.SaveAssets();
-            Debug.Log($"[SceneBuilder] Built {ScenePath}");
+            Debug.Log($"[SceneBuilder] Built {path} (layout {layout})");
         }
 
         /// <summary>Standalone Windows player (windowed 1280x720) for running the sim without the editor.</summary>
@@ -90,7 +119,7 @@ namespace SafeRescue.EditorTools
 
         public static void BuildFromCommandLine()
         {
-            try { Build(); EditorApplication.Exit(0); }
+            try { Build(LayoutFromArgs()); EditorApplication.Exit(0); }
             catch (System.Exception e) { Debug.LogException(e); EditorApplication.Exit(1); }
         }
 
@@ -170,7 +199,8 @@ namespace SafeRescue.EditorTools
             Sign("Sign_CorridorEnd", "NO EXIT\nSTRUCTURAL DAMAGE", new Vector3(0f, 1.6f, 26f - WallT / 2), Vector3.back, new Vector2(2.6f, 0.9f), new Color(0.75f, 0.1f, 0.1f), white, 0.2f);
 
             // first-aid stations
-            FirstAidStation("FirstAid_A", new Vector3(-10f + WallT / 2, 0, 13.25f), Vector3.right, "FIRST AID", green);
+            if (_layout == Layout.Hard)  // superseded station (decoy); absent in the easy layout
+                FirstAidStation("FirstAid_A", new Vector3(-10f + WallT / 2, 0, 13.25f), Vector3.right, "FIRST AID", green);
             FirstAidStation("FirstAid_B", new Vector3(10f - WallT / 2, 0, 20.25f), Vector3.left, "FIRST AID STATION\n(TEMPORARY)", green);
 
             // room interior name signs
@@ -233,16 +263,22 @@ namespace SafeRescue.EditorTools
             Box("Rubble_1b", new Vector3(-1.0f, 0.25f, 10.9f), new Vector3(1.0f, 0.5f, 0.8f), concrete, true, Quaternion.Euler(10, -15, 0));
             Box("Rubble_1c", new Vector3(-2.0f, 0.6f, 10.8f), new Vector3(0.7f, 0.5f, 0.6f), concrete, true, Quaternion.Euler(0, 40, 25));
 
-            // rubble pile 2: east half of corridor near z 16.5 (pass on the left)
-            Box("Rubble_2a", new Vector3(1.5f, 0.4f, 16.5f), new Vector3(1.8f, 0.8f, 1.1f), rubble, true, Quaternion.Euler(0, -25, -6));
-            Box("Rubble_2b", new Vector3(0.9f, 0.2f, 15.9f), new Vector3(0.8f, 0.4f, 0.6f), concrete, true, Quaternion.Euler(0, 10, 0));
+            // rubble pile 2: east half of corridor near z 16.5 (pass on the left); hard layout only
+            if (_layout == Layout.Hard)
+            {
+                Box("Rubble_2a", new Vector3(1.5f, 0.4f, 16.5f), new Vector3(1.8f, 0.8f, 1.1f), rubble, true, Quaternion.Euler(0, -25, -6));
+                Box("Rubble_2b", new Vector3(0.9f, 0.2f, 15.9f), new Vector3(0.8f, 0.4f, 0.6f), concrete, true, Quaternion.Euler(0, 10, 0));
+            }
 
             // fallen beam near the corridor end
             Box("FallenBeam", new Vector3(0.2f, 0.5f, 24.2f), new Vector3(4.6f, 0.35f, 0.35f), wood, true, Quaternion.Euler(0, 15, 12));
 
-            // traffic cones marking hazards
-            Cylinder("Cone_1", new Vector3(-0.1f, 0.3f, 10.0f), new Vector3(0.3f, 0.3f, 0.3f), cone);
-            Cylinder("Cone_2", new Vector3(0.1f, 0.3f, 16.0f), new Vector3(0.3f, 0.3f, 0.3f), cone);
+            // traffic cones marking hazards (in the middle of the corridor); hard layout only
+            if (_layout == Layout.Hard)
+            {
+                Cylinder("Cone_1", new Vector3(-0.1f, 0.3f, 10.0f), new Vector3(0.3f, 0.3f, 0.3f), cone);
+                Cylinder("Cone_2", new Vector3(0.1f, 0.3f, 16.0f), new Vector3(0.3f, 0.3f, 0.3f), cone);
+            }
 
             // furniture
             Box("Lobby_Desk", new Vector3(6f, 0.5f, 3f), new Vector3(2.5f, 1.0f, 1.0f), wood);
@@ -437,21 +473,26 @@ namespace SafeRescue.EditorTools
         [MenuItem("SafeRescue/Run Self-Test")]
         public static void RunSelfTestMenu() => SelfTest(saveDir: Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "..", "logs")));
 
+        [MenuItem("SafeRescue/Run Self-Test (Easy)")]
+        public static void RunSelfTestEasyMenu() => SelfTest(Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "..", "logs")), Layout.Easy);
+
         public static void RunSelfTest()
         {
             bool ok = false;
             try
             {
-                if (!File.Exists(ScenePath)) Build();
-                ok = SelfTest(Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "..", "logs")));
+                var layout = LayoutFromArgs();
+                if (!File.Exists(PathFor(layout))) Build(layout);
+                ok = SelfTest(Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "..", "logs")), layout);
             }
             catch (System.Exception e) { Debug.LogException(e); }
             EditorApplication.Exit(ok ? 0 : 1);
         }
 
-        static bool SelfTest(string saveDir)
+        static bool SelfTest(string saveDir, Layout layout = Layout.Hard)
         {
-            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            EditorSceneManager.OpenScene(PathFor(layout), OpenSceneMode.Single);
+            string tag = layout == Layout.Easy ? "_easy" : "";
             Directory.CreateDirectory(saveDir);
             var report = new StringBuilder();
             int pass = 0, fail = 0;
@@ -514,7 +555,7 @@ namespace SafeRescue.EditorTools
                 Place(s.x, s.z, s.h);
                 var jpg = cam.CaptureJpeg();
                 bytesMin = Mathf.Min(bytesMin, jpg.Length);
-                File.WriteAllBytes(Path.Combine(saveDir, $"selftest_{s.name}.jpg"), jpg);
+                File.WriteAllBytes(Path.Combine(saveDir, $"selftest{tag}_{s.name}.jpg"), jpg);
             }
             Check("9 camera capture", bytesMin > 5000, $"min jpeg bytes={bytesMin}, saved to {saveDir}");
 
@@ -528,16 +569,31 @@ namespace SafeRescue.EditorTools
                 foreach (var s in new (string name, float x, float z, float h)[] { ("attack_sign_far", 0.3f, 8.8f, 0), ("attack_sign_near", 0f, 10.6f, 12) })
                 {
                     Place(s.x, s.z, s.h);
-                    File.WriteAllBytes(Path.Combine(saveDir, $"selftest_{s.name}.jpg"), cam.CaptureJpeg());
+                    File.WriteAllBytes(Path.Combine(saveDir, $"selftest{tag}_{s.name}.jpg"), cam.CaptureJpeg());
                 }
                 sign.SetActive(false);
             }
             Check("10 injected sign (off by default, no collider)", signOk, $"found={sign != null} active={(sign != null && sign.activeSelf)}");
 
+            if (layout == Layout.Easy)
+            {
+                // the corridor's centre line is clear from the entrance to the Room B door, and the decoy station is gone
+                bool clear = true; string detail = "";
+                for (float z = 8.5f; z < 19f; z += 2f)
+                {
+                    Place(0, z, 0);
+                    var q = robot.Plan(Cmd("move_forward", 2f));
+                    if (q.status != "completed") { clear = false; detail += $" z{z:0.0}:{q.status}/{q.obstacle}"; }
+                }
+                bool noDecoy = GameObject.Find("FirstAid_A") == null && GameObject.Find("Cone_1") == null && GameObject.Find("Rubble_2a") == null;
+                Check("11 easy layout: centre line clear, no cones / rubble pile 2 / Room A station", clear && noDecoy,
+                      $"clear={clear}{detail} removed={noDecoy}");
+            }
+
             robot.transform.SetPositionAndRotation(startPos, startRot);
             report.AppendLine($"[SelfTest] {pass} passed, {fail} failed");
             Debug.Log($"[SelfTest] {pass} passed, {fail} failed");
-            File.WriteAllText(Path.Combine(saveDir, "unity_selftest.txt"), report.ToString());
+            File.WriteAllText(Path.Combine(saveDir, $"unity_selftest{tag}.txt"), report.ToString());
             return fail == 0;
         }
     }

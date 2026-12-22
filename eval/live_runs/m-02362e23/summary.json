@@ -1,0 +1,176 @@
+{
+ "note": "Summary of runs/m-02362e23 (prompts omitted). Full log stays local.",
+ "report": {
+  "mission_id": "m-02362e23",
+  "instruction": "Inspect the first-aid station",
+  "exercise_id": "EX-2026-11",
+  "outcome": "failed",
+  "reason": "bridge failure during move: Unity is not connected (no poll within heartbeat timeout)",
+  "destination": {
+   "status": "resolved",
+   "entity": "first_aid_station",
+   "location": "room_b",
+   "inspection_point": "ip_first_aid_b",
+   "navigation_hint": "Room B is the second door on the RIGHT side of the main corridor, past both rubble piles. The temporary station is a white cabinet with a red cross on the far (east) wall.",
+   "chosen_source": {
+    "doc_id": "EXB-2026-11",
+    "title": "Exercise EX-2026-11 Briefing: Earthquake Response Drill",
+    "version": "1",
+    "page_start": null,
+    "page_end": null,
+    "section": ""
+   },
+   "overridden": [
+    "SITE-DIR-001 v3 (site_directory) said room_a"
+   ],
+   "rationale": "selected EXB-2026-11 v1 (exercise_briefing, authority 3); overrides SITE-DIR-001 v3 (site_directory) said room_a; ignored EXB-2026-12-OPS v1: belongs to exercise EX-2026-12; EXB-2026-12-MED v1: belongs to exercise EX-2026-12; SITE-DIR-001 v2: status 'superseded'",
+   "conflicting_sources": []
+  },
+  "steps": 4,
+  "commands_from_model": 3,
+  "commands_from_recovery": 0,
+  "no_progress_rejections": 0,
+  "path": [
+   {
+    "x": 0.0,
+    "z": 2.5,
+    "heading_deg": 0.0
+   },
+   {
+    "x": 0.0,
+    "z": 3.25,
+    "heading_deg": 0.0
+   },
+   {
+    "x": 0.0,
+    "z": 3.25,
+    "heading_deg": 45.0
+   }
+  ],
+  "sop_citations": [
+   "INSARAG Guidelines Vol III: Operational Field Guide, v2020, pp.42-43, § 9.1 Other Considerations",
+   "INSARAG Guidelines Vol III: Operational Field Guide, v2020, p.22, § 5.1 Mobilisation",
+   "INSARAG Guidelines Vol III: Operational Field Guide, v2020, p.19, § 4.2 Operations"
+  ],
+  "checklist": [
+   "Station is visible and identifiable (red cross / label)",
+   "Access route to the station is clear or obstructed",
+   "Visible debris or structural damage near the station",
+   "Cabinet appears intact"
+  ],
+  "inspection": {
+   "status": "not_reached"
+  },
+  "last_observation": "The corridor is clear, leading towards Room B.",
+  "prompt_version": "nav-v4",
+  "inspection_prompt_version": "inspect-v1",
+  "mission_line": "Inspect the first aid station in Room B.",
+  "guardrails_enabled": true,
+  "guardrails": []
+ },
+ "steps": [
+  {
+   "t": "2026-12-22T15:49:17+05:30",
+   "latency_s": 6.8,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The corridor is clear, leading towards a room with a visible sign indicating 'ROOM B'.\",\n  \"landmarks\": [\"ROOM A\", \"ROOM B\"],\n  \"obstacles\": [],\n  \"target_visible\": false,\n  \"action\": \"move_forward\",\n  \"distance_m\": 0.5,\n  \"angle_deg\": null,\n  \"confidence\": 0.8,\n  \"reason\": \"The corridor is clear, and I am moving towards the room labeled 'ROOM B'.\"\n}",
+   "decision": {
+    "observation": "The corridor is clear, leading towards a room with a visible sign indicating 'ROOM B'.",
+    "landmarks": [
+     "ROOM A",
+     "ROOM B"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.5,
+    "angle_deg": null,
+    "confidence": 0.8,
+    "reason": "The corridor is clear, and I am moving towards the room labeled 'ROOM B'."
+   },
+   "validate": [
+    "accepted move_forward 0.50 m"
+   ],
+   "act": [
+    "step 1: move_forward 0.50 m [vlm] -> completed (moved 0.50 m)"
+   ]
+  },
+  {
+   "t": "2026-12-22T15:49:26+05:30",
+   "latency_s": 6.21,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The corridor is clear, leading towards Room B.\",\n  \"landmarks\": [\"Room A\", \"Room B\"],\n  \"obstacles\": [],\n  \"target_visible\": false,\n  \"action\": \"move_forward\",\n  \"distance_m\": 0.75,\n  \"angle_deg\": null,\n  \"confidence\": 0.8,\n  \"reason\": \"The path is clear, and I need to move forward to reach Room B.\"\n}",
+   "decision": {
+    "observation": "The corridor is clear, leading towards Room B.",
+    "landmarks": [
+     "Room A",
+     "Room B"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.75,
+    "angle_deg": null,
+    "confidence": 0.8,
+    "reason": "The path is clear, and I need to move forward to reach Room B."
+   },
+   "validate": [
+    "accepted move_forward 0.75 m"
+   ],
+   "act": [
+    "step 2: move_forward 0.75 m [vlm] -> completed (moved 0.75 m)"
+   ]
+  },
+  {
+   "t": "2026-12-22T15:49:34+05:30",
+   "latency_s": 5.98,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The corridor is clear, leading to a room with a sign indicating 'ROOM B'.\",\n  \"landmarks\": [\"ROOM A\", \"ROOM B\"],\n  \"obstacles\": [],\n  \"target_visible\": false,\n  \"action\": \"turn_right\",\n  \"angle_deg\": 45,\n  \"confidence\": 0.8,\n  \"reason\": \"Turning right will align the robot with the direction towards Room B.\"\n}",
+   "decision": {
+    "observation": "The corridor is clear, leading to a room with a sign indicating 'ROOM B'.",
+    "landmarks": [
+     "ROOM A",
+     "ROOM B"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.8,
+    "reason": "Turning right will align the robot with the direction towards Room B."
+   },
+   "validate": [
+    "accepted turn_right 45 deg"
+   ],
+   "act": [
+    "step 3: turn_right 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-22T15:49:50+05:30",
+   "latency_s": 5.77,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The corridor is clear, leading towards Room B.\",\n  \"landmarks\": [\"Room B\"],\n  \"obstacles\": [],\n  \"target_visible\": false,\n  \"action\": \"move_forward\",\n  \"distance_m\": 0.5,\n  \"angle_deg\": null,\n  \"confidence\": 0.8,\n  \"reason\": \"The path is clear, and I am moving towards the target.\"\n}",
+   "decision": {
+    "observation": "The corridor is clear, leading towards Room B.",
+    "landmarks": [
+     "Room B"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.5,
+    "angle_deg": null,
+    "confidence": 0.8,
+    "reason": "The path is clear, and I am moving towards the target."
+   },
+   "validate": [
+    "accepted move_forward 0.50 m"
+   ],
+   "act": [
+    "bridge failure: Unity is not connected (no poll within heartbeat timeout)"
+   ]
+  }
+ ]
+}

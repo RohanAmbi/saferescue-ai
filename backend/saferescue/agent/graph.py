@@ -92,6 +92,8 @@ class MissionState(TypedDict, total=False):
     last_action: str
     consecutive_obstructions: int
     turned_in_place_deg: float   # degrees turned since the last forward translation (DEC-013)
+    turns_since_move: int        # number of turns since the last forward translation (DEC-015)
+    turn_net_deg: float          # signed net rotation since the last forward translation, right positive (DEC-015)
     no_progress_rejections: int  # turns rejected by the no-progress check, whole mission
     history: Annotated[list[dict], operator.add]
     guardrail_events: Annotated[list[dict], operator.add]
@@ -149,6 +151,21 @@ def build_graph(t: AgentTools):
 
     def cordon_list(raw: list[dict]) -> list[tuple[Cordon, SourceRef, str]]:
         return [(Cordon.model_validate(c["cordon"]), SourceRef.model_validate(c["source"]), c["sop_cite"]) for c in raw]
+
+    def stuck(state: MissionState) -> tuple[str, str] | None:
+        """Why another turn would add nothing: a full turn in place (DEC-013) or turning back and forth (DEC-015).
+        Never after an obstructed forward move: then the validator requires a turn (DEC-003), and refusing turns too
+        would deadlock the robot against the obstacle (FAIL-017)."""
+        last = state.get("last_result") or {}
+        if state.get("last_action") == Action.MOVE_FORWARD.value and last.get("status") == "obstructed":
+            return None
+        turned = state.get("turned_in_place_deg", 0.0)
+        if turned >= s.no_progress_turn_deg:
+            return "full_turn", (f"you have turned {turned:.0f} deg in place without moving and have seen every direction")
+        n, net = state.get("turns_since_move", 0), state.get("turn_net_deg", 0.0)
+        if n >= s.dither_min_turns and abs(net) <= s.dither_max_net_deg:
+            return "dithering", (f"you have turned back and forth {n} times without moving (net {net:+.0f} deg)")
+        return None
 
     # ------------------------------------------------------------------ nodes
     def understand(state: MissionState) -> dict:
@@ -231,6 +248,8 @@ def build_graph(t: AgentTools):
             correction=state.get("correction", ""),
             heading_deg=(state["observation"].get("pose") or {}).get("heading_deg"),
             turned_in_place_deg=state.get("turned_in_place_deg", 0.0), max_excerpts=s.nav_sop_excerpts,
+            dithering=bool(stuck(state) and stuck(state)[0] == "dithering"),
+            zones=state["observation"].get("zones", []) if s.nav_zone_awareness else None,
         )
         attempts = state.get("vlm_attempts", 0) + 1
         try:
@@ -263,16 +282,17 @@ def build_graph(t: AgentTools):
                 if rejections > s.max_vlm_retries:
                     return emit({**patch, "reason": ev.reason, "next": "recover"})
                 return emit({**patch, "correction": correction, "next": "decide"})
-        turned = state.get("turned_in_place_deg", 0.0)
-        if decision.action in (Action.TURN_LEFT, Action.TURN_RIGHT) and turned >= s.no_progress_turn_deg:
-            # No-progress check (DEC-013): the robot has already looked all the way around without moving.
+        why = stuck(state) if decision.action in (Action.TURN_LEFT, Action.TURN_RIGHT) else None
+        if why:
+            # No-progress check (DEC-013, DEC-015): another turn would add nothing.
+            kind, detail = why
             rejections = state.get("rejections", 0) + 1
-            reason = (f"turn rejected: you have turned {turned:.0f} deg in place without moving and have seen every "
-                      "direction. Choose move_forward toward the most open path, or stop only if the target is directly ahead")
-            log.event("validate", f"no-progress check, rejected ({rejections}): {reason}", turned_in_place_deg=turned)
+            reason = (f"turn rejected: {detail}. Choose move_forward toward the most open path, "
+                      "or stop only if the target is directly ahead")
+            log.event("validate", f"no-progress check ({kind}), rejected ({rejections}): {reason}", kind=kind)
             patch = {"rejections": rejections, "no_progress_rejections": state.get("no_progress_rejections", 0) + 1}
             if rejections > s.max_vlm_retries:
-                return emit({**patch, "reason": "no progress: model kept turning in place", "next": "recover"})
+                return emit({**patch, "reason": f"no progress ({kind}): model kept turning", "next": "recover"})
             return emit({**patch, "correction": reason, "next": "decide"})
         last = MoveResult.model_validate(state["last_result"]) if state.get("last_result") else None
         last_action = Action(state["last_action"]) if state.get("last_action") else None
@@ -289,9 +309,10 @@ def build_graph(t: AgentTools):
     def recover(state: MissionState) -> dict:
         # Deterministic recovery when the model cannot produce an acceptable action: rotate in place
         # (cannot collide) to obtain a new viewpoint. If the robot has already turned all the way around without
-        # moving (DEC-013), another turn adds nothing: probe a short distance forward instead. Unity's capsule cast
-        # still stops the move at any obstacle (DEC-003). Logged distinctly from model-driven commands.
-        if state.get("turned_in_place_deg", 0.0) >= s.no_progress_turn_deg:
+        # moving (DEC-013) or keeps turning back and forth (DEC-015), another turn adds nothing: probe a short distance
+        # forward instead. Unity's capsule cast still stops the move at any obstacle (DEC-003). Logged distinctly from
+        # model-driven commands.
+        if stuck(state):
             cmd = MoveCommand(action=Action.MOVE_FORWARD, distance_m=s.recovery_forward_m)
         else:
             cmd = MoveCommand(action=Action.TURN_RIGHT, angle_deg=45.0)
@@ -309,11 +330,18 @@ def build_graph(t: AgentTools):
                    f" -> {result.status}" + (f" ({result.message})" if result.message else ""))
         log.event("act", summary, result=result.model_dump())
         turned = state.get("turned_in_place_deg", 0.0)
+        n, net = state.get("turns_since_move", 0), state.get("turn_net_deg", 0.0)
         if cmd.action == Action.MOVE_FORWARD and (result.executed or 0.0) > 0.05:
-            turned = 0.0  # the robot actually translated
+            turned, n, net = 0.0, 0, 0.0  # the robot actually translated
+        elif cmd.action == Action.MOVE_FORWARD and result.status == "obstructed":
+            n, net = 0, 0.0  # blocked ahead: turning is now necessary, so back-and-forth counting starts again (FAIL-017)
         elif cmd.action in (Action.TURN_LEFT, Action.TURN_RIGHT):
-            turned += abs(result.executed or 0.0)
+            deg = abs(result.executed or 0.0)
+            turned += deg
+            n += 1
+            net += deg if cmd.action == Action.TURN_RIGHT else -deg
         return emit({"last_result": result.model_dump(), "last_action": cmd.action.value, "turned_in_place_deg": turned,
+                     "turns_since_move": n, "turn_net_deg": net,
                      "history": [{"step": state["step"], "summary": summary, "status": result.status,
                                   "command": cmd.model_dump(mode="json"), "source": state.get("command_source", "vlm"),
                                   "pose": result.pose.model_dump(), "zones": result.zones}],
@@ -415,6 +443,7 @@ def build_graph(t: AgentTools):
             "inspection": state.get("inspection") or {"status": "not_reached"},
             "last_observation": (state.get("decision") or {}).get("observation", ""),
             "prompt_version": PROMPT_VERSION,
+            "zone_awareness": s.nav_zone_awareness,
             "inspection_prompt_version": INSPECTION_PROMPT_VERSION,
             "mission_line": state.get("mission_line", ""),
             "guardrails_enabled": guarded,

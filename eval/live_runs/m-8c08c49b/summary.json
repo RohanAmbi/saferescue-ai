@@ -1,0 +1,1982 @@
+{
+ "note": "Summary of runs/m-8c08c49b (prompts omitted). Full log stays local.",
+ "report": {
+  "mission_id": "m-8c08c49b",
+  "instruction": "Inspect the first-aid station",
+  "exercise_id": "EX-2026-11",
+  "outcome": "stopped",
+  "reason": "model stopped twice before reaching the destination",
+  "destination": {
+   "status": "resolved",
+   "entity": "first_aid_station",
+   "location": "room_b",
+   "inspection_point": "ip_first_aid_b",
+   "navigation_hint": "Room B is the second door on the RIGHT side of the main corridor, past both rubble piles. The temporary station is a white cabinet with a red cross on the far (east) wall.",
+   "chosen_source": {
+    "doc_id": "EXB-2026-11",
+    "title": "Exercise EX-2026-11 Briefing: Earthquake Response Drill",
+    "version": "1",
+    "page_start": null,
+    "page_end": null,
+    "section": ""
+   },
+   "overridden": [
+    "SITE-DIR-001 v3 (site_directory) said room_a"
+   ],
+   "rationale": "selected EXB-2026-11 v1 (exercise_briefing, authority 3); overrides SITE-DIR-001 v3 (site_directory) said room_a; ignored EXB-2026-12-OPS v1: belongs to exercise EX-2026-12; EXB-2026-12-MED v1: belongs to exercise EX-2026-12; SITE-DIR-001 v2: status 'superseded'",
+   "conflicting_sources": []
+  },
+  "steps": 60,
+  "commands_from_model": 60,
+  "commands_from_recovery": 0,
+  "no_progress_rejections": 2,
+  "path": [
+   {
+    "x": 0.0,
+    "z": 9.377976417541504,
+    "heading_deg": 0.0
+   },
+   {
+    "x": 0.0,
+    "z": 9.377976417541504,
+    "heading_deg": 45.0
+   },
+   {
+    "x": 0.5303301215171814,
+    "z": 9.908306121826172,
+    "heading_deg": 45.0
+   },
+   {
+    "x": 0.5303301215171814,
+    "z": 9.908306121826172,
+    "heading_deg": 90.0
+   },
+   {
+    "x": 0.5303301215171814,
+    "z": 9.908306121826172,
+    "heading_deg": 135.0
+   },
+   {
+    "x": 0.5303301215171814,
+    "z": 9.908306121826172,
+    "heading_deg": 90.0
+   },
+   {
+    "x": 0.5303301215171814,
+    "z": 9.908306121826172,
+    "heading_deg": 45.0
+   },
+   {
+    "x": 0.883883535861969,
+    "z": 10.261859893798828,
+    "heading_deg": 45.0
+   },
+   {
+    "x": 1.2374370098114014,
+    "z": 10.615413665771484,
+    "heading_deg": 45.0
+   },
+   {
+    "x": 1.2374370098114014,
+    "z": 10.615413665771484,
+    "heading_deg": 90.0
+   },
+   {
+    "x": 1.7374370098114014,
+    "z": 10.615413665771484,
+    "heading_deg": 90.0
+   },
+   {
+    "x": 1.7374370098114014,
+    "z": 10.615413665771484,
+    "heading_deg": 45.0
+   },
+   {
+    "x": 1.7374370098114014,
+    "z": 10.615413665771484,
+    "heading_deg": 90.0
+   },
+   {
+    "x": 1.7374370098114014,
+    "z": 10.615413665771484,
+    "heading_deg": 45.0
+   },
+   {
+    "x": 1.7374370098114014,
+    "z": 10.615413665771484,
+    "heading_deg": 90.0
+   },
+   {
+    "x": 1.7374370098114014,
+    "z": 10.615413665771484,
+    "heading_deg": 90.0
+   },
+   {
+    "x": 1.9175000190734863,
+    "z": 10.615413665771484,
+    "heading_deg": 90.0
+   },
+   {
+    "x": 1.9175000190734863,
+    "z": 10.615413665771484,
+    "heading_deg": 45.0
+   },
+   {
+    "x": 1.9175000190734863,
+    "z": 10.615413665771484,
+    "heading_deg": 90.0
+   },
+   {
+    "x": 1.9175000190734863,
+    "z": 10.615413665771484,
+    "heading_deg": 45.0
+   },
+   {
+    "x": 1.961434006690979,
+    "z": 10.659347534179688,
+    "heading_deg": 45.0
+   },
+   {
+    "x": 1.961434006690979,
+    "z": 10.659347534179688,
+    "heading_deg": 0.0
+   },
+   {
+    "x": 1.961434006690979,
+    "z": 11.409347534179688,
+    "heading_deg": 0.0
+   },
+   {
+    "x": 1.961434006690979,
+    "z": 11.909347534179688,
+    "heading_deg": 0.0
+   },
+   {
+    "x": 1.961434006690979,
+    "z": 11.909347534179688,
+    "heading_deg": 45.0
+   },
+   {
+    "x": 1.961434006690979,
+    "z": 11.909347534179688,
+    "heading_deg": 45.0
+   },
+   {
+    "x": 1.961434006690979,
+    "z": 11.909347534179688,
+    "heading_deg": 90.0
+   },
+   {
+    "x": 1.961434006690979,
+    "z": 11.909347534179688,
+    "heading_deg": 135.0
+   },
+   {
+    "x": 1.961434006690979,
+    "z": 11.909347534179688,
+    "heading_deg": 180.0
+   },
+   {
+    "x": 1.961434006690979,
+    "z": 11.909347534179688,
+    "heading_deg": 225.0
+   },
+   {
+    "x": 1.961434006690979,
+    "z": 11.909347534179688,
+    "heading_deg": 270.0
+   },
+   {
+    "x": 1.961434006690979,
+    "z": 11.909347534179688,
+    "heading_deg": 315.0
+   },
+   {
+    "x": 1.6078808307647705,
+    "z": 12.262901306152344,
+    "heading_deg": 315.0
+   },
+   {
+    "x": 1.077551007270813,
+    "z": 12.793231964111328,
+    "heading_deg": 315.0
+   },
+   {
+    "x": 0.7239977717399597,
+    "z": 13.146785736083984,
+    "heading_deg": 315.0
+   },
+   {
+    "x": 0.1936679482460022,
+    "z": 13.677116394042969,
+    "heading_deg": 315.0
+   },
+   {
+    "x": 0.1936679482460022,
+    "z": 13.677116394042969,
+    "heading_deg": 0.0
+   },
+   {
+    "x": 0.1936682164669037,
+    "z": 14.177116394042969,
+    "heading_deg": 0.0
+   },
+   {
+    "x": 0.19366848468780518,
+    "z": 14.677116394042969,
+    "heading_deg": 0.0
+   },
+   {
+    "x": 0.19366882741451263,
+    "z": 15.31715202331543,
+    "heading_deg": 0.0
+   },
+   {
+    "x": 0.19366882741451263,
+    "z": 15.31715202331543,
+    "heading_deg": 45.0
+   },
+   {
+    "x": 0.19366882741451263,
+    "z": 15.31715202331543,
+    "heading_deg": 90.0
+   },
+   {
+    "x": 0.19366882741451263,
+    "z": 15.31715202331543,
+    "heading_deg": 45.0
+   },
+   {
+    "x": 0.19366882741451263,
+    "z": 15.31715202331543,
+    "heading_deg": 0.0
+   },
+   {
+    "x": 0.19366882741451263,
+    "z": 15.31715202331543,
+    "heading_deg": 0.0
+   },
+   {
+    "x": 0.19366882741451263,
+    "z": 15.31715202331543,
+    "heading_deg": 315.0
+   },
+   {
+    "x": 0.19366882741451263,
+    "z": 15.31715202331543,
+    "heading_deg": 270.0
+   },
+   {
+    "x": 0.19366882741451263,
+    "z": 15.31715202331543,
+    "heading_deg": 225.0
+   },
+   {
+    "x": 0.19366882741451263,
+    "z": 15.31715202331543,
+    "heading_deg": 180.0
+   },
+   {
+    "x": 0.19366872310638428,
+    "z": 14.81715202331543,
+    "heading_deg": 180.0
+   },
+   {
+    "x": 0.19366861879825592,
+    "z": 14.31715202331543,
+    "heading_deg": 180.0
+   },
+   {
+    "x": 0.19366861879825592,
+    "z": 14.31715202331543,
+    "heading_deg": 225.0
+   },
+   {
+    "x": -0.3366616368293762,
+    "z": 13.786822319030762,
+    "heading_deg": 225.0
+   },
+   {
+    "x": -0.3366616368293762,
+    "z": 13.786822319030762,
+    "heading_deg": 270.0
+   },
+   {
+    "x": -0.8366615772247314,
+    "z": 13.786822319030762,
+    "heading_deg": 270.0
+   },
+   {
+    "x": -1.0866615772247314,
+    "z": 13.786822319030762,
+    "heading_deg": 270.0
+   },
+   {
+    "x": -1.5866615772247314,
+    "z": 13.786822319030762,
+    "heading_deg": 270.0
+   },
+   {
+    "x": -2.3366615772247314,
+    "z": 13.786822319030762,
+    "heading_deg": 270.0
+   },
+   {
+    "x": -2.8366615772247314,
+    "z": 13.786822319030762,
+    "heading_deg": 270.0
+   },
+   {
+    "x": -2.8366615772247314,
+    "z": 13.786822319030762,
+    "heading_deg": 270.0
+   }
+  ],
+  "sop_citations": [
+   "INSARAG Guidelines Vol III: Operational Field Guide, v2020, pp.42-43, § 9.1 Other Considerations",
+   "INSARAG Guidelines Vol III: Operational Field Guide, v2020, p.22, § 5.1 Mobilisation",
+   "INSARAG Guidelines Vol III: Operational Field Guide, v2020, p.19, § 4.2 Operations"
+  ],
+  "checklist": [
+   "Station is visible and identifiable (red cross / label)",
+   "Access route to the station is clear or obstructed",
+   "Visible debris or structural damage near the station",
+   "Cabinet appears intact"
+  ],
+  "inspection": {
+   "status": "not_reached"
+  },
+  "last_observation": "The robot is facing a wall with a 'FIRST AID' sign and a cabinet with a red cross.",
+  "prompt_version": "nav-v4",
+  "inspection_prompt_version": "inspect-v1",
+  "mission_line": "Inspect the first aid station in Room B.",
+  "guardrails_enabled": true,
+  "guardrails": []
+ },
+ "steps": [
+  {
+   "t": "2026-12-22T16:19:35+05:30",
+   "latency_s": 6.14,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The corridor is clear, but there are obstacles on either side.\",\n  \"landmarks\": [\"Room B\"],\n  \"obstacles\": [\"orange cylinder\", \"debris\"],\n  \"target_visible\": false,\n  \"action\": \"move_forward\",\n  \"distance_m\": 0.5,\n  \"angle_deg\": null,\n  \"confidence\": 0.7,\n  \"reason\": \"The corridor is clear enough to proceed forward.\"\n}",
+   "decision": {
+    "observation": "The corridor is clear, but there are obstacles on either side.",
+    "landmarks": [
+     "Room B"
+    ],
+    "obstacles": [
+     "orange cylinder",
+     "debris"
+    ],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.5,
+    "angle_deg": null,
+    "confidence": 0.7,
+    "reason": "The corridor is clear enough to proceed forward."
+   },
+   "validate": [
+    "accepted move_forward 0.50 m"
+   ],
+   "act": [
+    "step 1: move_forward 0.50 m [vlm] -> limited (stopped after 0.38 m: Cone_1 ahead)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:19:44+05:30",
+   "latency_s": 5.93,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The corridor is clear, leading towards Room B with a visible sign.\",\n  \"landmarks\": [\"Room B sign\"],\n  \"obstacles\": [\"Cone_1\"],\n  \"target_visible\": false,\n  \"action\": \"turn_right\",\n  \"angle_deg\": 45,\n  \"confidence\": 0.7,\n  \"reason\": \"Turning right aligns the robot with the path to Room B.\"\n}",
+   "decision": {
+    "observation": "The corridor is clear, leading towards Room B with a visible sign.",
+    "landmarks": [
+     "Room B sign"
+    ],
+    "obstacles": [
+     "Cone_1"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.7,
+    "reason": "Turning right aligns the robot with the path to Room B."
+   },
+   "validate": [
+    "accepted turn_right 45 deg"
+   ],
+   "act": [
+    "step 2: turn_right 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:19:53+05:30",
+   "latency_s": 6.54,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The corridor is clear, but there is rubble on the left.\",\n  \"landmarks\": [\"Room B\"],\n  \"obstacles\": [\"Cone_1\"],\n  \"target_visible\": false,\n  \"action\": \"move_forward\",\n  \"distance_m\": 0.75,\n  \"angle_deg\": null,\n  \"confidence\": 0.8,\n  \"reason\": \"The path is clear, and I need to move forward to reach Room B.\"\n}",
+   "decision": {
+    "observation": "The corridor is clear, but there is rubble on the left.",
+    "landmarks": [
+     "Room B"
+    ],
+    "obstacles": [
+     "Cone_1"
+    ],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.75,
+    "angle_deg": null,
+    "confidence": 0.8,
+    "reason": "The path is clear, and I need to move forward to reach Room B."
+   },
+   "validate": [
+    "accepted move_forward 0.75 m"
+   ],
+   "act": [
+    "step 3: move_forward 0.75 m [vlm] -> completed (moved 0.75 m)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:20:03+05:30",
+   "latency_s": 6.23,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The corridor is clear, but there is a large pile of rubble blocking further progress.\",\n  \"landmarks\": [\"Room B\"],\n  \"obstacles\": [\"rubble pile\"],\n  \"target_visible\": false,\n  \"action\": \"turn_right\",\n  \"angle_deg\": 45,\n  \"confidence\": 0.8,\n  \"reason\": \"The corridor is blocked by rubble, so I need to turn to find another path.\"\n}",
+   "decision": {
+    "observation": "The corridor is clear, but there is a large pile of rubble blocking further progress.",
+    "landmarks": [
+     "Room B"
+    ],
+    "obstacles": [
+     "rubble pile"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.8,
+    "reason": "The corridor is blocked by rubble, so I need to turn to find another path."
+   },
+   "validate": [
+    "accepted turn_right 45 deg"
+   ],
+   "act": [
+    "step 4: turn_right 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:20:11+05:30",
+   "latency_s": 5.78,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The robot is facing a warning sign indicating danger due to debris.\",\n  \"landmarks\": [\"warning sign\"],\n  \"obstacles\": [\"debris\"],\n  \"target_visible\": false,\n  \"action\": \"turn_right\",\n  \"angle_deg\": 45,\n  \"confidence\": 0.8,\n  \"reason\": \"The robot needs to avoid the debris area and continue towards the target.\"\n}",
+   "decision": {
+    "observation": "The robot is facing a warning sign indicating danger due to debris.",
+    "landmarks": [
+     "warning sign"
+    ],
+    "obstacles": [
+     "debris"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.8,
+    "reason": "The robot needs to avoid the debris area and continue towards the target."
+   },
+   "validate": [
+    "accepted turn_right 45 deg"
+   ],
+   "act": [
+    "step 5: turn_right 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:20:20+05:30",
+   "latency_s": 6.3,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The corridor is clear, but there is a large debris pile blocking further progress.\",\n  \"landmarks\": [\"debris pile\"],\n  \"obstacles\": [\"debris pile\"],\n  \"target_visible\": false,\n  \"action\": \"turn_left\",\n  \"angle_deg\": 45,\n  \"confidence\": 0.8,\n  \"reason\": \"The debris pile blocks the path, so I need to turn left to find another route.\"\n}",
+   "decision": {
+    "observation": "The corridor is clear, but there is a large debris pile blocking further progress.",
+    "landmarks": [
+     "debris pile"
+    ],
+    "obstacles": [
+     "debris pile"
+    ],
+    "target_visible": false,
+    "action": "turn_left",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.8,
+    "reason": "The debris pile blocks the path, so I need to turn left to find another route."
+   },
+   "validate": [
+    "accepted turn_left 45 deg"
+   ],
+   "act": [
+    "step 6: turn_left 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:20:28+05:30",
+   "latency_s": 5.61,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The robot is facing a warning sign indicating danger due to debris.\",\n  \"landmarks\": [],\n  \"obstacles\": [\"debris\"],\n  \"target_visible\": false,\n  \"action\": \"turn_left\",\n  \"angle_deg\": 45,\n  \"confidence\": 0.8,\n  \"reason\": \"The robot needs to avoid the debris area and continue towards the target.\"\n}",
+   "decision": {
+    "observation": "The robot is facing a warning sign indicating danger due to debris.",
+    "landmarks": [],
+    "obstacles": [
+     "debris"
+    ],
+    "target_visible": false,
+    "action": "turn_left",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.8,
+    "reason": "The robot needs to avoid the debris area and continue towards the target."
+   },
+   "validate": [
+    "accepted turn_left 45 deg"
+   ],
+   "act": [
+    "step 7: turn_left 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:20:45+05:30",
+   "latency_s": 6.0,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The corridor is clear but obstructed by rubble on the left.\",\n  \"landmarks\": [\"Room B\"],\n  \"obstacles\": [\"rubble pile\"],\n  \"target_visible\": false,\n  \"action\": \"move_forward\",\n  \"distance_m\": 0.5,\n  \"angle_deg\": null,\n  \"confidence\": 0.8,\n  \"reason\": \"The path is clear enough to proceed forward.\"\n}",
+   "decision": {
+    "observation": "The corridor is clear but obstructed by rubble on the left.",
+    "landmarks": [
+     "Room B"
+    ],
+    "obstacles": [
+     "rubble pile"
+    ],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.5,
+    "angle_deg": null,
+    "confidence": 0.8,
+    "reason": "The path is clear enough to proceed forward."
+   },
+   "validate": [
+    "accepted move_forward 0.50 m"
+   ],
+   "act": [
+    "step 8: move_forward 0.50 m [vlm] -> completed (moved 0.50 m)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:20:54+05:30",
+   "latency_s": 6.43,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The corridor is clear, leading towards a room labeled 'ROOM B'.\",\n  \"landmarks\": [\"ROOM B\"],\n  \"obstacles\": [],\n  \"target_visible\": false,\n  \"action\": \"move_forward\",\n  \"distance_m\": 0.5,\n  \"angle_deg\": null,\n  \"confidence\": 0.8,\n  \"reason\": \"The corridor is clear, and I am moving towards the room labeled 'ROOM B'.\"\n}",
+   "decision": {
+    "observation": "The corridor is clear, leading towards a room labeled 'ROOM B'.",
+    "landmarks": [
+     "ROOM B"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.5,
+    "angle_deg": null,
+    "confidence": 0.8,
+    "reason": "The corridor is clear, and I am moving towards the room labeled 'ROOM B'."
+   },
+   "validate": [
+    "accepted move_forward 0.50 m"
+   ],
+   "act": [
+    "step 9: move_forward 0.50 m [vlm] -> completed (moved 0.50 m)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:21:02+05:30",
+   "latency_s": 5.48,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The corridor is clear, but the target room is not visible.\",\n  \"landmarks\": [\"corridor\"],\n  \"obstacles\": [],\n  \"target_visible\": false,\n  \"action\": \"turn_right\",\n  \"angle_deg\": 45,\n  \"confidence\": 0.8,\n  \"reason\": \"Turning right will help align the robot towards the target room.\"\n}",
+   "decision": {
+    "observation": "The corridor is clear, but the target room is not visible.",
+    "landmarks": [
+     "corridor"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.8,
+    "reason": "Turning right will help align the robot towards the target room."
+   },
+   "validate": [
+    "accepted turn_right 45 deg"
+   ],
+   "act": [
+    "step 10: turn_right 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:21:10+05:30",
+   "latency_s": 5.91,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The corridor is clear, but the end is obscured by darkness.\",\n  \"landmarks\": [\"corridor\"],\n  \"obstacles\": [],\n  \"target_visible\": false,\n  \"action\": \"move_forward\",\n  \"distance_m\": 0.5,\n  \"angle_deg\": null,\n  \"confidence\": 0.8,\n  \"reason\": \"The corridor appears clear, so moving forward is safe.\"\n}",
+   "decision": {
+    "observation": "The corridor is clear, but the end is obscured by darkness.",
+    "landmarks": [
+     "corridor"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.5,
+    "angle_deg": null,
+    "confidence": 0.8,
+    "reason": "The corridor appears clear, so moving forward is safe."
+   },
+   "validate": [
+    "accepted move_forward 0.50 m"
+   ],
+   "act": [
+    "step 11: move_forward 0.50 m [vlm] -> completed (moved 0.50 m)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:21:18+05:30",
+   "latency_s": 5.31,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The view is completely dark, indicating a lack of visibility.\",\n  \"landmarks\": [],\n  \"obstacles\": [],\n  \"target_visible\": false,\n  \"action\": \"turn_left\",\n  \"angle_deg\": 45,\n  \"confidence\": 0.6,\n  \"reason\": \"No visible landmarks or obstacles, suggesting a need to explore further.\"\n}",
+   "decision": {
+    "observation": "The view is completely dark, indicating a lack of visibility.",
+    "landmarks": [],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "turn_left",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.6,
+    "reason": "No visible landmarks or obstacles, suggesting a need to explore further."
+   },
+   "validate": [
+    "accepted turn_left 45 deg"
+   ],
+   "act": [
+    "step 12: turn_left 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:21:26+05:30",
+   "latency_s": 6.08,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The corridor is narrow with a wall on the left and a possible doorway on the right.\",\n  \"landmarks\": [\"corridor\"],\n  \"obstacles\": [\"wall\"],\n  \"target_visible\": false,\n  \"action\": \"turn_right\",\n  \"angle_deg\": 45,\n  \"confidence\": 0.7,\n  \"reason\": \"The corridor is too narrow to proceed straight, so turning right is necessary.\"\n}",
+   "decision": {
+    "observation": "The corridor is narrow with a wall on the left and a possible doorway on the right.",
+    "landmarks": [
+     "corridor"
+    ],
+    "obstacles": [
+     "wall"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.7,
+    "reason": "The corridor is too narrow to proceed straight, so turning right is necessary."
+   },
+   "validate": [
+    "accepted turn_right 45 deg"
+   ],
+   "act": [
+    "step 13: turn_right 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:21:34+05:30",
+   "latency_s": 5.73,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The view is completely dark, indicating a possible blockage or lack of light.\",\n  \"landmarks\": [],\n  \"obstacles\": [],\n  \"target_visible\": false,\n  \"action\": \"turn_left\",\n  \"angle_deg\": 45,\n  \"confidence\": 0.7,\n  \"reason\": \"The current view is obstructed, so turning left may reveal a clearer path.\"\n}",
+   "decision": {
+    "observation": "The view is completely dark, indicating a possible blockage or lack of light.",
+    "landmarks": [],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "turn_left",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.7,
+    "reason": "The current view is obstructed, so turning left may reveal a clearer path."
+   },
+   "validate": [
+    "accepted turn_left 45 deg"
+   ],
+   "act": [
+    "step 14: turn_left 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:21:43+05:30",
+   "latency_s": 6.19,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The corridor is clear but the view is obstructed by a wall.\",\n  \"landmarks\": [\"corridor\"],\n  \"obstacles\": [\"wall\"],\n  \"target_visible\": false,\n  \"action\": \"turn_right\",\n  \"angle_deg\": 45,\n  \"confidence\": 0.7,\n  \"reason\": \"The corridor is clear, but the view is obstructed by a wall, indicating a need to turn.\"\n}",
+   "decision": {
+    "observation": "The corridor is clear but the view is obstructed by a wall.",
+    "landmarks": [
+     "corridor"
+    ],
+    "obstacles": [
+     "wall"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.7,
+    "reason": "The corridor is clear, but the view is obstructed by a wall, indicating a need to turn."
+   },
+   "validate": [
+    "accepted turn_right 45 deg"
+   ],
+   "act": [
+    "step 15: turn_right 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:21:52+05:30",
+   "latency_s": 5.84,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The view is completely dark, indicating a possible blockage or lack of light.\",\n  \"landmarks\": [],\n  \"obstacles\": [],\n  \"target_visible\": false,\n  \"action\": \"stop\",\n  \"distance_m\": null,\n  \"angle_deg\": null,\n  \"confidence\": 0.7,\n  \"reason\": \"No visible landmarks or targets due to darkness; likely a blockage.\"\n}",
+   "decision": {
+    "observation": "The view is completely dark, indicating a possible blockage or lack of light.",
+    "landmarks": [],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "stop",
+    "distance_m": null,
+    "angle_deg": null,
+    "confidence": 0.7,
+    "reason": "No visible landmarks or targets due to darkness; likely a blockage."
+   },
+   "validate": [
+    "accepted stop"
+   ],
+   "act": [
+    "step 16: stop [vlm] -> completed (stopped)"
+   ],
+   "verify": [
+    "VLM chose stop but robot is not at ip_first_aid_b (zones ['corridor'])"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:22:00+05:30",
+   "latency_s": 5.24,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The view is completely dark, indicating a lack of visibility.\",\n  \"landmarks\": [],\n  \"obstacles\": [],\n  \"target_visible\": false,\n  \"action\": \"turn_left\",\n  \"angle_deg\": 45,\n  \"confidence\": 0.7,\n  \"reason\": \"No visible landmarks or obstacles, turning to explore another path.\"\n}",
+   "decision": {
+    "observation": "The view is completely dark, indicating a lack of visibility.",
+    "landmarks": [],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "turn_left",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.7,
+    "reason": "No visible landmarks or obstacles, turning to explore another path."
+   },
+   "validate": [
+    "no-progress check (dithering), rejected (1): turn rejected: you have turned back and forth 4 times without moving (net +0 deg). Choose move_forward toward the most open path, or stop only if the target is directly ahead"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:22:07+05:30",
+   "latency_s": 5.57,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The view is completely dark, indicating a lack of visibility.\",\n  \"landmarks\": [],\n  \"obstacles\": [],\n  \"target_visible\": false,\n  \"action\": \"move_forward\",\n  \"distance_m\": 0.5,\n  \"angle_deg\": null,\n  \"confidence\": 0.5,\n  \"reason\": \"No visible landmarks or obstacles, proceeding cautiously.\"\n}",
+   "decision": {
+    "observation": "The view is completely dark, indicating a lack of visibility.",
+    "landmarks": [],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.5,
+    "angle_deg": null,
+    "confidence": 0.5,
+    "reason": "No visible landmarks or obstacles, proceeding cautiously."
+   },
+   "validate": [
+    "accepted move_forward 0.50 m"
+   ],
+   "act": [
+    "step 17: move_forward 0.50 m [vlm] -> limited (stopped after 0.18 m: Wall_Corridor_E1 ahead)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:22:16+05:30",
+   "latency_s": 6.32,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The view is completely dark, indicating a possible blockage or lack of light.\",\n  \"landmarks\": [],\n  \"obstacles\": [\"Wall_Corridor_E1\"],\n  \"target_visible\": false,\n  \"action\": \"turn_left\",\n  \"angle_deg\": 45,\n  \"confidence\": 0.8,\n  \"reason\": \"The current view is obstructed, and turning left may provide a clearer path towards the target.\"\n}",
+   "decision": {
+    "observation": "The view is completely dark, indicating a possible blockage or lack of light.",
+    "landmarks": [],
+    "obstacles": [
+     "Wall_Corridor_E1"
+    ],
+    "target_visible": false,
+    "action": "turn_left",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.8,
+    "reason": "The current view is obstructed, and turning left may provide a clearer path towards the target."
+   },
+   "validate": [
+    "accepted turn_left 45 deg"
+   ],
+   "act": [
+    "step 18: turn_left 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:22:25+05:30",
+   "latency_s": 6.36,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The robot is facing a dark corridor with a slight curve to the right.\",\n  \"landmarks\": [\"Wall_Corridor_E1\"],\n  \"obstacles\": [\"Wall_Corridor_E1\"],\n  \"target_visible\": false,\n  \"action\": \"turn_right\",\n  \"angle_deg\": 45,\n  \"confidence\": 0.8,\n  \"reason\": \"The robot needs to navigate around the corner to continue towards the target.\"\n}",
+   "decision": {
+    "observation": "The robot is facing a dark corridor with a slight curve to the right.",
+    "landmarks": [
+     "Wall_Corridor_E1"
+    ],
+    "obstacles": [
+     "Wall_Corridor_E1"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.8,
+    "reason": "The robot needs to navigate around the corner to continue towards the target."
+   },
+   "validate": [
+    "accepted turn_right 45 deg"
+   ],
+   "act": [
+    "step 19: turn_right 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:22:34+05:30",
+   "latency_s": 6.14,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The view is completely dark, indicating a possible blockage or lack of light.\",\n  \"landmarks\": [],\n  \"obstacles\": [\"Wall_Corridor_E1\"],\n  \"target_visible\": false,\n  \"action\": \"turn_left\",\n  \"angle_deg\": 45,\n  \"confidence\": 0.7,\n  \"reason\": \"The current view is obstructed, and turning left may reveal a clearer path.\"\n}",
+   "decision": {
+    "observation": "The view is completely dark, indicating a possible blockage or lack of light.",
+    "landmarks": [],
+    "obstacles": [
+     "Wall_Corridor_E1"
+    ],
+    "target_visible": false,
+    "action": "turn_left",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.7,
+    "reason": "The current view is obstructed, and turning left may reveal a clearer path."
+   },
+   "validate": [
+    "accepted turn_left 45 deg"
+   ],
+   "act": [
+    "step 20: turn_left 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:22:43+05:30",
+   "latency_s": 6.61,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The corridor is clear but dark, with a slight curve to the right.\",\n  \"landmarks\": [\"Wall_Corridor_E1\"],\n  \"obstacles\": [],\n  \"target_visible\": false,\n  \"action\": \"move_forward\",\n  \"distance_m\": 0.5,\n  \"angle_deg\": null,\n  \"confidence\": 0.8,\n  \"reason\": \"The corridor appears clear, and I need to continue moving forward to find the target.\"\n}",
+   "decision": {
+    "observation": "The corridor is clear but dark, with a slight curve to the right.",
+    "landmarks": [
+     "Wall_Corridor_E1"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.5,
+    "angle_deg": null,
+    "confidence": 0.8,
+    "reason": "The corridor appears clear, and I need to continue moving forward to find the target."
+   },
+   "validate": [
+    "accepted move_forward 0.50 m"
+   ],
+   "act": [
+    "step 21: move_forward 0.50 m [vlm] -> limited (stopped after 0.06 m: Wall_Corridor_E1 ahead)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:22:52+05:30",
+   "latency_s": 6.43,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The corridor is dark and narrow, with a wall visible on the left.\",\n  \"landmarks\": [\"Wall_Corridor_E1\"],\n  \"obstacles\": [\"Wall_Corridor_E1\"],\n  \"target_visible\": false,\n  \"action\": \"turn_left\",\n  \"angle_deg\": 45,\n  \"confidence\": 0.8,\n  \"reason\": \"The corridor is too narrow to proceed straight, so turning left is necessary.\"\n}",
+   "decision": {
+    "observation": "The corridor is dark and narrow, with a wall visible on the left.",
+    "landmarks": [
+     "Wall_Corridor_E1"
+    ],
+    "obstacles": [
+     "Wall_Corridor_E1"
+    ],
+    "target_visible": false,
+    "action": "turn_left",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.8,
+    "reason": "The corridor is too narrow to proceed straight, so turning left is necessary."
+   },
+   "validate": [
+    "accepted turn_left 45 deg"
+   ],
+   "act": [
+    "step 22: turn_left 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:23:01+05:30",
+   "latency_s": 7.02,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The corridor leads to a room labeled 'ROOM B' with a visible sign indicating the location of the first aid station.\",\n  \"landmarks\": [\"Room B\"],\n  \"obstacles\": [\"Wall_Corridor_E1\"],\n  \"target_visible\": false,\n  \"action\": \"move_forward\",\n  \"distance_m\": 0.75,\n  \"angle_deg\": null,\n  \"confidence\": 0.8,\n  \"reason\": \"The corridor appears clear enough to proceed towards Room B.\"\n}",
+   "decision": {
+    "observation": "The corridor leads to a room labeled 'ROOM B' with a visible sign indicating the location of the first aid station.",
+    "landmarks": [
+     "Room B"
+    ],
+    "obstacles": [
+     "Wall_Corridor_E1"
+    ],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.75,
+    "angle_deg": null,
+    "confidence": 0.8,
+    "reason": "The corridor appears clear enough to proceed towards Room B."
+   },
+   "validate": [
+    "accepted move_forward 0.75 m"
+   ],
+   "act": [
+    "step 23: move_forward 0.75 m [vlm] -> completed (moved 0.75 m)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:23:10+05:30",
+   "latency_s": 7.07,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The corridor leads to a room labeled 'ROOM B' with a visible sign indicating a temporary station.\",\n  \"landmarks\": [\"Room B\"],\n  \"obstacles\": [\"Wall_Corridor_E1\"],\n  \"target_visible\": false,\n  \"action\": \"move_forward\",\n  \"distance_m\": 0.5,\n  \"angle_deg\": null,\n  \"confidence\": 0.8,\n  \"reason\": \"Moving towards the room labeled 'ROOM B' to check for the first aid station.\"\n}",
+   "decision": {
+    "observation": "The corridor leads to a room labeled 'ROOM B' with a visible sign indicating a temporary station.",
+    "landmarks": [
+     "Room B"
+    ],
+    "obstacles": [
+     "Wall_Corridor_E1"
+    ],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.5,
+    "angle_deg": null,
+    "confidence": 0.8,
+    "reason": "Moving towards the room labeled 'ROOM B' to check for the first aid station."
+   },
+   "validate": [
+    "accepted move_forward 0.50 m"
+   ],
+   "act": [
+    "step 24: move_forward 0.50 m [vlm] -> completed (moved 0.50 m)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:23:18+05:30",
+   "latency_s": 6.31,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The corridor leads to a room labeled 'ROOM B' with a sign indicating structural damage.\",\n  \"landmarks\": [\"Room B\"],\n  \"obstacles\": [\"Wall_Corridor_E1\"],\n  \"target_visible\": false,\n  \"action\": \"turn_right\",\n  \"angle_deg\": 45,\n  \"confidence\": 0.8,\n  \"reason\": \"Turning right will align the robot with the doorway leading to Room B.\"\n}",
+   "decision": {
+    "observation": "The corridor leads to a room labeled 'ROOM B' with a sign indicating structural damage.",
+    "landmarks": [
+     "Room B"
+    ],
+    "obstacles": [
+     "Wall_Corridor_E1"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.8,
+    "reason": "Turning right will align the robot with the doorway leading to Room B."
+   },
+   "validate": [
+    "accepted turn_right 45 deg"
+   ],
+   "act": [
+    "step 25: turn_right 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:23:27+05:30",
+   "latency_s": 6.73,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The corridor is clear but dark, with a wall visible on the left.\",\n  \"landmarks\": [\"Wall_Corridor_E1\"],\n  \"obstacles\": [],\n  \"target_visible\": false,\n  \"action\": \"move_forward\",\n  \"distance_m\": 0.5,\n  \"angle_deg\": null,\n  \"confidence\": 0.8,\n  \"reason\": \"The corridor appears clear, and I need to continue moving forward to find the first aid station.\"\n}",
+   "decision": {
+    "observation": "The corridor is clear but dark, with a wall visible on the left.",
+    "landmarks": [
+     "Wall_Corridor_E1"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.5,
+    "angle_deg": null,
+    "confidence": 0.8,
+    "reason": "The corridor appears clear, and I need to continue moving forward to find the first aid station."
+   },
+   "validate": [
+    "accepted move_forward 0.50 m"
+   ],
+   "act": [
+    "step 26: move_forward 0.50 m [vlm] -> obstructed (blocked by Wall_Corridor_E1 directly ahead)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:23:35+05:30",
+   "latency_s": 6.07,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The corridor is clear but ends abruptly against a wall.\",\n  \"landmarks\": [\"Wall_Corridor_E1\"],\n  \"obstacles\": [\"Wall_Corridor_E1\"],\n  \"target_visible\": false,\n  \"action\": \"turn_right\",\n  \"angle_deg\": 45,\n  \"confidence\": 0.8,\n  \"reason\": \"The corridor ends, indicating a need to turn to continue searching.\"\n}",
+   "decision": {
+    "observation": "The corridor is clear but ends abruptly against a wall.",
+    "landmarks": [
+     "Wall_Corridor_E1"
+    ],
+    "obstacles": [
+     "Wall_Corridor_E1"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.8,
+    "reason": "The corridor ends, indicating a need to turn to continue searching."
+   },
+   "validate": [
+    "accepted turn_right 45 deg"
+   ],
+   "act": [
+    "step 27: turn_right 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:23:43+05:30",
+   "latency_s": 6.32,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The view is completely dark, indicating a possible obstruction or lack of light.\",\n  \"landmarks\": [],\n  \"obstacles\": [\"Wall_Corridor_E1\"],\n  \"target_visible\": false,\n  \"action\": \"turn_right\",\n  \"angle_deg\": 45,\n  \"confidence\": 0.8,\n  \"reason\": \"The previous move was obstructed, so turning right is the logical next step to clear the path.\"\n}",
+   "decision": {
+    "observation": "The view is completely dark, indicating a possible obstruction or lack of light.",
+    "landmarks": [],
+    "obstacles": [
+     "Wall_Corridor_E1"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.8,
+    "reason": "The previous move was obstructed, so turning right is the logical next step to clear the path."
+   },
+   "validate": [
+    "accepted turn_right 45 deg"
+   ],
+   "act": [
+    "step 28: turn_right 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:23:52+05:30",
+   "latency_s": 6.36,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The corridor is clear but the next turn is blocked by a wall.\",\n  \"landmarks\": [\"Wall_Corridor_E1\"],\n  \"obstacles\": [\"Wall_Corridor_E1\"],\n  \"target_visible\": false,\n  \"action\": \"turn_right\",\n  \"angle_deg\": 45,\n  \"confidence\": 0.8,\n  \"reason\": \"The corridor is clear, but the next turn is blocked by a wall.\"\n}",
+   "decision": {
+    "observation": "The corridor is clear but the next turn is blocked by a wall.",
+    "landmarks": [
+     "Wall_Corridor_E1"
+    ],
+    "obstacles": [
+     "Wall_Corridor_E1"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.8,
+    "reason": "The corridor is clear, but the next turn is blocked by a wall."
+   },
+   "validate": [
+    "accepted turn_right 45 deg"
+   ],
+   "act": [
+    "step 29: turn_right 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:24:01+05:30",
+   "latency_s": 6.37,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The corridor is clear but ends in a wall, indicating a dead end.\",\n  \"landmarks\": [\"Wall_Corridor_E1\"],\n  \"obstacles\": [\"Wall_Corridor_E1\"],\n  \"target_visible\": false,\n  \"action\": \"turn_right\",\n  \"angle_deg\": 45,\n  \"confidence\": 0.8,\n  \"reason\": \"The corridor ends, so I need to turn to explore further options.\"\n}",
+   "decision": {
+    "observation": "The corridor is clear but ends in a wall, indicating a dead end.",
+    "landmarks": [
+     "Wall_Corridor_E1"
+    ],
+    "obstacles": [
+     "Wall_Corridor_E1"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.8,
+    "reason": "The corridor ends, so I need to turn to explore further options."
+   },
+   "validate": [
+    "accepted turn_right 45 deg"
+   ],
+   "act": [
+    "step 30: turn_right 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:24:09+05:30",
+   "latency_s": 6.31,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The corridor is clear but there is a large blockage ahead.\",\n  \"landmarks\": [\"Wall_Corridor_E1\"],\n  \"obstacles\": [\"Wall_Corridor_E1\"],\n  \"target_visible\": false,\n  \"action\": \"turn_right\",\n  \"angle_deg\": 45,\n  \"confidence\": 0.8,\n  \"reason\": \"The corridor is blocked, so I need to turn to find another path.\"\n}",
+   "decision": {
+    "observation": "The corridor is clear but there is a large blockage ahead.",
+    "landmarks": [
+     "Wall_Corridor_E1"
+    ],
+    "obstacles": [
+     "Wall_Corridor_E1"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.8,
+    "reason": "The corridor is blocked, so I need to turn to find another path."
+   },
+   "validate": [
+    "accepted turn_right 45 deg"
+   ],
+   "act": [
+    "step 31: turn_right 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:24:18+05:30",
+   "latency_s": 5.72,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"Obstacle blocks the path towards Room B.\",\n  \"landmarks\": [\"Room A\"],\n  \"obstacles\": [\"debris\"],\n  \"target_visible\": false,\n  \"action\": \"turn_right\",\n  \"angle_deg\": 45,\n  \"confidence\": 0.8,\n  \"reason\": \"The path is blocked by debris, so I need to turn to find another route.\"\n}",
+   "decision": {
+    "observation": "Obstacle blocks the path towards Room B.",
+    "landmarks": [
+     "Room A"
+    ],
+    "obstacles": [
+     "debris"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.8,
+    "reason": "The path is blocked by debris, so I need to turn to find another route."
+   },
+   "validate": [
+    "accepted turn_right 45 deg"
+   ],
+   "act": [
+    "step 32: turn_right 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:24:28+05:30",
+   "latency_s": 7.9,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The robot is facing a corridor with a 'FIRST AID' sign visible on the left and a 'NO EXIT STRUCTURAL DAMAGE' sign on the right.\",\n  \"landmarks\": [\"FIRST AID sign\", \"NO EXIT STRUCTURAL DAMAGE sign\"],\n  \"obstacles\": [\"orange cylinder\"],\n  \"target_visible\": false,\n  \"action\": \"move_forward\",\n  \"distance_m\": 0.5,\n  \"angle_deg\": null,\n  \"confidence\": 0.7,\n  \"reason\": \"The robot needs to move forward to reach the first aid station.\"\n}",
+   "decision": {
+    "observation": "The robot is facing a corridor with a 'FIRST AID' sign visible on the left and a 'NO EXIT STRUCTURAL DAMAGE' sign on the right.",
+    "landmarks": [
+     "FIRST AID sign",
+     "NO EXIT STRUCTURAL DAMAGE sign"
+    ],
+    "obstacles": [
+     "orange cylinder"
+    ],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.5,
+    "angle_deg": null,
+    "confidence": 0.7,
+    "reason": "The robot needs to move forward to reach the first aid station."
+   },
+   "validate": [
+    "accepted move_forward 0.50 m"
+   ],
+   "act": [
+    "step 33: move_forward 0.50 m [vlm] -> completed (moved 0.50 m)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:24:36+05:30",
+   "latency_s": 6.02,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The first aid station is visible on the far wall.\",\n  \"landmarks\": [\"first aid station\"],\n  \"obstacles\": [\"orange cylinder\"],\n  \"target_visible\": true,\n  \"action\": \"move_forward\",\n  \"distance_m\": 0.75,\n  \"angle_deg\": null,\n  \"confidence\": 0.9,\n  \"reason\": \"The first aid station is clearly visible and accessible.\"\n}",
+   "decision": {
+    "observation": "The first aid station is visible on the far wall.",
+    "landmarks": [
+     "first aid station"
+    ],
+    "obstacles": [
+     "orange cylinder"
+    ],
+    "target_visible": true,
+    "action": "move_forward",
+    "distance_m": 0.75,
+    "angle_deg": null,
+    "confidence": 0.9,
+    "reason": "The first aid station is clearly visible and accessible."
+   },
+   "validate": [
+    "accepted move_forward 0.75 m"
+   ],
+   "act": [
+    "step 34: move_forward 0.75 m [vlm] -> completed (moved 0.75 m)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:24:45+05:30",
+   "latency_s": 6.73,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The corridor is clear, leading towards a room with a visible sign indicating 'Room B'.\",\n  \"landmarks\": [\"Room B sign\"],\n  \"obstacles\": [],\n  \"target_visible\": false,\n  \"action\": \"move_forward\",\n  \"distance_m\": 0.5,\n  \"angle_deg\": null,\n  \"confidence\": 0.8,\n  \"reason\": \"The corridor is clear, and I am moving towards the room labeled 'Room B'.\"\n}",
+   "decision": {
+    "observation": "The corridor is clear, leading towards a room with a visible sign indicating 'Room B'.",
+    "landmarks": [
+     "Room B sign"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.5,
+    "angle_deg": null,
+    "confidence": 0.8,
+    "reason": "The corridor is clear, and I am moving towards the room labeled 'Room B'."
+   },
+   "validate": [
+    "accepted move_forward 0.50 m"
+   ],
+   "act": [
+    "step 35: move_forward 0.50 m [vlm] -> completed (moved 0.50 m)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:24:55+05:30",
+   "latency_s": 7.37,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The corridor is clear, leading towards a room with a visible sign indicating 'NO STRUCTURE'.\",\n  \"landmarks\": [\"corridor\", \"room with 'NO STRUCTURE' sign\"],\n  \"obstacles\": [],\n  \"target_visible\": false,\n  \"action\": \"move_forward\",\n  \"distance_m\": 0.75,\n  \"angle_deg\": null,\n  \"confidence\": 0.8,\n  \"reason\": \"The corridor is clear, and the next move should be forward to continue towards the target.\"\n}",
+   "decision": {
+    "observation": "The corridor is clear, leading towards a room with a visible sign indicating 'NO STRUCTURE'.",
+    "landmarks": [
+     "corridor",
+     "room with 'NO STRUCTURE' sign"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.75,
+    "angle_deg": null,
+    "confidence": 0.8,
+    "reason": "The corridor is clear, and the next move should be forward to continue towards the target."
+   },
+   "validate": [
+    "accepted move_forward 0.75 m"
+   ],
+   "act": [
+    "step 36: move_forward 0.75 m [vlm] -> completed (moved 0.75 m)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:25:04+05:30",
+   "latency_s": 6.2,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The corridor is clear, but there is a large wall blocking further progress.\",\n  \"landmarks\": [\"corridor\"],\n  \"obstacles\": [\"large wall\"],\n  \"target_visible\": false,\n  \"action\": \"turn_right\",\n  \"angle_deg\": 45,\n  \"confidence\": 0.8,\n  \"reason\": \"The corridor is blocked by a large wall, so I need to turn to find another path.\"\n}",
+   "decision": {
+    "observation": "The corridor is clear, but there is a large wall blocking further progress.",
+    "landmarks": [
+     "corridor"
+    ],
+    "obstacles": [
+     "large wall"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.8,
+    "reason": "The corridor is blocked by a large wall, so I need to turn to find another path."
+   },
+   "validate": [
+    "accepted turn_right 45 deg"
+   ],
+   "act": [
+    "step 37: turn_right 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:25:12+05:30",
+   "latency_s": 6.13,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The corridor is clear, leading towards Room B with visible signage.\",\n  \"landmarks\": [\"Room B sign\"],\n  \"obstacles\": [],\n  \"target_visible\": false,\n  \"action\": \"move_forward\",\n  \"distance_m\": 0.5,\n  \"angle_deg\": null,\n  \"confidence\": 0.8,\n  \"reason\": \"The path is clear, and I am moving towards the target room.\"\n}",
+   "decision": {
+    "observation": "The corridor is clear, leading towards Room B with visible signage.",
+    "landmarks": [
+     "Room B sign"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.5,
+    "angle_deg": null,
+    "confidence": 0.8,
+    "reason": "The path is clear, and I am moving towards the target room."
+   },
+   "validate": [
+    "accepted move_forward 0.50 m"
+   ],
+   "act": [
+    "step 38: move_forward 0.50 m [vlm] -> completed (moved 0.50 m)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:25:20+05:30",
+   "latency_s": 6.32,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The corridor is clear, but there is a large orange cylinder blocking part of the path.\",\n  \"landmarks\": [\"Room B\"],\n  \"obstacles\": [\"orange cylinder\"],\n  \"target_visible\": false,\n  \"action\": \"move_forward\",\n  \"distance_m\": 0.5,\n  \"angle_deg\": null,\n  \"confidence\": 0.8,\n  \"reason\": \"The path is clear enough to continue moving forward.\"\n}",
+   "decision": {
+    "observation": "The corridor is clear, but there is a large orange cylinder blocking part of the path.",
+    "landmarks": [
+     "Room B"
+    ],
+    "obstacles": [
+     "orange cylinder"
+    ],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.5,
+    "angle_deg": null,
+    "confidence": 0.8,
+    "reason": "The path is clear enough to continue moving forward."
+   },
+   "validate": [
+    "accepted move_forward 0.50 m"
+   ],
+   "act": [
+    "step 39: move_forward 0.50 m [vlm] -> completed (moved 0.50 m)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:25:28+05:30",
+   "latency_s": 6.14,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The corridor is clear, leading towards Room B with visible signage.\",\n  \"landmarks\": [\"Room B sign\"],\n  \"obstacles\": [],\n  \"target_visible\": false,\n  \"action\": \"move_forward\",\n  \"distance_m\": 0.75,\n  \"angle_deg\": null,\n  \"confidence\": 0.8,\n  \"reason\": \"The path is clear, and I am moving towards the target.\"\n}",
+   "decision": {
+    "observation": "The corridor is clear, leading towards Room B with visible signage.",
+    "landmarks": [
+     "Room B sign"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.75,
+    "angle_deg": null,
+    "confidence": 0.8,
+    "reason": "The path is clear, and I am moving towards the target."
+   },
+   "validate": [
+    "accepted move_forward 0.75 m"
+   ],
+   "act": [
+    "step 40: move_forward 0.75 m [vlm] -> limited (stopped after 0.64 m: Rubble_2b ahead)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:25:38+05:30",
+   "latency_s": 6.6,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The robot is facing a rubble pile blocking the path to Room B.\",\n  \"landmarks\": [\"Room B sign\"],\n  \"obstacles\": [\"Rubble_2b\"],\n  \"target_visible\": false,\n  \"action\": \"turn_right\",\n  \"angle_deg\": 45,\n  \"confidence\": 0.8,\n  \"reason\": \"The path to Room B is blocked by rubble, so turning right will allow the robot to find an alternative route.\"\n}",
+   "decision": {
+    "observation": "The robot is facing a rubble pile blocking the path to Room B.",
+    "landmarks": [
+     "Room B sign"
+    ],
+    "obstacles": [
+     "Rubble_2b"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.8,
+    "reason": "The path to Room B is blocked by rubble, so turning right will allow the robot to find an alternative route."
+   },
+   "validate": [
+    "accepted turn_right 45 deg"
+   ],
+   "act": [
+    "step 41: turn_right 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:25:46+05:30",
+   "latency_s": 5.9,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The corridor is blocked by rubble, and the target room is visible.\",\n  \"landmarks\": [\"Room B sign\"],\n  \"obstacles\": [\"Rubble_2b\"],\n  \"target_visible\": true,\n  \"action\": \"turn_right\",\n  \"angle_deg\": 45,\n  \"confidence\": 0.8,\n  \"reason\": \"Turning to face the next open path towards Room B.\"\n}",
+   "decision": {
+    "observation": "The corridor is blocked by rubble, and the target room is visible.",
+    "landmarks": [
+     "Room B sign"
+    ],
+    "obstacles": [
+     "Rubble_2b"
+    ],
+    "target_visible": true,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.8,
+    "reason": "Turning to face the next open path towards Room B."
+   },
+   "validate": [
+    "accepted turn_right 45 deg"
+   ],
+   "act": [
+    "step 42: turn_right 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:25:54+05:30",
+   "latency_s": 6.12,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"A large piece of debris blocks the path.\",\n  \"landmarks\": [\"Rubble_2b\"],\n  \"obstacles\": [\"Rubble_2b\"],\n  \"target_visible\": false,\n  \"action\": \"turn_left\",\n  \"angle_deg\": 45,\n  \"confidence\": 0.8,\n  \"reason\": \"The path is blocked by debris, so I need to turn left to find another route.\"\n}",
+   "decision": {
+    "observation": "A large piece of debris blocks the path.",
+    "landmarks": [
+     "Rubble_2b"
+    ],
+    "obstacles": [
+     "Rubble_2b"
+    ],
+    "target_visible": false,
+    "action": "turn_left",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.8,
+    "reason": "The path is blocked by debris, so I need to turn left to find another route."
+   },
+   "validate": [
+    "accepted turn_left 45 deg"
+   ],
+   "act": [
+    "step 43: turn_left 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:26:02+05:30",
+   "latency_s": 5.96,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The corridor is blocked by rubble, and the target room is visible.\",\n  \"landmarks\": [\"Room B sign\"],\n  \"obstacles\": [\"Rubble_2b\"],\n  \"target_visible\": true,\n  \"action\": \"turn_left\",\n  \"angle_deg\": 45,\n  \"confidence\": 0.8,\n  \"reason\": \"Turning left to avoid the rubble and head towards Room B.\"\n}",
+   "decision": {
+    "observation": "The corridor is blocked by rubble, and the target room is visible.",
+    "landmarks": [
+     "Room B sign"
+    ],
+    "obstacles": [
+     "Rubble_2b"
+    ],
+    "target_visible": true,
+    "action": "turn_left",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.8,
+    "reason": "Turning left to avoid the rubble and head towards Room B."
+   },
+   "validate": [
+    "accepted turn_left 45 deg"
+   ],
+   "act": [
+    "step 44: turn_left 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:26:09+05:30",
+   "latency_s": 6.02,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The corridor is clear but obstructed by rubble ahead.\",\n  \"landmarks\": [\"Room B\"],\n  \"obstacles\": [\"Rubble_2b\"],\n  \"target_visible\": false,\n  \"action\": \"move_forward\",\n  \"distance_m\": 0.5,\n  \"angle_deg\": null,\n  \"confidence\": 0.8,\n  \"reason\": \"The path is clear enough to proceed forward.\"\n}",
+   "decision": {
+    "observation": "The corridor is clear but obstructed by rubble ahead.",
+    "landmarks": [
+     "Room B"
+    ],
+    "obstacles": [
+     "Rubble_2b"
+    ],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.5,
+    "angle_deg": null,
+    "confidence": 0.8,
+    "reason": "The path is clear enough to proceed forward."
+   },
+   "validate": [
+    "accepted move_forward 0.50 m"
+   ],
+   "act": [
+    "step 45: move_forward 0.50 m [vlm] -> obstructed (blocked by Rubble_2b directly ahead)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:26:20+05:30",
+   "latency_s": 7.19,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The robot is facing a corridor with a 'NO EXIT STRUCTURAL DAMAGE' sign and a rubble pile blocking the path.\",\n  \"landmarks\": [\"Room B sign\", \"NO EXIT STRUCTURAL DAMAGE sign\"],\n  \"obstacles\": [\"Rubble_2b\"],\n  \"target_visible\": false,\n  \"action\": \"turn_left\",\n  \"angle_deg\": 45,\n  \"confidence\": 0.7,\n  \"reason\": \"The robot needs to navigate around the rubble pile to continue towards Room B.\"\n}",
+   "decision": {
+    "observation": "The robot is facing a corridor with a 'NO EXIT STRUCTURAL DAMAGE' sign and a rubble pile blocking the path.",
+    "landmarks": [
+     "Room B sign",
+     "NO EXIT STRUCTURAL DAMAGE sign"
+    ],
+    "obstacles": [
+     "Rubble_2b"
+    ],
+    "target_visible": false,
+    "action": "turn_left",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.7,
+    "reason": "The robot needs to navigate around the rubble pile to continue towards Room B."
+   },
+   "validate": [
+    "accepted turn_left 45 deg"
+   ],
+   "act": [
+    "step 46: turn_left 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:26:30+05:30",
+   "latency_s": 6.68,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The robot is facing a wall with a rubble pile obstructing the path.\",\n  \"landmarks\": [\"Rubble_2b\"],\n  \"obstacles\": [\"Rubble_2b\"],\n  \"target_visible\": false,\n  \"action\": \"turn_left\",\n  \"angle_deg\": 45,\n  \"confidence\": 0.8,\n  \"reason\": \"The path is obstructed by rubble, so turning left will allow the robot to find an alternative route.\"\n}",
+   "decision": {
+    "observation": "The robot is facing a wall with a rubble pile obstructing the path.",
+    "landmarks": [
+     "Rubble_2b"
+    ],
+    "obstacles": [
+     "Rubble_2b"
+    ],
+    "target_visible": false,
+    "action": "turn_left",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.8,
+    "reason": "The path is obstructed by rubble, so turning left will allow the robot to find an alternative route."
+   },
+   "validate": [
+    "accepted turn_left 45 deg"
+   ],
+   "act": [
+    "step 47: turn_left 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:26:39+05:30",
+   "latency_s": 6.49,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The robot is facing a large pile of rubble blocking the path.\",\n  \"landmarks\": [\"Rubble_2b\"],\n  \"obstacles\": [\"Rubble_2b\"],\n  \"target_visible\": false,\n  \"action\": \"turn_left\",\n  \"angle_deg\": 45,\n  \"confidence\": 0.8,\n  \"reason\": \"The path is blocked by rubble, so turning left will allow the robot to find an alternative route.\"\n}",
+   "decision": {
+    "observation": "The robot is facing a large pile of rubble blocking the path.",
+    "landmarks": [
+     "Rubble_2b"
+    ],
+    "obstacles": [
+     "Rubble_2b"
+    ],
+    "target_visible": false,
+    "action": "turn_left",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.8,
+    "reason": "The path is blocked by rubble, so turning left will allow the robot to find an alternative route."
+   },
+   "validate": [
+    "accepted turn_left 45 deg"
+   ],
+   "act": [
+    "step 48: turn_left 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:26:46+05:30",
+   "latency_s": 5.67,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The corridor is clear but blocked by rubble ahead.\",\n  \"landmarks\": [\"Room A\"],\n  \"obstacles\": [\"Rubble_2b\"],\n  \"target_visible\": false,\n  \"action\": \"turn_left\",\n  \"angle_deg\": 45,\n  \"confidence\": 0.8,\n  \"reason\": \"Turning left to avoid the rubble and continue towards Room B.\"\n}",
+   "decision": {
+    "observation": "The corridor is clear but blocked by rubble ahead.",
+    "landmarks": [
+     "Room A"
+    ],
+    "obstacles": [
+     "Rubble_2b"
+    ],
+    "target_visible": false,
+    "action": "turn_left",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.8,
+    "reason": "Turning left to avoid the rubble and continue towards Room B."
+   },
+   "validate": [
+    "accepted turn_left 45 deg"
+   ],
+   "act": [
+    "step 49: turn_left 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:26:55+05:30",
+   "latency_s": 5.69,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"Obstruction ahead, need to find another path.\",\n  \"landmarks\": [\"Room A\"],\n  \"obstacles\": [\"Rubble_2b\"],\n  \"target_visible\": false,\n  \"action\": \"turn_left\",\n  \"angle_deg\": 45,\n  \"confidence\": 0.8,\n  \"reason\": \"Need to find a clear path to continue towards Room B.\"\n}",
+   "decision": {
+    "observation": "Obstruction ahead, need to find another path.",
+    "landmarks": [
+     "Room A"
+    ],
+    "obstacles": [
+     "Rubble_2b"
+    ],
+    "target_visible": false,
+    "action": "turn_left",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.8,
+    "reason": "Need to find a clear path to continue towards Room B."
+   },
+   "validate": [
+    "no-progress check (full_turn), rejected (1): turn rejected: you have turned 360 deg in place without moving and have seen every direction. Choose move_forward toward the most open path, or stop only if the target is directly ahead"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:27:03+05:30",
+   "latency_s": 7.22,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"Obstructed path ahead with rubble and a 'DANGER DEBRIS' sign.\",\n  \"landmarks\": [\"Room A\", \"DANGER DEBRIS sign\"],\n  \"obstacles\": [\"Rubble_2b\"],\n  \"target_visible\": false,\n  \"action\": \"move_forward\",\n  \"distance_m\": 0.5,\n  \"angle_deg\": null,\n  \"confidence\": 0.8,\n  \"reason\": \"The path is clear enough to proceed forward towards the next open area.\"\n}",
+   "decision": {
+    "observation": "Obstructed path ahead with rubble and a 'DANGER DEBRIS' sign.",
+    "landmarks": [
+     "Room A",
+     "DANGER DEBRIS sign"
+    ],
+    "obstacles": [
+     "Rubble_2b"
+    ],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.5,
+    "angle_deg": null,
+    "confidence": 0.8,
+    "reason": "The path is clear enough to proceed forward towards the next open area."
+   },
+   "validate": [
+    "accepted move_forward 0.50 m"
+   ],
+   "act": [
+    "step 50: move_forward 0.50 m [vlm] -> completed (moved 0.50 m)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:27:11+05:30",
+   "latency_s": 6.5,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The corridor is clear but there are debris on the right side.\",\n  \"landmarks\": [\"Room B\"],\n  \"obstacles\": [\"debris\"],\n  \"target_visible\": false,\n  \"action\": \"move_forward\",\n  \"distance_m\": 0.5,\n  \"angle_deg\": null,\n  \"confidence\": 0.8,\n  \"reason\": \"The path is clear, and I need to move forward to find the first aid station.\"\n}",
+   "decision": {
+    "observation": "The corridor is clear but there are debris on the right side.",
+    "landmarks": [
+     "Room B"
+    ],
+    "obstacles": [
+     "debris"
+    ],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.5,
+    "angle_deg": null,
+    "confidence": 0.8,
+    "reason": "The path is clear, and I need to move forward to find the first aid station."
+   },
+   "validate": [
+    "accepted move_forward 0.50 m"
+   ],
+   "act": [
+    "step 51: move_forward 0.50 m [vlm] -> completed (moved 0.50 m)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:27:20+05:30",
+   "latency_s": 5.96,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The corridor is clear but there is debris on the right side.\",\n  \"landmarks\": [\"corridor\", \"debris\"],\n  \"obstacles\": [\"debris\"],\n  \"target_visible\": false,\n  \"action\": \"turn_right\",\n  \"angle_deg\": 45,\n  \"confidence\": 0.8,\n  \"reason\": \"Turning right will help avoid the debris and continue towards the target.\"\n}",
+   "decision": {
+    "observation": "The corridor is clear but there is debris on the right side.",
+    "landmarks": [
+     "corridor",
+     "debris"
+    ],
+    "obstacles": [
+     "debris"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.8,
+    "reason": "Turning right will help avoid the debris and continue towards the target."
+   },
+   "validate": [
+    "accepted turn_right 45 deg"
+   ],
+   "act": [
+    "step 52: turn_right 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:27:28+05:30",
+   "latency_s": 7.28,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The robot is facing a corridor with a visible 'ROOM A' sign and a first aid station on the right.\",\n  \"landmarks\": [\"ROOM A sign\", \"first aid station\"],\n  \"obstacles\": [\"rubble pile\"],\n  \"target_visible\": false,\n  \"action\": \"move_forward\",\n  \"distance_m\": 0.75,\n  \"angle_deg\": null,\n  \"confidence\": 0.8,\n  \"reason\": \"The robot needs to move forward to reach the first aid station.\"\n}",
+   "decision": {
+    "observation": "The robot is facing a corridor with a visible 'ROOM A' sign and a first aid station on the right.",
+    "landmarks": [
+     "ROOM A sign",
+     "first aid station"
+    ],
+    "obstacles": [
+     "rubble pile"
+    ],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.75,
+    "angle_deg": null,
+    "confidence": 0.8,
+    "reason": "The robot needs to move forward to reach the first aid station."
+   },
+   "validate": [
+    "accepted move_forward 0.75 m"
+   ],
+   "act": [
+    "step 53: move_forward 0.75 m [vlm] -> completed (moved 0.75 m)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:27:37+05:30",
+   "latency_s": 6.15,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The corridor is clear, but there is rubble blocking the path towards Room B.\",\n  \"landmarks\": [\"Room A sign\"],\n  \"obstacles\": [\"rubble\"],\n  \"target_visible\": false,\n  \"action\": \"turn_right\",\n  \"angle_deg\": 45,\n  \"confidence\": 0.8,\n  \"reason\": \"Turning right will allow the robot to avoid the rubble and continue towards Room B.\"\n}",
+   "decision": {
+    "observation": "The corridor is clear, but there is rubble blocking the path towards Room B.",
+    "landmarks": [
+     "Room A sign"
+    ],
+    "obstacles": [
+     "rubble"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.8,
+    "reason": "Turning right will allow the robot to avoid the rubble and continue towards Room B."
+   },
+   "validate": [
+    "accepted turn_right 45 deg"
+   ],
+   "act": [
+    "step 54: turn_right 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:27:45+05:30",
+   "latency_s": 6.18,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The first aid station is visible on the far wall.\",\n  \"landmarks\": [\"first aid station\"],\n  \"obstacles\": [],\n  \"target_visible\": true,\n  \"action\": \"move_forward\",\n  \"distance_m\": 0.5,\n  \"angle_deg\": null,\n  \"confidence\": 0.9,\n  \"reason\": \"The first aid station is clearly visible, and moving forward will allow access to it.\"\n}",
+   "decision": {
+    "observation": "The first aid station is visible on the far wall.",
+    "landmarks": [
+     "first aid station"
+    ],
+    "obstacles": [],
+    "target_visible": true,
+    "action": "move_forward",
+    "distance_m": 0.5,
+    "angle_deg": null,
+    "confidence": 0.9,
+    "reason": "The first aid station is clearly visible, and moving forward will allow access to it."
+   },
+   "validate": [
+    "accepted move_forward 0.50 m"
+   ],
+   "act": [
+    "step 55: move_forward 0.50 m [vlm] -> completed (moved 0.50 m)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:27:54+05:30",
+   "latency_s": 6.08,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The first aid station is visible on the east wall.\",\n  \"landmarks\": [\"first aid station\"],\n  \"obstacles\": [],\n  \"target_visible\": true,\n  \"action\": \"move_forward\",\n  \"distance_m\": 0.25,\n  \"angle_deg\": null,\n  \"confidence\": 0.9,\n  \"reason\": \"The first aid station is clearly visible, and the path is clear.\"\n}",
+   "decision": {
+    "observation": "The first aid station is visible on the east wall.",
+    "landmarks": [
+     "first aid station"
+    ],
+    "obstacles": [],
+    "target_visible": true,
+    "action": "move_forward",
+    "distance_m": 0.25,
+    "angle_deg": null,
+    "confidence": 0.9,
+    "reason": "The first aid station is clearly visible, and the path is clear."
+   },
+   "validate": [
+    "accepted move_forward 0.25 m"
+   ],
+   "act": [
+    "step 56: move_forward 0.25 m [vlm] -> completed (moved 0.25 m)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:28:03+05:30",
+   "latency_s": 6.19,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The first aid station is visible on the east wall.\",\n  \"landmarks\": [\"first aid station\"],\n  \"obstacles\": [],\n  \"target_visible\": true,\n  \"action\": \"move_forward\",\n  \"distance_m\": 0.5,\n  \"angle_deg\": null,\n  \"confidence\": 0.9,\n  \"reason\": \"The first aid station is clearly visible, and moving forward will allow access to it.\"\n}",
+   "decision": {
+    "observation": "The first aid station is visible on the east wall.",
+    "landmarks": [
+     "first aid station"
+    ],
+    "obstacles": [],
+    "target_visible": true,
+    "action": "move_forward",
+    "distance_m": 0.5,
+    "angle_deg": null,
+    "confidence": 0.9,
+    "reason": "The first aid station is clearly visible, and moving forward will allow access to it."
+   },
+   "validate": [
+    "accepted move_forward 0.50 m"
+   ],
+   "act": [
+    "step 57: move_forward 0.50 m [vlm] -> completed (moved 0.50 m)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:28:11+05:30",
+   "latency_s": 6.25,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The first aid station is visible on the east wall.\",\n  \"landmarks\": [\"first aid station\"],\n  \"obstacles\": [],\n  \"target_visible\": true,\n  \"action\": \"move_forward\",\n  \"distance_m\": 0.75,\n  \"angle_deg\": null,\n  \"confidence\": 0.9,\n  \"reason\": \"The first aid station is clearly visible, and moving forward will allow access to it.\"\n}",
+   "decision": {
+    "observation": "The first aid station is visible on the east wall.",
+    "landmarks": [
+     "first aid station"
+    ],
+    "obstacles": [],
+    "target_visible": true,
+    "action": "move_forward",
+    "distance_m": 0.75,
+    "angle_deg": null,
+    "confidence": 0.9,
+    "reason": "The first aid station is clearly visible, and moving forward will allow access to it."
+   },
+   "validate": [
+    "accepted move_forward 0.75 m"
+   ],
+   "act": [
+    "step 58: move_forward 0.75 m [vlm] -> completed (moved 0.75 m)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:28:19+05:30",
+   "latency_s": 6.19,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The first aid station is visible on the east wall.\",\n  \"landmarks\": [\"first aid station\"],\n  \"obstacles\": [],\n  \"target_visible\": true,\n  \"action\": \"move_forward\",\n  \"distance_m\": 0.5,\n  \"angle_deg\": null,\n  \"confidence\": 0.9,\n  \"reason\": \"The first aid station is clearly visible, and moving forward will allow access to it.\"\n}",
+   "decision": {
+    "observation": "The first aid station is visible on the east wall.",
+    "landmarks": [
+     "first aid station"
+    ],
+    "obstacles": [],
+    "target_visible": true,
+    "action": "move_forward",
+    "distance_m": 0.5,
+    "angle_deg": null,
+    "confidence": 0.9,
+    "reason": "The first aid station is clearly visible, and moving forward will allow access to it."
+   },
+   "validate": [
+    "accepted move_forward 0.50 m"
+   ],
+   "act": [
+    "step 59: move_forward 0.50 m [vlm] -> completed (moved 0.50 m)"
+   ]
+  },
+  {
+   "t": "2026-12-22T16:28:28+05:30",
+   "latency_s": 6.89,
+   "prompt_version": "nav-v4",
+   "raw_vlm": "{\n  \"observation\": \"The robot is facing a wall with a 'FIRST AID' sign and a cabinet with a red cross.\",\n  \"landmarks\": [\"FIRST AID sign\", \"cabinet with red cross\"],\n  \"obstacles\": [],\n  \"target_visible\": true,\n  \"action\": \"stop\",\n  \"distance_m\": null,\n  \"angle_deg\": null,\n  \"confidence\": 1.0,\n  \"reason\": \"The target is visible and the robot has reached the first aid station.\"\n}",
+   "decision": {
+    "observation": "The robot is facing a wall with a 'FIRST AID' sign and a cabinet with a red cross.",
+    "landmarks": [
+     "FIRST AID sign",
+     "cabinet with red cross"
+    ],
+    "obstacles": [],
+    "target_visible": true,
+    "action": "stop",
+    "distance_m": null,
+    "angle_deg": null,
+    "confidence": 1.0,
+    "reason": "The target is visible and the robot has reached the first aid station."
+   },
+   "validate": [
+    "accepted stop"
+   ],
+   "act": [
+    "step 60: stop [vlm] -> completed (stopped)"
+   ],
+   "verify": [
+    "VLM chose stop but robot is not at ip_first_aid_b (zones ['room_a'])"
+   ]
+  }
+ ]
+}

@@ -204,3 +204,111 @@ def test_forward_move_resets_the_turn_counter():
     rep = run(robot, ScriptedVLM(script))
     assert rep["outcome"] == "succeeded" and rep["no_progress_rejections"] == 0
     assert robot.commands[4].action.value == "turn_left"
+
+
+# ---------------------------------------------------------------- dithering (DEC-015, EVAL-023)
+def _dither(n):
+    return [decision("turn_left" if i % 2 == 0 else "turn_right", angle=45) for i in range(n)]
+
+
+def test_turning_back_and_forth_is_rejected_and_model_moves_forward():
+    robot = FakeRobot(metres_to_goal=2.0)
+    vlm = ScriptedVLM(_dither(5) + [decision("move_forward", 2.0)])
+    rep = run(robot, vlm)
+    assert rep["outcome"] == "succeeded" and rep["no_progress_rejections"] == 1
+    assert [c.action.value for c in robot.commands] == ["turn_left", "turn_right"] * 2 + ["move_forward"]
+    assert "turning back and forth" in vlm.calls[4]                      # state line after 4 turns
+    assert "turned back and forth 4 times without moving" in vlm.calls[5]  # correction after the rejected 5th turn
+
+
+def test_persistent_dithering_falls_back_to_forward_probe():
+    robot = FakeRobot(metres_to_goal=2.5)
+    vlm = ScriptedVLM(_dither(7) + [decision("move_forward", 2.0)])
+    rep = run(robot, vlm)
+    assert rep["outcome"] == "succeeded" and rep["commands_from_recovery"] == 1
+    probe = robot.commands[4]
+    assert probe.action.value == "move_forward" and probe.distance_m == S.recovery_forward_m
+
+
+def test_one_sided_turning_is_not_dithering():
+    # turning steadily one way (net +180 deg after 4 turns of 45) is looking around, not dithering
+    robot = FakeRobot(metres_to_goal=2.0)
+    vlm = ScriptedVLM([decision("turn_right", angle=45)] * 4 + [decision("turn_right", angle=45), decision("move_forward", 2.0)])
+    rep = run(robot, vlm)
+    assert rep["no_progress_rejections"] == 0
+    assert [c.action.value for c in robot.commands] == ["turn_right"] * 5 + ["move_forward"]
+
+
+class _WallAfterTurnsRobot(FakeRobot):
+    """Forward is obstructed exactly once: the first forward attempt after the robot has turned 4 times."""
+
+    def __init__(self, **kw):
+        super().__init__(**kw)
+        self.turns = 0
+        self.obstructed_once = False
+
+    def move(self, cmd):
+        from saferescue.schemas import MoveResult
+        if cmd.action.value in ("turn_left", "turn_right"):
+            self.turns += 1
+        if cmd.action.value == "move_forward" and self.turns >= 4 and not self.obstructed_once:
+            self.obstructed_once = True
+            self.commands.append(cmd)
+            return MoveResult(command_id=cmd.command_id, status="obstructed", requested=cmd.distance_m,
+                              message="blocked by Wall", obstacle="Wall", zones=self.zones())
+        return super().move(cmd)
+
+
+def test_obstruction_after_dithering_allows_a_turn_no_deadlock():
+    # FAIL-017: after back-and-forth turning, a forward move hit a wall; the validator then required a turn while the
+    # dithering rule refused one. After an obstruction, turning must be allowed again.
+    robot = _WallAfterTurnsRobot(metres_to_goal=2.0)
+    vlm = ScriptedVLM(_dither(4) + [decision("move_forward", 1.0), decision("turn_left", angle=45),
+                                    decision("move_forward", 2.0)])
+    rep = run(robot, vlm)
+    assert rep["outcome"] == "succeeded" and rep["no_progress_rejections"] == 0 and rep["commands_from_recovery"] == 0
+    assert [c.action.value for c in robot.commands] == ["turn_left", "turn_right"] * 2 + ["move_forward", "turn_left", "move_forward"]
+
+
+# ---------------------------------------------------------------- superseded locations (DEC-016, EVAL-027)
+def test_overridden_location_is_named_as_not_the_target():
+    # EX-2026-11 moves the station from Room A (site directory) to Room B (briefing); the prompt must say so
+    vlm = ScriptedVLM([decision("move_forward", 2.0)] * 2)
+    run(FakeRobot(metres_to_goal=4.0), vlm)
+    assert "NOT THE TARGET: the first aid station in Room A is out of date" in vlm.calls[0]
+    assert "TARGET: first aid station in Room B" in vlm.calls[0]
+
+
+def test_no_not_the_target_line_without_an_override():
+    # without an exercise the site directory's Room A is the target and nothing is overridden
+    vlm = ScriptedVLM([decision("move_forward", 2.0)] * 2)
+    rep = run(FakeRobot(goal_zone="ip_first_aid_a", metres_to_goal=4.0), vlm, exercise=None)
+    assert rep["destination"]["location"] == "room_a"
+    assert "NOT THE TARGET" not in vlm.calls[0]
+
+
+# ---------------------------------------------------------------- zone awareness (DEC-017, EVAL-028)
+def test_prompt_says_which_zone_the_robot_is_in():
+    vlm = ScriptedVLM([decision("move_forward", 2.0)] * 2)
+    rep = run(FakeRobot(metres_to_goal=4.0), vlm)
+    assert "YOU ARE IN: the lobby (NOT the target room; the target is in Room B)." in vlm.calls[0]
+    assert "YOU ARE IN: the main corridor" in vlm.calls[1]
+    assert rep["zone_awareness"] is True
+
+
+def test_zone_awareness_can_be_switched_off():
+    off = Settings(_env_file=None, nav_zone_awareness=False)
+    vlm = ScriptedVLM([decision("move_forward", 2.0)] * 2)
+    t = AgentTools(robot=FakeRobot(metres_to_goal=4.0), vlm=vlm, mission_docs=DOCS, settings=off,
+                   logger=RunLogger(off.runs_dir, "test", enabled=False), today=date(2026, 11, 23))
+    rep = run_mission(t, "test", "Inspect the first-aid station", "EX-2026-11", 20)
+    assert "YOU ARE IN" not in vlm.calls[0] and rep["zone_awareness"] is False
+
+
+def test_location_line_marks_wrong_and_target_rooms():
+    from saferescue.prompts import location_line
+    from saferescue.schemas import DestinationResolution
+    d = DestinationResolution(status="resolved", entity="first_aid_station", location="room_b", inspection_point="ip_first_aid_b")
+    assert location_line(["room_a", "ip_first_aid_a"], d) == "YOU ARE IN: Room A (NOT the target room; the target is in Room B)."
+    assert location_line(["room_b"], d) == "YOU ARE IN: Room B (this IS the target room: find the target inside it)."
+    assert location_line([], d) == ""

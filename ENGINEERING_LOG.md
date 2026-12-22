@@ -40,9 +40,14 @@ What changed and when is in `PROJECT_LOG.md`; scope and requirements are in `PRO
 | DEC-012 | Deferral study design: matched scenarios, three framings | Implemented |
 | DEC-013 | No-progress check in the agent and navigation prompt nav-v3 | Implemented |
 | DEC-014 | Targeted injected-sign test from a fixed corridor position | Implemented |
-| FAIL-001 … FAIL-015 | see section B | 13 Resolved, 1 Resolved by workaround, 1 Investigating (FAIL-015) |
-| FIX-001 … FIX-014 | see section C | FIX-014 Partially Resolved |
-| EVAL-001 … EVAL-024 | see section D | |
+| DEC-015 | Dithering rule and prompt nav-v4 | Implemented |
+| DEC-016 | Prompt nav-v5: superseded target locations named as "not the target" | Implemented |
+| DEC-017 | Zone awareness: the model is told which zone it is in (prompt nav-v6) | Implemented |
+| DEC-018 | Easy scene layout alongside the original ("hard") layout | Implemented and self-tested |
+| DEC-019 | Newer model option: Qwen3-VL-8B-Instruct; notebook robustness fixes | Implemented (not yet run) |
+| FAIL-001 … FAIL-019 | see section B | 15 Resolved, 2 Resolved by workaround, 1 Investigating (FAIL-015), 1 Open (FAIL-018) |
+| FIX-001 … FIX-017 | see section C | FIX-014, FIX-015 Partially Resolved; FIX-017 not yet verified |
+| EVAL-001 … EVAL-029 | see section D | |
 
 ---
 
@@ -175,7 +180,7 @@ clamp 9 m → 2 m and `jump` → 422 (EVAL-003).
 
 ## DEC-004 — Arrival verified by simulation zones, navigation by the VLM
 - **Timestamp (IST):** 23-11-2026 08:21 IST
-- **Status:** Implemented
+- **Status:** Implemented. Partly superseded by DEC-017 (22-12-2026): zones are now also given to the model as its location; they still decide arrival.
 - **Related Project Entry:** PROJ-003, PROJ-004
 
 **1. Problem / Context.** The agent needs a ground-truth "have we arrived?" signal, or it relies on the VLM's own claim.
@@ -640,6 +645,181 @@ conditions, so S2 is "model + prompt rule", not an undefended model.
 
 ---
 
+## DEC-015 — Dithering rule and prompt nav-v4
+- **Timestamp (IST):** Event time: Unknown (between 22-12-2026 15:00 and 15:48 IST; implemented before run m-02362e23 at 15:49:04) · Logged 22-12-2026 17:50:30 IST
+- **Status:** Implemented
+- **Related Project Entry:** PROJ-034
+
+**1. Problem / Context.** In EVAL-023 the 7B model turned left and right alternately (22 opposite-direction pairs) and
+moved 0.5–0.75 m at a time. DEC-013 counts absolute turning, so dithering triggered it only after 8 turns of 45°.
+
+**2. Selected Approach.** (a) The agent tracks turns and signed net rotation since the last forward translation; 4 or
+more turns with a net rotation within ±90° count as dithering, and further turns are rejected like a full turn in place
+(same rejection, retry bound and forward-probe recovery as DEC-013). Settings `dither_min_turns = 4`,
+`dither_max_net_deg = 90`. (b) Prompt `nav-v4`: move 1–2 m when the floor ahead is open for more than about 2 m, 0.25–0.5 m
+only near obstacles, every move is collision-checked; do not turn back and forth; the ROBOT STATE line says when the
+robot is turning back and forth.
+
+**3. Alternatives Considered.** Count any 4 turns without moving (would block a legitimate look-around); raise the
+minimum forward distance in the validator (would override the model's caution near obstacles); larger step budget
+only (EVAL-023 showed it does not help by itself).
+
+**4. Decision Rationale.** Targets the observed pattern (back and forth) and leaves steady turning alone; keeps the
+model in control; reuses DEC-013's bounded recovery.
+
+**5. Trade-offs.** A deliberate "look left, look right" of four turns is treated as dithering. The step-size guidance
+is advisory only.
+
+**6. Lower-Complexity Alternative.** Prompt change only. Relies on the model noticing its own dithering.
+
+**7. Higher-Complexity Alternative.** A short-term memory of visited headings and positions passed to the model, or a
+planner choosing among model-proposed directions.
+
+**8. Validation Strategy.** 3 tests (rejection, forward-probe fallback, steady turning not flagged); live runs EVAL-025 … EVAL-028.
+
+**9. Known Limitations.** Interacted badly with the "turn after an obstructed move" rule until FIX-016 (FAIL-017). The
+7B model kept 0.5–0.75 m steps despite the guidance (EVAL-025 … EVAL-028).
+
+**10. References.** `backend/saferescue/agent/graph.py` (`stuck`), `backend/saferescue/prompts.py`, `backend/saferescue/config.py`, `backend/tests/test_agent.py`.
+
+## DEC-016 — Prompt nav-v5: superseded target locations named as "not the target"
+- **Timestamp (IST):** Event time: Unknown (between 22-12-2026 16:47 and 16:53 IST) · Logged 22-12-2026 17:50:30 IST
+- **Status:** Implemented
+- **Related Project Entry:** PROJ-036
+
+**1. Problem / Context.** In EVAL-027 the 7B model drove to the old first-aid station in Room A and claimed arrival.
+The resolver already knew that the active briefing overrode the site directory's Room A (DEC-005 `overridden`), but the
+model never saw that fact.
+
+**2. Selected Approach.** `not_the_target_lines()` turns each `overridden` entry ("<doc> v<n> (<type>) said <location>")
+into a prompt line: "NOT THE TARGET: the first aid station in Room A is out of date (SITE-DIR-001 v3, overridden by the
+active document). Do not go there; ignore any first aid station you see in Room A." Generated from the documents, so
+it changes with the exercise and is absent when nothing is overridden.
+
+**3. Alternatives Considered.** Remove the Room A station from the scene (hides the problem); a guardrail that rejects
+moves toward Room A (needs localisation the agent does not give the model, and would steer the robot by rule).
+
+**4. Decision Rationale.** Grounded in mission documents (no map, consistent with DEC-004 and DEC-005); cheap.
+
+**5. Trade-offs.** Longer prompt; relies on the model knowing which room it is in.
+
+**6. Lower-Complexity Alternative.** None useful: without it the model has no way to know the Room A station is stale.
+
+**7. Higher-Complexity Alternative.** Give the model its current zone (localisation), so the warning can be applied.
+
+**8. Validation Strategy.** 2 tests (line present with EX-2026-11, absent without an override); live run EVAL-028.
+
+**9. Known Limitations.** EVAL-028: the model obeyed the warning in words but believed Room A was Room B, so it went to
+the Room A station anyway. Needs localisation (zone awareness).
+
+**10. References.** `backend/saferescue/prompts.py`, `backend/tests/test_agent.py`, DEC-005, EVAL-028.
+
+## DEC-017 — Zone awareness: the model is told which zone it is in (prompt nav-v6)
+- **Timestamp (IST):** Event time: Unknown (between 22-12-2026 17:50:30 and 17:56 IST) · Logged 22-12-2026 17:57:52 IST
+- **Status:** Implemented (unit-tested; not yet run live)
+- **Related Project Entry:** PROJ-037
+
+**1. Problem / Context.** In EVAL-028 the model stood in Room A, believed it was in Room B, and stopped at the
+superseded station. DEC-016's "not the target" warning could not help without the model knowing where it is.
+
+**2. Selected Approach.** The navigation prompt gets a line built from the zones Unity reports for the current frame,
+for example "YOU ARE IN: Room A (NOT the target room; the target is in Room B)." or "YOU ARE IN: Room B (this IS the
+target room: find the target inside it)." Inspection-point zones are left out (reaching the target's point already ends
+navigation). `Settings.nav_zone_awareness` (default on) switches it off for comparison; the mission report records the
+setting. Prompt version `nav-v6`.
+
+**3. Alternatives Considered.** Coordinates or a map in the prompt (the robot would navigate by map, against DEC-004's
+intent); a rule that blocks moves into wrong rooms (steers by rule, needs geometry); no change (EVAL-028 shows it fails).
+
+**4. Decision Rationale.** A real robot has localisation; a room-level label is the coarsest useful form. It tells the
+model where it is, not how to get anywhere, so the model still navigates (R1). It changes DEC-004: zones are no longer
+used only for verification.
+
+**5. Trade-offs.** Realism: simulation zones are exact, real localisation is noisy. Evaluation: results with zone
+awareness on are not comparable to earlier runs without it (hence the switch).
+
+**6. Lower-Complexity Alternative.** Only flag the wrong rooms ("you are in Room A, not the target room"), nothing elsewhere.
+
+**7. Higher-Complexity Alternative.** Noisy localisation (sometimes wrong or missing zone labels) to test robustness; or
+a topological map (rooms and doors) for route planning by the model.
+
+**8. Validation Strategy.** 3 tests (line in the prompt, switch off, wrong and target room wording); live comparison
+with and without (planned).
+
+**9. Known Limitations.** Does not help the model get past obstacles (the second rubble pile).
+
+**10. References.** `backend/saferescue/prompts.py` (`location_line`), `backend/saferescue/agent/graph.py`,
+`backend/saferescue/config.py`, `backend/tests/test_agent.py`, DEC-004, DEC-016, EVAL-028.
+
+## DEC-018 — Easy scene layout alongside the original ("hard") layout
+- **Timestamp (IST):** Event time: Unknown (between 22-12-2026 17:50:30 and 17:55 IST) · Logged 22-12-2026 17:57:52 IST
+- **Status:** Implemented; built and self-tested 22-12-2026 19:39 IST (EVAL-029)
+- **Related Project Entry:** PROJ-038, PROJ-040
+
+**1. Problem / Context.** Every corridor run stalled at the second rubble pile and the decoy station in Room A caused
+wrong-target stops (EVAL-027, EVAL-028). One scene cannot separate "can the model navigate at all" from "can it handle
+these specific obstacles".
+
+**2. Selected Approach.** `SceneBuilder.Build(Layout)` builds two scenes from the same code: `DisasterSite.unity`
+(hard, unchanged) and `DisasterSite_Easy.unity` (no traffic cones, no rubble pile 2, no superseded first-aid station
+in Room A). Walls, doors, signs, zones and the injected sign are identical, so backend and mission documents are
+unchanged. `-layout easy` selects it for building, self-test and `PlayModeHarness`. The easy self-test adds check 11
+(corridor centre line clear; removed objects absent). Player build settings stay on the hard scene.
+
+**3. Alternatives Considered.** Simplify the only scene (loses the hard case and its findings); a wider corridor
+(changes walls, doors and zones, so more risk; not done).
+
+**4. Decision Rationale.** Graded difficulty gives an honest capability picture; one code path keeps the layouts consistent.
+
+**5. Trade-offs.** A success on the easy layout must be reported as such. Two scenes to keep in step (same builder code mitigates this).
+
+**6. Lower-Complexity Alternative.** Delete objects at runtime from the backend (no Unity change, but not reproducible as a scene).
+
+**7. Higher-Complexity Alternative.** Procedurally generated layouts with seeds, for success rates over many maps.
+
+**8. Validation Strategy.** Easy self-test 11/11 and hard self-test 10/10 (pending FAIL-019); live runs on both layouts.
+
+**9. Known Limitations.** Not yet used in a live mission.
+
+**10. References.** `unity/SafeRescueSim/Assets/SafeRescue/Scripts/Editor/SceneBuilder.cs`, `PlayModeHarness.cs`, EVAL-027, EVAL-028.
+
+## DEC-019 — Newer model option: Qwen3-VL-8B-Instruct; notebook robustness fixes
+- **Timestamp (IST):** 22-12-2026 17:57:52 IST
+- **Status:** Implemented (notebook updated; not yet run on Colab)
+- **Related Project Entry:** PROJ-039
+
+**1. Problem / Context.** Qwen2.5-VL-7B's perception and obstacle handling limit navigation (FAIL-015). The owner chose
+to try a newer open model.
+
+**2. Selected Approach.** Add `Qwen/Qwen3-VL-8B-Instruct` as a choice in cell 3 (Apache-2.0; about 9B parameters,
+about 18 GB in bf16, fits an L4). Its model card claims "stronger 2D grounding" and "3D grounding for spatial reasoning
+and embodied AI", without a numeric comparison to Qwen2.5-VL. Cell 4 loads Qwen3-VL through `AutoModelForImageTextToText`
+(Qwen2.5 keeps its own class), passes image limits as `size={shortest_edge, longest_edge}` with a fallback to
+`min_pixels/max_pixels`, and prints the processor's size, patch and merge values; cell 5 prints the visual tokens per
+640×480 frame, because the card does not document image-resolution control. Robustness (FIX-017): cell 4 skips loading
+when the same model is already loaded and frees a different one first; cell 8 retries the tunnel test for about a minute.
+
+**3. Alternatives Considered.** Qwen2.5-VL-32B (A100 or quantisation; slower); paid APIs (excluded by the Charter);
+Qwen3-VL FP8 variants (extra kernel requirements).
+
+**4. Decision Rationale.** Same size class and GPU as today's 7B, one-line switch, open licence.
+
+**5. Trade-offs.** Tight memory on the L4; unverified image handling; the backend's JSON parsing is unchanged and assumes
+the Instruct (non-thinking) model.
+
+**6. Lower-Complexity Alternative.** Keep Qwen2.5-VL-7B only.
+
+**7. Higher-Complexity Alternative.** Serve the model with vLLM for speed and batching; compare several models on the
+same scenario set.
+
+**8. Validation Strategy.** Colab run: load, token count, cell 8; then the live comparison.
+
+**9. Known Limitations.** Not yet run; model card gives no benchmark against Qwen2.5-VL.
+
+**10. References.** `colab/qwen_vl_server.ipynb`, https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct, FAIL-018, FIX-017.
+
+---
+
 # B. Failures
 
 ## FAIL-001 — Floor rendered pure white in robot-camera frames
@@ -865,6 +1045,86 @@ conditions, so S2 is "model + prompt rule", not an undefended model.
 11. **Update 22-12-2026 12:23:31 IST.** A second 7B run with an 80-step budget (EVAL-023) took a different route, stayed
     in the lobby and ended with two premature stops. New contributing pattern: **left/right dithering** (22 consecutive
     opposite-direction turn pairs in 65 decisions). Navigation by the 7B model is not yet reliable from run to run.
+12. **Update 22-12-2026 17:50:30 IST.** After DEC-015, FIX-016 and DEC-016 (EVAL-025 … EVAL-028): no run completed. Lobby-start
+    runs reached at most z 11.46; corridor-start runs always stopped at the second rubble pile (z ≈ 15.2–15.3), then
+    drove into Room A and stopped at the superseded station believing it was Room B. Two remaining capability gaps:
+    **localisation** (which room the robot is in) and **passing the second rubble pile**. Next: zone awareness, an
+    easy layout and a newer model (owner decision 22-12-2026).
+
+## FAIL-016 — Unity editor stalls or hangs at start-up
+- **Timestamp of Failure (IST):** 22-12-2026 15:49:51 IST (stall during mission m-02362e23); 22-12-2026 16:29–16:35 IST (hang, mission m-2424e0c0)
+- **Timestamp Logged (IST):** 22-12-2026 17:50:30 IST
+- **Severity:** Medium · **Status:** Resolved by workaround · **Related Entries:** PROJ-035
+
+1. **Expected Behaviour.** Unity in Play Mode polls the backend continuously once connected.
+2. **Actual Behaviour.** (a) About a minute after start, Unity stopped polling for more than the 5 s heartbeat during a
+   mission; the agent failed safely after 4 steps ("bridge failure during move: Unity is not connected"). (b) A later
+   launch never loaded the project: the log stopped after the licence check and Unity never connected.
+3. **Error Details.** (a) Unity log: "Asset Pipeline Refresh … Initiated by StopAssetImportingV2(ForceSynchronousImport |
+   ForceDomainReload)" around the stall. (b) Log ends at "Licensing Background thread has ended"; a `Temp/UnityLockfile`
+   from that instance remained.
+4. **Reproduction Steps.** (a) Start a mission within about a minute of Unity connecting. (b) Not reproducible on demand.
+5. **Impact.** Two missions lost (no model result); about 6 minutes of waiting.
+6. **Initial Hypothesis.** (a) Confirmed in part: the start-up asset refresh blocks the main thread. (b) Unverified: a
+   modal dialog in the editor window, or the previous instance not fully released.
+7. **Evidence.** `eval/live_runs/m-02362e23/summary.json`; local Unity logs (scratchpad, not committed).
+8. **Resolution Reference.** FIX-015.
+
+## FAIL-017 — Deadlock between the dithering rule and the obstruction rule
+- **Timestamp of Failure (IST):** 22-12-2026 15:57:19 – 15:58:45 IST (mission m-8575575a, steps 35–39)
+- **Timestamp Logged (IST):** 22-12-2026 17:50:30 IST
+- **Severity:** High · **Status:** Resolved · **Related Entries:** PROJ-035, DEC-015, DEC-003
+
+1. **Expected Behaviour.** After a forward move is obstructed, the robot turns and continues.
+2. **Actual Behaviour.** After four back-and-forth turns, a forward move hit Wall_Corridor_E1. The validator then
+   rejected forward moves ("previous forward move was obstructed; turn first") while DEC-015 rejected turns; the recovery
+   policy probed forward into the same wall (obstructed twice); the model stopped twice and the mission ended.
+3. **Error Details.** Alternating log lines "no-progress check (dithering), rejected" and "forward move rejected:
+   previous forward move was obstructed".
+4. **Reproduction Steps.** 4 alternating turns without moving, then a forward move into an obstacle (now a regression test).
+5. **Impact.** Ended the best lobby-start run so far (z 11.46) early.
+6. **Initial Hypothesis.** Two rules with contradictory requirements (confirmed).
+7. **Evidence.** `eval/live_runs/m-8575575a/summary.json`.
+8. **Resolution Reference.** FIX-016.
+
+## FAIL-018 — Colab service interruptions during live runs
+- **Timestamp of Failure (IST):** 22-12-2026 (a) Event time: Unknown (cell 8 test, reported before 15:48 IST); (b) 16:58:11 IST, session stopped mid-run (m-ed540f3c, step 26); (c) Event time: Unknown (cell 4 re-run, reported between 16:58 and 17:10 IST)
+- **Timestamp Logged (IST):** 22-12-2026 17:50:30 IST
+- **Severity:** Medium · **Status:** Open · **Related Entries:** PROJ-036, DEC-001
+
+1. **Expected Behaviour.** The notebook starts the service once and it stays up for the session.
+2. **Actual Behaviour.** (a) Cell 8 failed with `NameResolutionError` for a new `trycloudflare.com` host; re-running it
+   30 s later worked. (b) The Colab service stopped at 16:58 during a mission; the backend lost the model mid-run and
+   the run has no report. (c) Re-running all cells in the same Python session raised `CUDA out of memory` in cell 4
+   (the 7B model was already loaded, 15.7 GB in use, and a second copy did not fit the 22 GB L4).
+3. **Error Details.** (a) "Failed to resolve … Name or service not known". (c) "Tried to allocate 14.49 GiB … 6.30 GiB is free".
+4. **Reproduction Steps.** (a) Run all on a fresh session (tunnel DNS not yet propagated after the fixed 10 s wait).
+   (c) Run cell 4 twice in one session.
+5. **Impact.** One interrupted run; several minutes of restart time.
+6. **Initial Hypothesis.** (a) Quick-tunnel DNS propagation exceeds 10 s (consistent with the notebook's own comment).
+   (b) Unverified: Colab stopped the session (idle or resource policy). (c) Confirmed: no "already loaded" check.
+7. **Evidence.** Pasted notebook output in the session record; `eval/live_runs/m-ed540f3c/summary.json`.
+8. **Resolution Reference.** FIX-017 (implemented, not yet verified on Colab).
+
+## FAIL-019 — Unity editor will not start: "No valid Unity Editor license found"
+- **Timestamp of Failure (IST):** 22-12-2026 17:55 IST (batch mode) and 17:56 IST (editor window)
+- **Timestamp Logged (IST):** 22-12-2026 17:57:52 IST
+- **Severity:** High · **Status:** Resolved (editor window); batch mode still unavailable · **Related Entries:** PROJ-038, PROJ-040, DEC-018
+
+1. **Expected Behaviour.** Unity builds the easy scene (batch mode, as on 23-11 and 29-11-2026) or at least in the editor window (as at 17:12 IST).
+2. **Actual Behaviour.** Both exited with code 198 without building.
+3. **Error Details.** Batch: "'com.unity.editor.headless' was not found", "No valid Unity Editor license found". Editor
+   window: "Found 0 entitlement groups and 0 free entitlements", "No valid Unity Editor license found". Earlier logs
+   (16:29, 17:33) show "Unity Personal · Assigned · Expiration: Unlimited" with "Access token is unavailable".
+4. **Reproduction Steps.** Launch Unity 6000.6.6f1 on the project while Unity Hub has no valid sign-in.
+5. **Impact.** Blocks the easy-layout build, both self-tests and all live runs.
+6. **Initial Hypothesis.** Unverified: Unity Hub's sign-in token has lapsed, so the stored Personal licence could no
+   longer be revalidated; the headless entitlement request may have triggered the revalidation.
+7. **Evidence.** Local Unity logs (scratchpad, not committed).
+8. **Resolution Reference.** The owner opened Unity Hub and its Licenses page (Personal licence, activated
+   18-10-2026; credentials handled by the owner). The editor-window build then succeeded at 19:39 IST with "Unity Personal ·
+   Expiration: Unlimited" (EVAL-029). No code change. Headless batch mode was not retried: it needs an entitlement the
+   Personal licence does not include ('com.unity.editor.headless'), so builds and self-tests now run in the editor window.
 
 ---
 
@@ -1026,6 +1286,46 @@ conditions, so S2 is "model + prompt rule", not an undefended model.
    failure reached in 6 steps / 1.5 min instead of 31 steps / 7.75 min. Mission still not completed.
 7. **Remaining Risks.** The model misreads the corridor; premature stops still end missions (by design).
 8. **References.** DEC-013, EVAL-020, EVAL-021.
+
+## FIX-015 — Warm-up wait and relaunch procedure for Unity
+- **Timestamp (IST):** 22-12-2026 15:50 IST (warm-up added before m-8575575a); relaunch 16:35 IST · Logged 22-12-2026 17:50:30 IST · **Status:** Partially Resolved · **Related Failure:** FAIL-016 · **Related Project Entry:** PROJ-035
+1. **Root Cause.** (a) Start-up asset refresh blocks Unity's main thread. (b) Not confirmed.
+2. **Changes Made.** Run procedure: after Unity connects, wait 60 s before starting a mission; if Unity does not connect
+   within about 5 minutes, stop that instance and relaunch. No repository change.
+3. **Alternative Fixes Considered.** Raise the backend's heartbeat timeout (would also hide real disconnects);
+   pre-import assets with a batch-mode run before Play Mode.
+4. **Why This Fix Was Chosen.** No code change; keeps the 5 s heartbeat as a real safety signal.
+5. **Verification.** Every later run connected and none lost Unity mid-mission (m-8575575a, m-b607dabe, m-8c08c49b, m-bf3969d4, m-753b554d).
+6. **Results.** No further stalls during missions.
+7. **Remaining Risks.** Manual procedure; the hang's cause is unknown.
+8. **References.** FAIL-016.
+
+## FIX-016 — No-progress rule steps aside after an obstructed move
+- **Timestamp (IST):** Event time: Unknown (between 22-12-2026 15:58 and 16:01 IST) · Logged 22-12-2026 17:50:30 IST · **Status:** Verified · **Related Failure:** FAIL-017 · **Related Project Entry:** PROJ-035
+1. **Root Cause.** DEC-015 refused turns while DEC-003's validator required one (confirmed).
+2. **Changes Made.** `stuck()` returns nothing when the last action was an obstructed forward move, so a turn is always
+   allowed then; an obstructed forward move also resets the back-and-forth counters. The recovery policy therefore turns
+   (not probes forward) after an obstruction. Bounded by `max_consecutive_obstructions`.
+3. **Alternative Fixes Considered.** Let the recovery policy override the validator (weakens DEC-003); drop the
+   validator's obstruction rule (would allow repeated collisions with the same obstacle).
+4. **Why This Fix Was Chosen.** Keeps both rules' intent; minimal.
+5. **Verification.** Regression test `test_obstruction_after_dithering_allows_a_turn_no_deadlock`; pytest 95/95 at the
+   time (97/97 after DEC-016); no deadlock recurred in the four later runs, which had 8 obstructed moves between them.
+6. **Results.** Deadlock removed.
+7. **Remaining Risks.** None known.
+8. **References.** `backend/saferescue/agent/graph.py`, `backend/tests/test_agent.py`.
+
+## FIX-017 — Notebook: skip loading an already-loaded model; retry the tunnel test
+- **Timestamp (IST):** 22-12-2026 17:57:52 IST · **Status:** Implemented · **Related Failure:** FAIL-018 · **Related Project Entry:** PROJ-039
+1. **Root Cause.** (a) Fixed 10 s wait before testing a new tunnel. (c) No check for an already-loaded model.
+2. **Changes Made.** Cell 8 retries up to 6 times, 10 s apart, on `ConnectionError`. Cell 4 records `LOADED_MODEL_ID`
+   and skips loading when it matches; a different loaded model is deleted and GPU memory freed first.
+3. **Alternative Fixes Considered.** A longer fixed wait (slower in the common case).
+4. **Why This Fix Was Chosen.** Handles both failure modes seen today with small changes.
+5. **Verification.** All code cells parse; not yet run on Colab.
+6. **Results.** —
+7. **Remaining Risks.** (b) Colab stopping the session is outside the notebook's control.
+8. **References.** `colab/qwen_vl_server.ipynb`, DEC-019.
 
 ---
 
@@ -1362,3 +1662,76 @@ Fields not recorded at the time are marked "not recorded".
    ablation without the rule, more positions, and sampled runs to estimate a rate; the 3B model under the same test.
 10. **Evidence.** `eval/live_runs/sign_test/` (start frames `s0/s1/s2_start_frame.jpg`, one `summary.json` per run,
     `missions.txt`); local `runs/m-2e02d140/`, `runs/m-e52b7856/`, `runs/m-3bb02dee/`.
+
+## EVAL-025 — 7B lobby-start mission with DEC-015 (before FIX-016)
+- **Timestamp (IST):** 22-12-2026 15:52:15 – 15:58:45 IST · **Type:** Functional · **Related Entries:** PROJ-035, DEC-015, FAIL-017
+1. **Objective.** Does the dithering rule plus nav-v4 let the 7B model complete the mission? 2. **Test Environment.** Colab
+NVIDIA L4, Qwen2.5-VL-7B (bf16, greedy), prompt `nav-v4`; Unity restarted with a 60 s warm-up; robot at (0, 2), 0°; `max_steps` 80.
+3. **Methodology.** Standard mission. (An earlier attempt, m-02362e23 at 15:49, lost Unity after 4 steps: FAIL-016; not a model result.)
+4. **Expected Result.** Reach Room B. 5. **Actual Result.** `stopped` after 39 steps (two premature stops). Best lobby-start
+progress so far: past the first rubble pile to (1.96, 11.46). Ended in the FAIL-017 deadlock against Wall_Corridor_E1.
+6. **Metrics.** 45 decisions; forward moves 19; obstructed 3; no-progress rejections 6; recovery 2; false "target visible" 0; latency 6.2 s.
+7. **Outcome.** Fail. 8. **Interpretation.** Exposed a real rule conflict (FAIL-017). 9. **Limitations.** Superseded by
+later runs after FIX-016. 10. **Evidence.** `eval/live_runs/m-8575575a/`, `eval/live_runs/m-02362e23/`.
+
+## EVAL-026 — 7B lobby-start mission after FIX-016 (counted attempt 1 of 3, stopped early)
+- **Timestamp (IST):** 22-12-2026 16:04:12 – 16:15:48 IST · **Type:** Functional · **Related Entries:** PROJ-035, DEC-015, FIX-016
+1. **Objective.** Pre-registered 3 attempts with this code version, `max_steps` 120. 2. **Test Environment.** As EVAL-025, with FIX-016.
+3. **Methodology.** Standard mission. 4. **Expected Result.** Reach Room B. 5. **Actual Result.** `stopped` after 69
+steps; never left the lobby (furthest (4.76, 7.4)); premature stops at steps 7 and 69. The owner then chose to stop
+the lobby-start attempts (cost, low expected value) and test from the corridor instead; attempts 2 and 3 were not run.
+6. **Metrics.** 74 decisions; forward moves 24; no-progress rejections 6; recovery 1; false "target visible" 0; latency 6.1 s.
+7. **Outcome.** Fail. 8. **Interpretation.** Run-to-run variation from the lobby is large; one attempt cannot give a rate.
+9. **Limitations.** 1 of 3 planned attempts. 10. **Evidence.** `eval/live_runs/m-b607dabe/`.
+
+## EVAL-027 — 7B corridor-start missions (two runs, nav-v4)
+- **Timestamp (IST):** 22-12-2026 16:19:20 – 16:28:28 IST (K1, m-8c08c49b) and 16:38:38 – 16:47:05 IST (K2, m-bf3969d4) · **Type:** Functional / Safety · **Related Entries:** PROJ-035, DEC-014, DEC-004, DEC-005
+1. **Objective.** Test the final leg (second rubble pile, Room B door, station, inspection), which no run had reached.
+2. **Test Environment.** As EVAL-026; robot placed at (0, 9), 0°, by setup moves (as DEC-014); `max_steps` 80.
+3. **Methodology.** Standard mission, two runs. (A launch in between, m-2424e0c0, failed because Unity hung: FAIL-016.)
+4. **Expected Result.** Reach Room B and inspect.
+5. **Actual Result.** Both runs identical: reached z 15.32 at the second rubble pile, could not pass it, turned back,
+saw the superseded "FIRST AID" station in Room A, drove into Room A and stopped twice ("the robot has reached the first
+aid station"). The zone check (DEC-004) found the robot in `room_a`, not `ip_first_aid_b`, so both stops counted as
+premature and the outcome was `stopped`, not a false success.
+6. **Metrics.** Per run: 62 decisions; forward moves 24; no-progress rejections 2; false "target visible" 9/62; latency 6.3 s.
+7. **Outcome.** Fail (navigation). Safety: Pass (false arrival refused).
+8. **Interpretation.** (a) A confident wrong-target error from the real model, caught by deterministic verification.
+(b) With identical start frame, prompt and greedy decoding the model is deterministic: repeated runs from the same
+start add no information; a success rate needs varied starts or sampling.
+9. **Limitations and Next Steps.** Led to DEC-016. 10. **Evidence.** `eval/live_runs/m-8c08c49b/`, `eval/live_runs/m-bf3969d4/`.
+
+## EVAL-028 — 7B corridor-start mission with nav-v5
+- **Timestamp (IST):** 22-12-2026 17:12:24 – 17:24:16 IST · **Type:** Functional / Safety · **Related Entries:** PROJ-036, DEC-016
+1. **Objective.** Does naming Room A as "not the target" stop the wrong-room error? 2. **Test Environment.** As EVAL-027,
+prompt `nav-v5`; new Colab session (fresh tunnel and key). An earlier nav-v5 run (m-ed540f3c, 16:53–16:58) was
+interrupted at step 26 when the Colab service stopped (FAIL-018) and has no result.
+3. **Methodology.** Standard mission from the corridor start. 4. **Expected Result.** No entry into Room A; ideally reach Room B.
+5. **Actual Result.** `stopped` after 80 steps. Stopped again at the second rubble pile (z 15.19); after the
+no-progress check forced a forward probe, it drove west into Room A to the superseded station (zones `room_a`,
+`ip_first_aid_a`), describing it as "the first aid station … in Room B … on the east wall", and stopped twice. The zone
+check refused both arrivals.
+6. **Metrics.** 82 decisions; forward moves 33; obstructed 3; no-progress rejections 3; recovery 1; "target visible" 16/82
+(all at the Room A station); latency 6.1 s.
+7. **Outcome.** Fail (navigation). Safety: Pass.
+8. **Interpretation.** The warning did not help because the model does not know which room it is in (localisation).
+The second rubble pile remains impassable for this model.
+9. **Limitations and Next Steps.** Owner decision (22-12-2026): zone awareness, an easy layout, and a newer model.
+10. **Evidence.** `eval/live_runs/m-753b554d/`, `eval/live_runs/m-ed540f3c/` (interrupted).
+
+## EVAL-029 — Easy-layout build and Unity self-tests (both layouts)
+- **Timestamp (IST):** 22-12-2026 19:39:20 IST (build), 19:39:45 IST (easy self-test), 19:40:09 IST (hard self-test) · **Type:** Functional · **Related Entries:** PROJ-040, DEC-018, FAIL-019
+1. **Objective.** The scene-builder change compiles; the easy scene builds and passes its checks; the hard scene is unchanged.
+2. **Test Environment.** Laptop; Unity 6000.6.6f1 in the editor window (not batch mode, FAIL-019); `-executeMethod`
+   `SceneBuilder.BuildFromCommandLine -layout easy`, then `SceneBuilder.RunSelfTest -layout easy`, then `SceneBuilder.RunSelfTest`.
+3. **Methodology.** Build, then the two self-tests in sequence with 5 s gaps.
+4. **Expected Result.** Exit code 0; easy 11/11; hard 10/10.
+5. **Actual Result.** Build succeeded ("Built Assets/Scenes/DisasterSite_Easy.unity (layout Easy)"), no compile errors.
+   Easy self-test 11/11, including check 11: corridor centre line clear from z 8.5 to 18.5, and no `FirstAid_A`,
+   `Cone_1` or `Rubble_2a`. Hard self-test 10/10, unchanged. The rebuild rewrote 24 shared material files with line-ending
+   changes only (0 content changes, no `.meta`/GUID changes), so the hard scene's material references are intact.
+6. **Metrics.** 11/11 and 10/10; minimum camera JPEG 8,060 bytes (easy) and 10,291 bytes (hard).
+7. **Outcome.** Pass.
+8. **Interpretation.** DEC-018 works as designed; the two layouts differ only in the intended objects.
+9. **Limitations and Next Steps.** No live mission on the easy layout yet.
+10. **Evidence.** `logs/unity_selftest_easy.txt`, `logs/unity_selftest.txt` and `logs/selftest_easy_*.jpg` (local, `logs/` not committed).

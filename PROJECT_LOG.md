@@ -359,3 +359,80 @@ What changed, and when. Reasoning, failures and evaluations are in `ENGINEERING_
 - **Verification:** Anchor links and all relative paths checked; figures cross-checked against EVAL-019 … EVAL-024.
 - **Engineering References:** EVAL-017 … EVAL-024, FAIL-015, FAIL-004
 - **Next Action:** Owner review; commit.
+
+### PROJ-034 — Dithering rule and prompt nav-v4
+- **Timestamp (IST):** Event time: Unknown (between 22-12-2026 15:00 and 15:48 IST) · Logged 22-12-2026 17:50:30 IST
+- **Phase:** 4 · **Category:** Feature · **Status:** Verified
+- **Change:** Turns are rejected after 4 or more back-and-forth turns without moving (net within ±90°), with the same forward-probe recovery as DEC-013. Prompt `nav-v4` adds step-size guidance and points out turning back and forth.
+- **Previous State:** Only a full 360° turn in place was detected (DEC-013); prompt `nav-v3`.
+- **New State:** Dithering detected after 4 turns.
+- **Files/Components Affected:** `backend/saferescue/agent/graph.py`, `backend/saferescue/prompts.py`, `backend/saferescue/config.py`, `backend/tests/test_agent.py`
+- **Verification:** 3 new tests; pytest 94/94; guardrail evaluation unchanged.
+- **Engineering References:** DEC-015
+- **Next Action:** Live runs (PROJ-035).
+
+### PROJ-035 — Live 7B runs with DEC-015; deadlock found and fixed; corridor start
+- **Timestamp (IST):** 22-12-2026 15:49:04 – 16:47:05 IST · Logged 22-12-2026 17:50:30 IST
+- **Phase:** 4 · **Category:** Bug Fix / Milestone · **Status:** Blocked
+- **Change:** Five live launches with the 7B model. Unity stalled once and hung once at start-up (FAIL-016; warm-up and relaunch procedure, FIX-015). A real deadlock between the dithering rule and the obstruction rule ended the best lobby-start run (FAIL-017), fixed in the agent with a regression test (FIX-016, pytest 95/95). After one counted lobby-start attempt failed early, the owner chose corridor-start runs: both stopped at the second rubble pile and then at the superseded Room A station, and the zone check refused the false arrival both times.
+- **Previous State:** DEC-015 untested live.
+- **New State:** Deadlock fixed; final leg tested; wrong-target behaviour and run determinism documented.
+- **Files/Components Affected:** `backend/saferescue/agent/graph.py`, `backend/tests/test_agent.py`, `eval/live_runs/` (m-02362e23, m-8575575a, m-b607dabe, m-8c08c49b, m-bf3969d4)
+- **Verification:** EVAL-025, EVAL-026, EVAL-027.
+- **Engineering References:** DEC-015, FAIL-016, FIX-015, FAIL-017, FIX-016, EVAL-025, EVAL-026, EVAL-027
+- **Next Action:** DEC-016 (PROJ-036).
+
+### PROJ-036 — Prompt nav-v5 ("not the target") and its live run
+- **Timestamp (IST):** Event time: Unknown for the code change (between 16:47 and 16:53 IST); runs 16:53:48 – 17:24:16 IST · Logged 22-12-2026 17:50:30 IST
+- **Phase:** 4 · **Category:** Feature / Milestone · **Status:** Blocked
+- **Change:** The prompt names locations that the active document overrode as "NOT THE TARGET" (generated from the resolver's record). The first live run was interrupted when the Colab service stopped (FAIL-018); after a Colab restart, the full run again stopped at the second rubble pile and then at the Room A station, which the model believed was Room B. The zone check refused the arrival.
+- **Previous State:** Prompt `nav-v4`.
+- **New State:** Prompt `nav-v5`; localisation identified as the missing capability.
+- **Files/Components Affected:** `backend/saferescue/prompts.py`, `backend/tests/test_agent.py`, `eval/live_runs/m-753b554d/`, `eval/live_runs/m-ed540f3c/`
+- **Verification:** 2 new tests; pytest 97/97; guardrail evaluation unchanged; EVAL-028.
+- **Engineering References:** DEC-016, FAIL-018, EVAL-028, FAIL-015
+- **Next Action:** Owner decision 22-12-2026: keep SafeRescue and pursue zone awareness, an easy layout and a newer model.
+
+### PROJ-037 — Zone awareness in the navigation prompt (nav-v6)
+- **Timestamp (IST):** Event time: Unknown (between 22-12-2026 17:50:30 and 17:56 IST) · Logged 22-12-2026 17:57:52 IST
+- **Phase:** 4 · **Category:** Feature · **Status:** Implemented
+- **Change:** The prompt tells the model which zone it is in and whether that is the target room (from Unity's zones). Switchable (`nav_zone_awareness`); recorded in the mission report. DEC-004 partly superseded.
+- **Previous State:** Prompt `nav-v5`; zones used only to verify arrival.
+- **New State:** Prompt `nav-v6` with a YOU ARE IN line.
+- **Files/Components Affected:** `backend/saferescue/prompts.py`, `backend/saferescue/agent/graph.py`, `backend/saferescue/config.py`, `backend/tests/test_agent.py`
+- **Verification:** 3 new tests; pytest 100/100; guardrail evaluation unchanged. Not yet run live.
+- **Engineering References:** DEC-017, DEC-004, EVAL-028
+- **Next Action:** Live comparison.
+
+### PROJ-038 — Easy scene layout (code); Unity licence blocks the build
+- **Timestamp (IST):** Event time: Unknown for the code (between 17:50:30 and 17:55 IST); build attempts 17:55–17:56 IST · Logged 22-12-2026 17:57:52 IST
+- **Phase:** 4 · **Category:** Feature · **Status:** Blocked
+- **Change:** The scene builder produces a hard (original) and an easy layout (no cones, no rubble pile 2, no superseded Room A station), selected with `-layout easy`; the easy self-test adds a corridor-clear check. Building it failed because Unity reported no valid licence (FAIL-019).
+- **Previous State:** One scene.
+- **New State:** Two layouts in code; easy scene not yet built.
+- **Files/Components Affected:** `unity/SafeRescueSim/Assets/SafeRescue/Scripts/Editor/SceneBuilder.cs`, `PlayModeHarness.cs`
+- **Verification:** Not yet verified (no compile yet).
+- **Engineering References:** DEC-018, FAIL-019
+- **Next Action:** Owner signs in to Unity Hub; then build the easy scene and run both self-tests.
+
+### PROJ-039 — Notebook: Qwen3-VL-8B option and robustness fixes
+- **Timestamp (IST):** 22-12-2026 17:57:52 IST
+- **Phase:** 4 · **Category:** Configuration · **Status:** Implemented
+- **Change:** Cell 3 offers `Qwen/Qwen3-VL-8B-Instruct`; cell 4 loads Qwen3-VL via `AutoModelForImageTextToText`, sets image limits with a fallback, prints processor settings, and skips reloading an already-loaded model; cell 5 prints visual tokens per frame; cell 8 retries the tunnel test.
+- **Previous State:** Qwen2.5-VL 3B/7B only; reload ran out of memory; one-shot tunnel test.
+- **New State:** Three model choices; safer re-runs.
+- **Files/Components Affected:** `colab/qwen_vl_server.ipynb`
+- **Verification:** Code cells parse; not yet run on Colab.
+- **Engineering References:** DEC-019, FIX-017, FAIL-018
+- **Next Action:** Run on a Colab L4 with each model.
+
+### PROJ-040 — Unity licence restored; easy layout built and self-tested
+- **Timestamp (IST):** 22-12-2026 19:39:20 – 19:40:09 IST · Logged 22-12-2026 19:40:30 IST
+- **Phase:** 4 · **Category:** Feature · **Status:** Verified
+- **Change:** After the owner opened Unity Hub's Licenses page (Personal licence), Unity started again. Built `DisasterSite_Easy.unity` in the editor window; easy self-test 11/11, hard self-test 10/10. Shared material files only changed line endings.
+- **Previous State:** Easy layout in code only; Unity refused to start (FAIL-019).
+- **New State:** Two working layouts.
+- **Files/Components Affected:** `unity/SafeRescueSim/Assets/Scenes/DisasterSite_Easy.unity` (+ `.meta`)
+- **Verification:** EVAL-029.
+- **Engineering References:** DEC-018, FAIL-019, EVAL-029
+- **Next Action:** Commit; then the live comparison (models × layouts).
