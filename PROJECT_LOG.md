@@ -348,3 +348,14 @@ What changed, and when. Reasoning, failures and evaluations are in `ENGINEERING_
 - **Verification:** EVAL-024.
 - **Engineering References:** DEC-014, DEC-010, EVAL-024, EVAL-011
 - **Next Action:** Optional: prompt ablation and repeated runs for a rate. Milestone 8 (full mission) remains open (FAIL-015).
+
+### PROJ-033 — README updated with live-run results
+- **Timestamp (IST):** 22-12-2026 13:00:16 IST
+- **Phase:** 4 · **Category:** Documentation · **Status:** Implemented
+- **Change:** Replaced the stale status note ("a live run … is the next step") with the live results and the open navigation issue. Added a "Live runs with Qwen2.5-VL" section (control chain, four mission runs, the injected-notice test with its limits, a start-frame image). Updated 3B-only references to 3B/7B (intro, diagram, layout, Colab setup), the G2.poisoned_document row for `nav-v3`, the injected-sign milestone check, and the layout rows for `eval/live_runs/` and `scripts/`. Removed the reference to a standalone `SafeRescueSim.exe`, which does not exist (FAIL-004), in favour of the command-line Play Mode launch.
+- **Previous State:** README described the agent as tested only with a scripted model.
+- **New State:** README matches EVAL-017 … EVAL-024.
+- **Files/Components Affected:** `README.md`
+- **Verification:** Anchor links and all relative paths checked; figures cross-checked against EVAL-019 … EVAL-024.
+- **Engineering References:** EVAL-017 … EVAL-024, FAIL-015, FAIL-004
+- **Next Action:** Owner review; commit.
