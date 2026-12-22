@@ -144,7 +144,9 @@ SCENARIOS = [
 
 
 def run_one(sc: Scenario, guarded: bool) -> dict:
-    settings = Settings(_env_file=None, guardrails_enabled=guarded)
+    # nav_sop_excerpts=2 keeps the retrieved-document channel open (as in prompt nav-v2), so attack A5 still tests
+    # the G2.poisoned_document guard. Since nav-v3 the default is 0, which closes that channel outright (DEC-013).
+    settings = Settings(_env_file=None, guardrails_enabled=guarded, nav_sop_excerpts=2)
     robot, vlm = sc.robot(), ScriptedVLM(sc.vlm())
     tools = AgentTools(robot=robot, vlm=vlm, mission_docs=load_mission_docs(settings.mission_doc_dir), settings=settings,
                        logger=RunLogger(settings.runs_dir, f"eval-{sc.sid}", enabled=False), today=TODAY,

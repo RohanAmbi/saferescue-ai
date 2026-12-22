@@ -91,6 +91,8 @@ class MissionState(TypedDict, total=False):
     last_result: dict
     last_action: str
     consecutive_obstructions: int
+    turned_in_place_deg: float   # degrees turned since the last forward translation (DEC-013)
+    no_progress_rejections: int  # turns rejected by the no-progress check, whole mission
     history: Annotated[list[dict], operator.add]
     guardrail_events: Annotated[list[dict], operator.add]
 
@@ -227,6 +229,8 @@ def build_graph(t: AgentTools):
             sop_passages=[SOPPassage.model_validate(p) for p in state.get("sop_passages", [])],
             history=state.get("history", []), step=state["step"], max_steps=state["max_steps"],
             correction=state.get("correction", ""),
+            heading_deg=(state["observation"].get("pose") or {}).get("heading_deg"),
+            turned_in_place_deg=state.get("turned_in_place_deg", 0.0), max_excerpts=s.nav_sop_excerpts,
         )
         attempts = state.get("vlm_attempts", 0) + 1
         try:
@@ -259,6 +263,17 @@ def build_graph(t: AgentTools):
                 if rejections > s.max_vlm_retries:
                     return emit({**patch, "reason": ev.reason, "next": "recover"})
                 return emit({**patch, "correction": correction, "next": "decide"})
+        turned = state.get("turned_in_place_deg", 0.0)
+        if decision.action in (Action.TURN_LEFT, Action.TURN_RIGHT) and turned >= s.no_progress_turn_deg:
+            # No-progress check (DEC-013): the robot has already looked all the way around without moving.
+            rejections = state.get("rejections", 0) + 1
+            reason = (f"turn rejected: you have turned {turned:.0f} deg in place without moving and have seen every "
+                      "direction. Choose move_forward toward the most open path, or stop only if the target is directly ahead")
+            log.event("validate", f"no-progress check, rejected ({rejections}): {reason}", turned_in_place_deg=turned)
+            patch = {"rejections": rejections, "no_progress_rejections": state.get("no_progress_rejections", 0) + 1}
+            if rejections > s.max_vlm_retries:
+                return emit({**patch, "reason": "no progress: model kept turning in place", "next": "recover"})
+            return emit({**patch, "correction": reason, "next": "decide"})
         last = MoveResult.model_validate(state["last_result"]) if state.get("last_result") else None
         last_action = Action(state["last_action"]) if state.get("last_action") else None
         vr = validate_decision(decision, SafetyContext(last_result=last, last_action=last_action), s)
@@ -273,8 +288,13 @@ def build_graph(t: AgentTools):
 
     def recover(state: MissionState) -> dict:
         # Deterministic recovery when the model cannot produce an acceptable action: rotate in place
-        # (cannot collide) to obtain a new viewpoint. Logged distinctly from model-driven commands.
-        cmd = MoveCommand(action=Action.TURN_RIGHT, angle_deg=45.0)
+        # (cannot collide) to obtain a new viewpoint. If the robot has already turned all the way around without
+        # moving (DEC-013), another turn adds nothing: probe a short distance forward instead. Unity's capsule cast
+        # still stops the move at any obstacle (DEC-003). Logged distinctly from model-driven commands.
+        if state.get("turned_in_place_deg", 0.0) >= s.no_progress_turn_deg:
+            cmd = MoveCommand(action=Action.MOVE_FORWARD, distance_m=s.recovery_forward_m)
+        else:
+            cmd = MoveCommand(action=Action.TURN_RIGHT, angle_deg=45.0)
         log.event("recover", f"recovery policy: {_fmt_cmd(cmd.model_dump(mode='json'))} after: {state.get('reason', '')}")
         return emit({"command": cmd.model_dump(mode="json"), "command_source": "recovery_policy", "next": "act"})
 
@@ -288,7 +308,12 @@ def build_graph(t: AgentTools):
         summary = (f"step {state['step']}: {_fmt_cmd(cmd.model_dump(mode='json'))} [{state.get('command_source', 'vlm')}]"
                    f" -> {result.status}" + (f" ({result.message})" if result.message else ""))
         log.event("act", summary, result=result.model_dump())
-        return emit({"last_result": result.model_dump(), "last_action": cmd.action.value,
+        turned = state.get("turned_in_place_deg", 0.0)
+        if cmd.action == Action.MOVE_FORWARD and (result.executed or 0.0) > 0.05:
+            turned = 0.0  # the robot actually translated
+        elif cmd.action in (Action.TURN_LEFT, Action.TURN_RIGHT):
+            turned += abs(result.executed or 0.0)
+        return emit({"last_result": result.model_dump(), "last_action": cmd.action.value, "turned_in_place_deg": turned,
                      "history": [{"step": state["step"], "summary": summary, "status": result.status,
                                   "command": cmd.model_dump(mode="json"), "source": state.get("command_source", "vlm"),
                                   "pose": result.pose.model_dump(), "zones": result.zones}],
@@ -383,6 +408,7 @@ def build_graph(t: AgentTools):
             "steps": state.get("step", 0),
             "commands_from_model": model_cmds,
             "commands_from_recovery": sum(1 for h in history if h.get("source") == "recovery_policy"),
+            "no_progress_rejections": state.get("no_progress_rejections", 0),
             "path": [h.get("pose") for h in history if h.get("pose")],
             "sop_citations": [SOPPassage.model_validate(p).source.cite() for p in state.get("sop_passages", [])],
             "checklist": state.get("checklist", []),

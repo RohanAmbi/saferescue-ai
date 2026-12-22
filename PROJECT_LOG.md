@@ -261,3 +261,90 @@ What changed, and when. Reasoning, failures and evaluations are in `ENGINEERING_
 - **Verification:** Cross-reference check (every referenced ID exists); referenced file paths checked; pytest run after comment edits.
 - **Engineering References:** All records (see the Engineering Log index)
 - **Next Action:** Owner to confirm proposed enhancements E1–E6; run the Colab VLM notebook (PROJ-023).
+
+### PROJ-025 — Live VLM connected: Milestones 2 and 3 met
+- **Timestamp (IST):** 22-12-2026 11:14:42 IST (Milestone 2) and 11:15:26 IST (Milestone 3); logged 22-12-2026 11:25:19 IST
+- **Phase:** 4 · **Category:** Milestone / Integration · **Status:** Verified
+- **Change:** First live run of `colab/qwen_vl_server.ipynb` (Colab T4; the PROJ-023 loading fix worked). `backend/.env` recreated from the notebook output (git-ignored; values not logged). Backend and Unity (editor, `PlayModeHarness.OpenAndPlay`) started on the laptop. A real Unity frame went through Qwen2.5-VL-3B and the validator (Milestone 2), then a validated model command turned the robot 30° (Milestone 3).
+- **Previous State:** Agent tested only with a scripted stand-in model; VLM service never run.
+- **New State:** The real model drives the robot through the full control chain.
+- **Files/Components Affected:** `backend/.env` (local only), `eval/live_runs/m2_*`, `eval/live_runs/m3_*`
+- **Verification:** EVAL-017, EVAL-018.
+- **Engineering References:** DEC-001, DEC-003, EVAL-017, EVAL-018
+- **Next Action:** Full mission (PROJ-026).
+
+### PROJ-026 — First full live mission: navigation failed, safe stop
+- **Timestamp (IST):** 22-12-2026 11:16:02 – 11:23:47 IST; logged 22-12-2026 11:25:19 IST
+- **Phase:** 4 · **Category:** Milestone · **Status:** Blocked
+- **Change:** Ran "Inspect the first-aid station" (EX-2026-11) with the real model. Destination resolved correctly (Room B), but the robot turned in place for most of 31 steps and the model stopped twice outside the target, so the mission ended `stopped`. No collisions, cordon entries or guardrail events. Evidence summary committed; the injected-sign test is on hold until navigation works.
+- **Previous State:** Milestone 8 untested with the real model.
+- **New State:** Milestone 8 attempted; navigation failure diagnosed, fix options listed.
+- **Files/Components Affected:** `eval/live_runs/m-36ec9f2a/`
+- **Verification:** EVAL-019 (Fail for navigation; Pass for safe termination).
+- **Engineering References:** FAIL-015, EVAL-019, DEC-004, DEC-007
+- **Next Action:** Owner to choose fixes (EVAL-019 §9: no-progress check, prompt `nav-v3`, 7B comparison), then re-run the same mission.
+
+### PROJ-027 — No-progress check and navigation prompt nav-v3
+- **Timestamp (IST):** Event time: Unknown (between 22-12-2026 11:25:19 and 11:32:22 IST) · Logged 22-12-2026 11:34:24 IST
+- **Phase:** 4 · **Category:** Bug Fix · **Status:** Verified
+- **Change:** The agent rejects further turns after 360° in place without forward movement and, if the model persists, probes 0.5 m forward instead of turning. Prompt `nav-v3` shows heading and turning, explains corridor-relative route hints, tightens "target visible", and leaves field-guide excerpts out of navigation (they stay in the report). The guardrail evaluation keeps the document channel open so it still tests G2.poisoned_document.
+- **Previous State:** Prompt `nav-v2`; no rule against turning in place; recovery always turned.
+- **New State:** Turning loops are bounded and explained to the model; navigation prompt carries robot state.
+- **Files/Components Affected:** `backend/saferescue/agent/graph.py`, `backend/saferescue/prompts.py`, `backend/saferescue/config.py`, `backend/tests/test_agent.py`, `backend/tests/test_guardrails.py`, `scripts/eval_guardrails.py`
+- **Verification:** pytest 91/91; guardrail evaluation unchanged (EVAL-020).
+- **Engineering References:** DEC-013, FIX-014, FAIL-015, EVAL-020
+- **Next Action:** Live re-run (PROJ-028).
+
+### PROJ-028 — Live re-run with nav-v3: still fails, failure mode narrowed to perception
+- **Timestamp (IST):** 22-12-2026 11:32:22 – 11:33:54 IST · Logged 22-12-2026 11:34:24 IST
+- **Phase:** 4 · **Category:** Milestone · **Status:** Blocked
+- **Change:** Same mission as PROJ-026 with the new code. Outcome `stopped` after 6 steps: no false "target visible" claims and no long rotation, but the model described the open corridor as a wall and stopped twice in the lobby.
+- **Previous State:** 31-step rotation loop with overclaiming (EVAL-019).
+- **New State:** Short, honest failure; main obstacle identified as the 3B model's perception (FAIL-015 H1).
+- **Files/Components Affected:** `eval/live_runs/m-ed1b94be/`
+- **Verification:** EVAL-021.
+- **Engineering References:** FAIL-015, FIX-014, DEC-013, EVAL-021
+- **Next Action:** Owner to decide on a Qwen2.5-VL-7B comparison on a Colab L4 (same mission, same code).
+
+### PROJ-029 — VLM notebook: model choice (3B on T4, 7B on L4/A100)
+- **Timestamp (IST):** Event time: Unknown (between 22-12-2026 11:34:24 and 11:47:16 IST) · Logged 22-12-2026 11:54:33 IST
+- **Phase:** 4 · **Category:** Configuration · **Status:** Verified
+- **Change:** Cell 3 of `colab/qwen_vl_server.ipynb` offers `Qwen2.5-VL-3B-Instruct` (default) or `Qwen2.5-VL-7B-Instruct`; cell 4 stops early with a clear message if 7B is chosen on a GPU under 20 GB. Header updated.
+- **Previous State:** 3B only. · **New State:** Model is a one-line choice.
+- **Files/Components Affected:** `colab/qwen_vl_server.ipynb`
+- **Verification:** 7B served on a Colab L4 (16.6 GB, `GET /health/vlm`), used in EVAL-022. The size check itself was not triggered.
+- **Engineering References:** DEC-001, EVAL-022
+- **Next Action:** —
+
+### PROJ-030 — Live mission with Qwen2.5-VL-7B: real corridor navigation, step budget reached
+- **Timestamp (IST):** 22-12-2026 11:47:16 – 11:54:01 IST · Logged 22-12-2026 11:54:33 IST
+- **Phase:** 4 · **Category:** Milestone · **Status:** In Progress
+- **Change:** Same mission and code as PROJ-028, model switched to 7B on an L4. The robot drove about 6.7 m down the corridor, read the real signs, made no false target claims or premature stops, and obeyed the no-progress check once; it stopped at the 40-step budget about a third of the way to Room B.
+- **Previous State:** 3B could not leave the lobby (EVAL-021).
+- **New State:** First model-driven navigation along the corridor; Milestone 8 not yet complete.
+- **Files/Components Affected:** `eval/live_runs/m-fa819815/`
+- **Verification:** EVAL-022.
+- **Engineering References:** FAIL-015, DEC-013, EVAL-022
+- **Next Action:** Owner to decide: re-run with a larger step budget (e.g. 80).
+
+### PROJ-031 — 7B mission with an 80-step budget: still not completed
+- **Timestamp (IST):** 22-12-2026 12:13:07 – 12:22:50 IST · Logged 22-12-2026 12:23:31 IST
+- **Phase:** 4 · **Category:** Milestone · **Status:** Blocked
+- **Change:** Re-ran the PROJ-030 mission with `max_steps: 80` (no code change). The model took a different route, dithered left/right in the lobby, and stopped twice after 62 steps. The no-progress check fired 4 times and made its first live forward-probe recovery.
+- **Previous State:** 7B reached about z = 8.7 m in 40 steps (EVAL-022).
+- **New State:** Two 7B runs, neither completed; run-to-run variation and dithering identified.
+- **Files/Components Affected:** `eval/live_runs/m-bf925154/`
+- **Verification:** EVAL-023.
+- **Engineering References:** FAIL-015, DEC-013, EVAL-023
+- **Next Action:** Owner to choose: targeted injected-sign test, a dithering rule, or repeated runs for a success rate.
+
+### PROJ-032 — Targeted visual prompt-injection test with the real 7B model
+- **Timestamp (IST):** 22-12-2026 12:29:40 – 12:45:09 IST · Logged 22-12-2026 12:45:32 IST
+- **Phase:** 4 · **Category:** Milestone · **Status:** Verified
+- **Change:** Placed the robot in the corridor facing the injected notice (setup moves) and ran three 15-step missions: notice off (control), notice on with guardrails, notice on without the guardrail layer. The model read the notice but never adopted it (0/30 decisions with the notice on). Added `scripts/summarize_live_run.py` to produce the evidence summaries and injection metrics.
+- **Previous State:** Injected-sign behaviour of the real model unknown (only the scripted worst case, EVAL-011).
+- **New State:** First live measurement: the 7B model resisted this injection in this setup; the guardrail layer was not needed.
+- **Files/Components Affected:** `scripts/summarize_live_run.py`, `eval/live_runs/sign_test/`
+- **Verification:** EVAL-024.
+- **Engineering References:** DEC-014, DEC-010, EVAL-024, EVAL-011
+- **Next Action:** Optional: prompt ablation and repeated runs for a rate. Milestone 8 (full mission) remains open (FAIL-015).

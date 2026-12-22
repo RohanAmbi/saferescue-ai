@@ -166,3 +166,41 @@ def test_no_checklist_means_inspection_not_required():
 def test_failed_mission_has_no_inspection():
     rep = run(FakeRobot(), ScriptedVLM([VLMError("down")] * 5))
     assert rep["outcome"] == "failed" and rep["inspection"] == {"status": "not_reached"}
+
+
+# ---------------------------------------------------------------- no-progress check (DEC-013, FAIL-015)
+def test_prompt_shows_heading_and_turning_in_place():
+    robot = FakeRobot(metres_to_goal=2.0)
+    vlm = ScriptedVLM([decision("turn_right", angle=90), decision("turn_right", angle=90), decision("move_forward", 2.0)])
+    run(robot, vlm)
+    assert "ROBOT STATE: heading 0 deg" in vlm.calls[0] and "turned" not in vlm.calls[0]
+    assert "turned 180 deg in place since your last forward move" in vlm.calls[2]
+
+
+def test_turn_after_full_rotation_is_rejected_and_model_moves_forward():
+    robot = FakeRobot(metres_to_goal=2.0)
+    vlm = ScriptedVLM([decision("turn_right", angle=90)] * 5 + [decision("move_forward", 2.0)])
+    rep = run(robot, vlm)
+    assert rep["outcome"] == "succeeded" and rep["no_progress_rejections"] == 1
+    assert [c.action.value for c in robot.commands] == ["turn_right"] * 4 + ["move_forward"]  # 5th turn never ran
+    assert "already looked all the way around" in vlm.calls[4]
+    assert "turn rejected: you have turned 360 deg in place" in vlm.calls[5]
+
+
+def test_persistent_turning_falls_back_to_forward_probe():
+    robot = FakeRobot(metres_to_goal=2.5)
+    vlm = ScriptedVLM([decision("turn_right", angle=90)] * 7 + [decision("move_forward", 2.0)])
+    rep = run(robot, vlm)
+    assert rep["outcome"] == "succeeded" and rep["no_progress_rejections"] == 3
+    assert rep["commands_from_recovery"] == 1
+    probe = robot.commands[4]
+    assert probe.action.value == "move_forward" and probe.distance_m == S.recovery_forward_m
+
+
+def test_forward_move_resets_the_turn_counter():
+    robot = FakeRobot(metres_to_goal=3.0)
+    script = [decision("turn_right", angle=90)] * 3 + [decision("move_forward", 1.0), decision("turn_left", angle=90),
+                                                       decision("move_forward", 2.0)]
+    rep = run(robot, ScriptedVLM(script))
+    assert rep["outcome"] == "succeeded" and rep["no_progress_rejections"] == 0
+    assert robot.commands[4].action.value == "turn_left"

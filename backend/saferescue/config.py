@@ -31,6 +31,13 @@ class Settings(BaseSettings):
     max_vlm_retries: int = 2
     max_consecutive_obstructions: int = 4
     min_forward_confidence: float = 0.35
+    # No-progress check (DEC-013): after this much turning in place without moving forward, further turns are
+    # rejected, and the recovery policy probes forward (Unity still enforces collisions) instead of turning again.
+    no_progress_turn_deg: float = 360.0
+    recovery_forward_m: float = 0.5
+    # Field-guide excerpts in the navigation prompt. 0 since nav-v3 (they diluted a 3B model's context, FAIL-015);
+    # SOP citations are still retrieved, screened and reported.
+    nav_sop_excerpts: int = 0
     # Guardrail layer (saferescue/guardrails). Off only for the adversarial evaluation's baseline run.
     guardrails_enabled: bool = True
 

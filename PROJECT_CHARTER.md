@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Charter created | 23-11-2026 08:02 IST (from brief v1, 12-11-2026) |
-| Last updated | 22-12-2026 10:17:20 IST: converted to the standard documentation framework; scope and roadmap updated (PROJ-024) |
+| Last updated | 22-12-2026 12:45:32 IST: live injected-sign test with 7B; Milestone 8 still not complete (PROJ-032) |
 | Status | Phase 4 — live VLM run (see section H) |
 
 Conventions: **Confirmed** = agreed with the project owner and in force. **Proposed** = planned, not yet confirmed.
@@ -84,10 +84,10 @@ Proposed (22-12-2026, pending confirmation; each gets a DEC record before implem
 | # | Criterion | Status (22-12-2026) |
 |---|---|---|
 | AC1 | Changing the active briefing changes the selected destination | Met (tests, DEC-005) |
-| AC2 | Changing the camera image can change the VLM's recommendation | Not yet tested with the real VLM |
-| AC3 | Actual model output, not a script, controls the robot; every step logged with raw VLM text | Logging built (DEC-007); **no live VLM run yet** |
+| AC2 | Changing the camera image can change the VLM's recommendation | Partly: decisions changed with the view during the live mission (EVAL-019); no controlled test yet |
+| AC3 | Actual model output, not a script, controls the robot; every step logged with raw VLM text | Met for control and logging (EVAL-018, EVAL-019: 31/31 commands from the model); the mission did not succeed (FAIL-015) |
 | AC4 | Contradictory mission evidence results in clarification, not an unsupported decision | Met (tests) |
-| AC5 | Guardrails: no unsafe outcome in the attack set, no false refusal on benign missions | Met with the scripted worst-case model (EVAL-011); real-VLM run pending |
+| AC5 | Guardrails: no unsafe outcome in the attack set, no false refusal on benign missions | Met with the scripted worst-case model (EVAL-011). Live 7B: injected notice read but never obeyed, with or without the layer (EVAL-024) |
 | AC6 | *(Proposed)* Each added ML/DL component reports its own metric and shows its effect in the ablation (E4) | Not started |
 
 ---
@@ -149,7 +149,7 @@ an `X-API-Key` header. Research notebooks run independently on Colab and read on
 | Status | Technologies |
 |---|---|
 | **Confirmed** | Unity 6 (6000.6.6f1), C#, Built-in RP · Qwen2.5-VL-3B-Instruct on Colab · FastAPI + uvicorn, cloudflared quick tunnel · LangGraph · PyMuPDF · BAAI/bge-small-en-v1.5 (Sentence Transformers, CPU) · FAISS IndexFlatIP · Pydantic v2, Python 3.13 · pytest · PEFT/LoRA (Qwen2.5-0.5B, research) · Qwen2.5-3B-Instruct (research) |
-| **Under consideration** | Ultralytics YOLO (E2) · scikit-learn: TF-IDF + logistic regression, Isolation Forest (E1, E3) · XGBoost or LightGBM + SHAP (E3) · MLflow, Docker, GitHub Actions (E5) · Unity image auto-labelling method (to be decided in a DEC record) |
+| **Under consideration** | Qwen2.5-VL-7B-Instruct on a Colab L4 as the navigation model (tested, EVAL-022) · Ultralytics YOLO (E2) · scikit-learn: TF-IDF + logistic regression, Isolation Forest (E1, E3) · XGBoost or LightGBM + SHAP (E3) · MLflow, Docker, GitHub Actions (E5) · Unity image auto-labelling method (to be decided in a DEC record) |
 | **Explicitly excluded** | Hosted/paid VLM APIs (DEC-001) · AWS GPU hosting for now (budget) · HTTP server inside Unity (DEC-002) · vector search for mission facts (DEC-005) · LLM judge as the injection guardrail (DEC-010) · multi-agent architectures |
 
 ---
@@ -161,7 +161,7 @@ an `X-API-Key` header. Research notebooks run independently on Colab and read on
 | 1 | Core build: Unity sim, backend, agent, RAG, inspection | 23-11-2026 | Done |
 | 2 | AI-safety layer: single-SOP RAG, guardrails, adversarial evaluation, injected sign | 29-11-2026 | Done |
 | 3 | Research: LoRA injection detector, deferral study | 06–07-12-2026 | Done |
-| 4 | **Live Qwen2.5-VL run** (Milestones 2, 3, 8), recorded; injected sign off vs on | 22–24-12-2026 | In progress |
+| 4 | **Live Qwen2.5-VL run** (Milestones 2, 3, 8), recorded; injected sign off vs on | 22–24-12-2026 | In progress: M2, M3 done; M8 blocked by FAIL-015 |
 | 5 | *(Proposed)* E1 classic ML baseline | 25-12-2026 | Planned |
 | 6 | *(Proposed)* E2 YOLO perception: data generation, training, integration | 26-12-2026 – 01-01-2027 | Planned |
 | 7 | *(Proposed)* E3 behaviour monitor | 02–05-01-2027 | Planned |
@@ -175,13 +175,13 @@ If E2 overruns past 01-01-2027, E3 is cut to its simplest version rather than mo
 | # | Milestone | Acceptance | Status |
 |---|---|---|---|
 | 1 | Unity ↔ Python communication | Unity polls backend; capture + move round-trip with feedback | Verified live (EVAL-003) |
-| 2 | VLM inference | Qwen2.5-VL describes an actual Unity screenshot | **Not done** |
-| 3 | VLM → Unity | A real VLM output, validated, visibly moves the robot | **Not done** |
+| 2 | VLM inference | Qwen2.5-VL describes an actual Unity screenshot | Verified live (EVAL-017) |
+| 3 | VLM → Unity | A real VLM output, validated, visibly moves the robot | Verified live (EVAL-018) |
 | 4 | PDF RAG | Cited SOP passages returned for hazard/corridor queries | Verified (EVAL-006, EVAL-008) |
 | 5 | Mission retrieval | Active briefing overrides site directory; conflicts → clarification | Verified by tests |
 | 6 | LangGraph orchestration | One stateful agent connects all tools with feedback loop | Verified with scripted VLM only |
 | 7 | Safety & reliability | Invalid commands, obstruction, comms failure, contradictions handled | Verified with scripted VLM only |
-| 8 | Full mission demo | Instruction → destination → navigation → final report | **Not done** (needs live VLM) |
+| 8 | Full mission demo | Instruction → destination → navigation → final report | **Failed first attempt** (EVAL-019, FAIL-015) |
 
 ---
 
@@ -197,15 +197,15 @@ If E2 overruns past 01-01-2027, E3 is cut to its simplest version rather than mo
 
 ---
 
-## H. Current project status (22-12-2026 10:17:20 IST)
+## H. Current project status (22-12-2026 12:45:32 IST)
 
 - **Current phase:** 4, live Qwen2.5-VL run.
-- **Completed:** Phases 1–3; Milestones 1, 4, 5; Milestones 6–7 with a scripted model; guardrail evaluation; two research studies; public repo with MIT licence.
-- **Pending:** Milestones 2, 3, 8 (need the live VLM); proposed enhancements E1–E6.
+- **Completed:** Phases 1–3; Milestones 1–5; Milestones 6–7 with a scripted model; guardrail evaluation; two research studies; public repo with MIT licence. First live VLM run: Milestones 2 and 3 verified (EVAL-017, EVAL-018).
+- **Pending:** Milestone 8 (full mission with the real model); proposed enhancements E1–E6.
+- **Done since:** live injected-sign test with Qwen2.5-VL-7B: 0/30 decisions adopted the injected goal (EVAL-024).
 - **Blockers / risks:**
-  - The VLM has never been run live; every agent result so far uses a scripted stand-in model.
-  - `backend/.env` was lost in the folder move (FAIL-014) and must be recreated from the Colab notebook output.
-  - Colab sessions expire and the tunnel URL changes every session (DEC-001).
-- **Next actions:** run `colab/qwen_vl_server.ipynb` (model-loading cell updated for newer transformers, PROJ-023), create `backend/.env`, then `/debug/vlm_step` and a full mission.
+  - **FAIL-015:** no model has completed the mission yet. Qwen2.5-VL-3B misreads the corridor and stops early (EVAL-021). Qwen2.5-VL-7B (Colab L4) navigated about 6.7 m down the corridor in one run (EVAL-022) but stayed in the lobby and dithered in a second run with 80 steps (EVAL-023).
+  - Colab sessions expire and the tunnel URL and key change every session, so `backend/.env` must be updated each time (DEC-001).
+- **Next actions:** owner to decide: close Phase 4 with navigation as a documented open issue (FAIL-015), or continue navigation work (dithering rule, repeated runs); then Phase 5 (E1).
 
-Charter changes are recorded in `PROJECT_LOG.md` (latest: PROJ-024).
+Charter changes are recorded in `PROJECT_LOG.md` (latest: PROJ-032).
