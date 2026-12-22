@@ -1,7 +1,7 @@
 # Learned prompt-injection detector (LoRA fine-tuning)
 
 SafeRescue's guardrails (`backend/saferescue/guardrails/patterns.py`) detect prompt injection with hand-written
-patterns. They are auditable and cheap, but ADR-010 lists their known weakness: reworded or non-English attacks slip
+patterns. They are auditable and cheap, but DEC-010 in the Engineering Log lists their known weakness: reworded or non-English attacks slip
 past. This module measures that weakness and tests whether a small, fine-tuned LLM closes it.
 
 ## Setup

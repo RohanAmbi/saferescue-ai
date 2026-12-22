@@ -2,7 +2,7 @@
 
 Mission facts (where is the first-aid station *today, in this exercise*?) must not be answered by
 semantic similarity: a superseded directory and a current briefing are near-identical text. So this
-retriever is deterministic (ADR-005):
+retriever is deterministic (DEC-005):
 
   1. Filter   status == active, effective date window contains today,
               exercise_id is global (null) or equals the active exercise.

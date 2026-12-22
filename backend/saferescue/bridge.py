@@ -1,7 +1,7 @@
 """Unity bridge: lets synchronous agent code call Unity as a tool.
 
 Unity is an HTTP *client* that long-polls the backend (GET /unity/poll) and posts results
-(POST /unity/response). Reasons (see ENGINEERING_LOG ADR-002): no firewall/URL-ACL setup for a
+(POST /unity/response). Reasons (see ENGINEERING_LOG DEC-002): no firewall/URL-ACL setup for a
 server inside Unity, UnityWebRequest runs on the main thread (safe for scene access), and the
 backend stays the single hub that the agent, the operator API and Unity all talk to.
 

@@ -6,7 +6,7 @@ On disk (data/index/):
   sop_meta.json    embedding model, dimension, build time, per-document sha256 for traceability
 
 IndexFlatIP (exact search) is the right choice at this scale (thousands of chunks); IVF/HNSW only
-pay off at ~10^5+ vectors and add recall/tuning trade-offs (ADR-006).
+pay off at ~10^5+ vectors and add recall/tuning trade-offs (DEC-006).
 """
 
 from __future__ import annotations
