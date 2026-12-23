@@ -110,6 +110,7 @@ namespace SafeRescue
                 pose = robot.CurrentPose(),
                 zones = robot.CurrentZones(),
                 frame = robotCamera.FrameCount,
+                ranges = robot.Ranges(),
             };
         }
 

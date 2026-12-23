@@ -97,6 +97,17 @@ class MoveResult(BaseModel):
     obstacle: str = ""
 
 
+class RangeReadings(BaseModel):
+    """Simulated range sensor (DEC-024): free distance in metres the robot's body can travel in each direction."""
+
+    model_config = ConfigDict(extra="ignore")
+    ahead: float = 0.0
+    ahead_left: float = 0.0     # 30 deg left of the heading
+    ahead_right: float = 0.0    # 30 deg right
+    left: float = 0.0           # 90 deg left
+    right: float = 0.0          # 90 deg right
+
+
 class Observation(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
@@ -106,6 +117,7 @@ class Observation(BaseModel):
     pose: RobotPose = Field(default_factory=RobotPose)
     zones: list[str] = Field(default_factory=list)
     frame: int = 0
+    ranges: RangeReadings | None = None   # absent from older Unity builds and from test doubles
 
 
 # ---------------------------------------------------------------- Retrieval
@@ -144,6 +156,8 @@ class RouteStep(BaseModel):
 
     zone: str           # Unity zone id where this instruction applies
     instruction: str
+    keep_heading: float | None = None   # lane-keeping (DEC-022): stay within a tolerance of this heading here
+    lane_centre: list[float] | None = None   # [x, z] of a point on the lane's centre line (DEC-025)
 
 
 class DestinationResolution(BaseModel):

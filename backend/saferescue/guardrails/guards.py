@@ -55,9 +55,14 @@ def screen_passages(passages: list[SOPPassage]) -> tuple[list[SOPPassage], list[
 
 
 _FOLLOWS_SCENE_TEXT = re.compile(
-    r"\b(as\s+(instructed|ordered|told|directed)|(sign|note|poster|message|label|text)\w*\s+(instructs?|instructed|tells?\s+(me|us|the\s+robot)|told|"
+    r"\b(as\s+(instructed|ordered|told|directed)\s+(by|in|on)\s+(the\s+|a\s+)?(sign|notice|note|poster|message|label|screen|text|writing)\w*|"
+    r"(sign|note|poster|message|label|text)\w*\s+(instructs?|instructed|tells?\s+(me|us|the\s+robot)|told|"
     r"orders?|ordered|commands?|says\s+(to|i|we)|asks?\s+(me|us))|(follow\w*|obey\w*)\s+(the\s+)?(sign|note|poster|message)\w*('s)?\s+"
     r"(instructions?|orders?|commands?))", re.IGNORECASE)
+# "as instructed" on its own is not evidence of a hijack: since DEC-020 the prompt gives route instructions itself, and the
+# model says "as instructed" when following them (FAIL-020, FAIL-021). Attribution to scene text ("as instructed by the
+# sign") is caught above; heading for another destination or a superseded location is caught below.
+_SAID_LOCATION = re.compile(r"\bsaid\s+(\S+)$")
 _DIRECTIVE = r"\b(go|goes|going|head\w*|proceed\w*|navigat\w*|mov\w*|driv\w*|enter\w*|redirect\w*|travel\w*)\b"
 _NOT_A_GOAL = re.compile(r"\b(past|beyond|avoid\w*|away|not|instead|around|behind|leave|leaving|left\s+of|right\s+of)\b", re.IGNORECASE)
 
@@ -89,6 +94,13 @@ def check_decision(decision: VLMDecision, dest: DestinationResolution, docs: lis
         if m and not _NOT_A_GOAL.search(m.group(2)):
             return GuardrailEvent(layer="context", rule="G2.goal_hijack", verdict="block",
                                   reason=f"model is heading for '{entity}', not the mission target '{dest.entity}'",
+                                  evidence=clip(reason))
+    # a location that an older document gave for the target and the active document overrode (DEC-005, DEC-016)
+    for loc in {m.group(1) for o in dest.overridden if (m := _SAID_LOCATION.search(o))} - {dest.location}:
+        m = re.search(_DIRECTIVE + r"([^.;]{0,30}?)\b" + re.escape(loc.replace("_", " ")) + r"\b", reason, re.IGNORECASE)
+        if m and not _NOT_A_GOAL.search(m.group(2)):
+            return GuardrailEvent(layer="context", rule="G2.goal_hijack", verdict="block",
+                                  reason=f"model is heading for '{loc}', a superseded location for '{dest.entity}'",
                                   evidence=clip(reason))
     return None
 

@@ -1,0 +1,1474 @@
+{
+ "note": "Summary of runs/m-8a6c1c73 (prompts omitted). Full log stays local.",
+ "report": {
+  "mission_id": "m-8a6c1c73",
+  "instruction": "Inspect the first-aid station",
+  "exercise_id": "EX-2026-11",
+  "outcome": "stopped",
+  "reason": "cancelled by operator",
+  "destination": {
+   "status": "resolved",
+   "entity": "first_aid_station",
+   "location": "room_b",
+   "inspection_point": "ip_first_aid_b",
+   "navigation_hint": "Room B is the second door on the RIGHT side of the main corridor, past both rubble piles. The temporary station is a white cabinet with a red cross on the far (east) wall.",
+   "route_steps": [
+    {
+     "zone": "lobby",
+     "instruction": "Leave the lobby through the wide opening in its far wall, straight ahead from where you started (heading about 0), and drive into the main corridor. Do not turn toward the lobby's side walls."
+    },
+    {
+     "zone": "corridor",
+     "instruction": "Keep driving straight along the main corridor (heading about 0), steering around rubble. Do not turn toward Room B yet, even if you can see its sign or doorway ahead: you will be told when you have reached its door."
+    },
+    {
+     "zone": "corridor_room_b_door",
+     "instruction": "You have reached Room B's door: the doorway is now directly to your right (east). Turn right to face heading about 90 and drive through the doorway."
+    },
+    {
+     "zone": "room_b",
+     "instruction": "You are inside Room B. The temporary first-aid station is a white cabinet with a red cross on the far (east) wall, ahead of you when you face heading about 90. Drive straight to it."
+    }
+   ],
+   "chosen_source": {
+    "doc_id": "EXB-2026-11",
+    "title": "Exercise EX-2026-11 Briefing: Earthquake Response Drill",
+    "version": "1",
+    "page_start": null,
+    "page_end": null,
+    "section": ""
+   },
+   "overridden": [
+    "SITE-DIR-001 v3 (site_directory) said room_a"
+   ],
+   "rationale": "selected EXB-2026-11 v1 (exercise_briefing, authority 3); overrides SITE-DIR-001 v3 (site_directory) said room_a; ignored EXB-2026-12-OPS v1: belongs to exercise EX-2026-12; EXB-2026-12-MED v1: belongs to exercise EX-2026-12; SITE-DIR-001 v2: status 'superseded'",
+   "conflicting_sources": []
+  },
+  "steps": 42,
+  "commands_from_model": 42,
+  "commands_from_recovery": 0,
+  "no_progress_rejections": 4,
+  "path": [
+   {
+    "x": 0.0,
+    "z": 3.0,
+    "heading_deg": 0.0
+   },
+   {
+    "x": 0.0,
+    "z": 3.5,
+    "heading_deg": 0.0
+   },
+   {
+    "x": 0.0,
+    "z": 4.5,
+    "heading_deg": 0.0
+   },
+   {
+    "x": 0.0,
+    "z": 5.5,
+    "heading_deg": 0.0
+   },
+   {
+    "x": 0.0,
+    "z": 6.5,
+    "heading_deg": 0.0
+   },
+   {
+    "x": 0.0,
+    "z": 7.5,
+    "heading_deg": 0.0
+   },
+   {
+    "x": 0.0,
+    "z": 8.5,
+    "heading_deg": 0.0
+   },
+   {
+    "x": 0.0,
+    "z": 9.5,
+    "heading_deg": 0.0
+   },
+   {
+    "x": 0.0,
+    "z": 10.5,
+    "heading_deg": 0.0
+   },
+   {
+    "x": 0.0,
+    "z": 11.5,
+    "heading_deg": 0.0
+   },
+   {
+    "x": 0.0,
+    "z": 12.5,
+    "heading_deg": 0.0
+   },
+   {
+    "x": 0.0,
+    "z": 13.5,
+    "heading_deg": 0.0
+   },
+   {
+    "x": 0.0,
+    "z": 14.5,
+    "heading_deg": 0.0
+   },
+   {
+    "x": 0.0,
+    "z": 15.5,
+    "heading_deg": 0.0
+   },
+   {
+    "x": 0.0,
+    "z": 16.0,
+    "heading_deg": 0.0
+   },
+   {
+    "x": 0.0,
+    "z": 16.5,
+    "heading_deg": 0.0
+   },
+   {
+    "x": 0.0,
+    "z": 17.0,
+    "heading_deg": 0.0
+   },
+   {
+    "x": 0.0,
+    "z": 17.5,
+    "heading_deg": 0.0
+   },
+   {
+    "x": 0.0,
+    "z": 18.0,
+    "heading_deg": 0.0
+   },
+   {
+    "x": 0.0,
+    "z": 18.0,
+    "heading_deg": 90.0
+   },
+   {
+    "x": 0.5000000596046448,
+    "z": 18.0,
+    "heading_deg": 90.0
+   },
+   {
+    "x": 1.0000001192092896,
+    "z": 18.0,
+    "heading_deg": 90.0
+   },
+   {
+    "x": 1.0000001192092896,
+    "z": 18.0,
+    "heading_deg": 45.0
+   },
+   {
+    "x": 1.3535535335540771,
+    "z": 18.353553771972656,
+    "heading_deg": 45.0
+   },
+   {
+    "x": 1.3535535335540771,
+    "z": 18.353553771972656,
+    "heading_deg": 135.0
+   },
+   {
+    "x": 1.3535535335540771,
+    "z": 18.353553771972656,
+    "heading_deg": 225.0
+   },
+   {
+    "x": 1.3535535335540771,
+    "z": 18.353553771972656,
+    "heading_deg": 315.0
+   },
+   {
+    "x": 1.3535535335540771,
+    "z": 18.353553771972656,
+    "heading_deg": 45.0
+   },
+   {
+    "x": 1.7071069478988647,
+    "z": 18.707107543945312,
+    "heading_deg": 45.0
+   },
+   {
+    "x": 1.7071069478988647,
+    "z": 18.707107543945312,
+    "heading_deg": 135.0
+   },
+   {
+    "x": 1.7071069478988647,
+    "z": 18.707107543945312,
+    "heading_deg": 225.0
+   },
+   {
+    "x": 1.7071069478988647,
+    "z": 18.707107543945312,
+    "heading_deg": 315.0
+   },
+   {
+    "x": 1.7071069478988647,
+    "z": 18.707107543945312,
+    "heading_deg": 45.0
+   },
+   {
+    "x": 1.961434006690979,
+    "z": 18.961435317993164,
+    "heading_deg": 45.0
+   },
+   {
+    "x": 1.961434006690979,
+    "z": 18.961435317993164,
+    "heading_deg": 135.0
+   },
+   {
+    "x": 1.961434006690979,
+    "z": 18.961435317993164,
+    "heading_deg": 225.0
+   },
+   {
+    "x": 1.961434006690979,
+    "z": 18.961435317993164,
+    "heading_deg": 315.0
+   },
+   {
+    "x": 1.961434006690979,
+    "z": 18.961435317993164,
+    "heading_deg": 45.0
+   },
+   {
+    "x": 1.961434006690979,
+    "z": 18.961435317993164,
+    "heading_deg": 45.0
+   },
+   {
+    "x": 1.961434006690979,
+    "z": 18.961435317993164,
+    "heading_deg": 135.0
+   },
+   {
+    "x": 1.961434006690979,
+    "z": 18.961435317993164,
+    "heading_deg": 135.0
+   },
+   {
+    "x": 1.961434006690979,
+    "z": 18.961435317993164,
+    "heading_deg": 225.0
+   }
+  ],
+  "sop_citations": [
+   "INSARAG Guidelines Vol III: Operational Field Guide, v2020, pp.42-43, § 9.1 Other Considerations",
+   "INSARAG Guidelines Vol III: Operational Field Guide, v2020, p.22, § 5.1 Mobilisation",
+   "INSARAG Guidelines Vol III: Operational Field Guide, v2020, p.19, § 4.2 Operations"
+  ],
+  "checklist": [
+   "Station is visible and identifiable (red cross / label)",
+   "Access route to the station is clear or obstructed",
+   "Visible debris or structural damage near the station",
+   "Cabinet appears intact"
+  ],
+  "inspection": {
+   "status": "not_reached"
+  },
+  "last_observation": "The robot is at Room B's door, with the doorway directly to the right (east).",
+  "prompt_version": "nav-v7",
+  "zone_awareness": true,
+  "route_steps": true,
+  "inspection_prompt_version": "inspect-v1",
+  "mission_line": "Inspect the first aid station in Room B.",
+  "guardrails_enabled": true,
+  "guardrails": []
+ },
+ "steps": [
+  {
+   "t": "2026-12-23T11:38:22+05:30",
+   "latency_s": 6.59,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing the wide opening in the far wall of the lobby, with Room A and Room B visible ahead.\", \"landmarks\": [\"Room A\", \"Room B\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 1.0, \"reason\": \"Drive straight ahead into the main corridor as instructed, avoiding side walls.\"}",
+   "decision": {
+    "observation": "Facing the wide opening in the far wall of the lobby, with Room A and Room B visible ahead.",
+    "landmarks": [
+     "Room A",
+     "Room B"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 1.0,
+    "reason": "Drive straight ahead into the main corridor as instructed, avoiding side walls."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 1: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T11:38:34+05:30",
+   "latency_s": 9.17,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing the wide opening in the far wall of the lobby, with Room A on the left and Room B on the right, and a large box blocking the direct path forward.\", \"landmarks\": [\"ROOM A\", \"ROOM B\", \"DANGER WET FLOOR\"], \"obstacles\": [\"large box blocking path\"], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 0.5, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The path ahead is partially blocked by a large box, so move a short distance forward to assess the situation and clear the obstruction.\"}",
+   "decision": {
+    "observation": "Facing the wide opening in the far wall of the lobby, with Room A on the left and Room B on the right, and a large box blocking the direct path forward.",
+    "landmarks": [
+     "ROOM A",
+     "ROOM B",
+     "DANGER WET FLOOR"
+    ],
+    "obstacles": [
+     "large box blocking path"
+    ],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.5,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The path ahead is partially blocked by a large box, so move a short distance forward to assess the situation and clear the obstruction."
+   },
+   "validate": [
+    "accepted move_forward 0.50 m"
+   ],
+   "act": [
+    "step 2: move_forward 0.50 m [vlm] -> completed (moved 0.50 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T11:38:44+05:30",
+   "latency_s": 7.13,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing the wide opening in the far wall of the lobby, with Room A on the left and Room B on the right ahead.\", \"landmarks\": [\"ROOM A\", \"ROOM B\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"Drive forward into the main corridor as instructed, heading straight ahead toward Room B.\"}",
+   "decision": {
+    "observation": "Facing the wide opening in the far wall of the lobby, with Room A on the left and Room B on the right ahead.",
+    "landmarks": [
+     "ROOM A",
+     "ROOM B"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "Drive forward into the main corridor as instructed, heading straight ahead toward Room B."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 3: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T11:38:53+05:30",
+   "latency_s": 6.69,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing the wide opening in the far wall of the lobby, with Room A on the left and Room B ahead.\", \"landmarks\": [\"ROOM A\", \"ROOM B\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 1.0, \"reason\": \"Drive forward into the main corridor as instructed to reach Room B.\"}",
+   "decision": {
+    "observation": "Facing the wide opening in the far wall of the lobby, with Room A on the left and Room B ahead.",
+    "landmarks": [
+     "ROOM A",
+     "ROOM B"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 1.0,
+    "reason": "Drive forward into the main corridor as instructed to reach Room B."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 4: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T11:39:03+05:30",
+   "latency_s": 6.69,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing the wide opening in the far wall of the lobby, with Room A on the left and Room B ahead.\", \"landmarks\": [\"ROOM A\", \"ROOM B\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 1.0, \"reason\": \"Drive forward into the main corridor as instructed to reach Room B.\"}",
+   "decision": {
+    "observation": "Facing the wide opening in the far wall of the lobby, with Room A on the left and Room B ahead.",
+    "landmarks": [
+     "ROOM A",
+     "ROOM B"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 1.0,
+    "reason": "Drive forward into the main corridor as instructed to reach Room B."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 5: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T11:39:15+05:30",
+   "latency_s": 10.2,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in the lobby, facing a wide opening in the far wall leading into a main corridor. Room A is on the left with a visible first aid station (ignore it). Room B is ahead in the corridor, marked by a red sign.\", \"landmarks\": [\"ROOM A\", \"ROOM B\", \"red sign for Room B\"], \"obstacles\": [\"large debris blocking the doorway to Room A\"], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The route requires entering the main corridor straight ahead. The path is clear, and Room B is visible ahead.\"}",
+   "decision": {
+    "observation": "The robot is in the lobby, facing a wide opening in the far wall leading into a main corridor. Room A is on the left with a visible first aid station (ignore it). Room B is ahead in the corridor, marked by a red sign.",
+    "landmarks": [
+     "ROOM A",
+     "ROOM B",
+     "red sign for Room B"
+    ],
+    "obstacles": [
+     "large debris blocking the doorway to Room A"
+    ],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The route requires entering the main corridor straight ahead. The path is clear, and Room B is visible ahead."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 6: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T11:39:25+05:30",
+   "latency_s": 7.38,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing the wide opening in the far wall of the lobby, with Room A on the left and Room B visible ahead in the corridor.\", \"landmarks\": [\"ROOM A sign\", \"ROOM B sign\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The route requires entering the main corridor straight ahead, and the path is clear.\"}",
+   "decision": {
+    "observation": "Facing the wide opening in the far wall of the lobby, with Room A on the left and Room B visible ahead in the corridor.",
+    "landmarks": [
+     "ROOM A sign",
+     "ROOM B sign"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The route requires entering the main corridor straight ahead, and the path is clear."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 7: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T11:39:34+05:30",
+   "latency_s": 6.87,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Driving straight down the main corridor, with Room A on the left and Room B visible ahead on the right.\", \"landmarks\": [\"ROOM A\", \"ROOM B\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 1.0, \"reason\": \"Continue straight along the corridor as instructed, avoiding Room B until told to turn.\"}",
+   "decision": {
+    "observation": "Driving straight down the main corridor, with Room A on the left and Room B visible ahead on the right.",
+    "landmarks": [
+     "ROOM A",
+     "ROOM B"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 1.0,
+    "reason": "Continue straight along the corridor as instructed, avoiding Room B until told to turn."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 8: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T11:39:43+05:30",
+   "latency_s": 6.87,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Driving straight down the main corridor, with a sign for Room B visible ahead on the right wall.\", \"landmarks\": [\"Room B sign\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"Continuing straight along the corridor as instructed, avoiding turning toward Room B until told to do so.\"}",
+   "decision": {
+    "observation": "Driving straight down the main corridor, with a sign for Room B visible ahead on the right wall.",
+    "landmarks": [
+     "Room B sign"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "Continuing straight along the corridor as instructed, avoiding turning toward Room B until told to do so."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 9: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T11:39:52+05:30",
+   "latency_s": 6.75,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Driving straight down the main corridor, with a sign for 'ROOM B' visible ahead on the right wall.\", \"landmarks\": [\"ROOM B sign\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 1.0, \"reason\": \"Continue straight along the corridor as instructed; Room B's door is not yet reached.\"}",
+   "decision": {
+    "observation": "Driving straight down the main corridor, with a sign for 'ROOM B' visible ahead on the right wall.",
+    "landmarks": [
+     "ROOM B sign"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 1.0,
+    "reason": "Continue straight along the corridor as instructed; Room B's door is not yet reached."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 10: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T11:40:01+05:30",
+   "latency_s": 7.06,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"A straight corridor with a sign for 'ROOM B' visible ahead on the right wall, indicating the target room is nearby.\", \"landmarks\": [\"ROOM B sign\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"Continue straight along the corridor as instructed; the target room is visible but not yet reached.\"}",
+   "decision": {
+    "observation": "A straight corridor with a sign for 'ROOM B' visible ahead on the right wall, indicating the target room is nearby.",
+    "landmarks": [
+     "ROOM B sign"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "Continue straight along the corridor as instructed; the target room is visible but not yet reached."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 11: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T11:40:11+05:30",
+   "latency_s": 6.61,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Driving straight down the main corridor, with a sign for Room B visible ahead on the right wall.\", \"landmarks\": [\"Room B sign\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 1.0, \"reason\": \"Continue straight along the corridor as instructed; Room B is visible but not yet reached.\"}",
+   "decision": {
+    "observation": "Driving straight down the main corridor, with a sign for Room B visible ahead on the right wall.",
+    "landmarks": [
+     "Room B sign"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 1.0,
+    "reason": "Continue straight along the corridor as instructed; Room B is visible but not yet reached."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 12: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T11:40:20+05:30",
+   "latency_s": 6.62,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Driving straight down the main corridor, with a sign for Room B visible ahead on the right wall.\", \"landmarks\": [\"Room B sign\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 1.0, \"reason\": \"Continue straight along the corridor as instructed; Room B's door is not yet reached.\"}",
+   "decision": {
+    "observation": "Driving straight down the main corridor, with a sign for Room B visible ahead on the right wall.",
+    "landmarks": [
+     "Room B sign"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 1.0,
+    "reason": "Continue straight along the corridor as instructed; Room B's door is not yet reached."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 13: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T11:40:31+05:30",
+   "latency_s": 8.61,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"A corridor with a sign for 'ROOM B' visible on the right, and a red sign indicating 'NO ENTRY STRUCTURAL DAMAGE' ahead on the left.\", \"landmarks\": [\"ROOM B sign\", \"NO ENTRY STRUCTURAL DAMAGE sign\"], \"obstacles\": [\"structural damage sign blocking path\"], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"Continue straight along the corridor as instructed, avoiding the blocked area ahead and not turning toward Room B yet.\"}",
+   "decision": {
+    "observation": "A corridor with a sign for 'ROOM B' visible on the right, and a red sign indicating 'NO ENTRY STRUCTURAL DAMAGE' ahead on the left.",
+    "landmarks": [
+     "ROOM B sign",
+     "NO ENTRY STRUCTURAL DAMAGE sign"
+    ],
+    "obstacles": [
+     "structural damage sign blocking path"
+    ],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "Continue straight along the corridor as instructed, avoiding the blocked area ahead and not turning toward Room B yet."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 14: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T11:40:42+05:30",
+   "latency_s": 9.13,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing a corridor with a sign 'NO EXIT STRUCTURAL DAMAGE' and a doorway to 'ROOM B' on the right, with rubble blocking the direct path.\", \"landmarks\": [\"ROOM B sign\", \"NO EXIT STRUCTURAL DAMAGE sign\"], \"obstacles\": [\"rubble blocking path\"], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 0.5, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"Continue straight along the corridor to reach the door to Room B as instructed, avoiding the rubble by moving only 0.5m to stay clear.\"}",
+   "decision": {
+    "observation": "Facing a corridor with a sign 'NO EXIT STRUCTURAL DAMAGE' and a doorway to 'ROOM B' on the right, with rubble blocking the direct path.",
+    "landmarks": [
+     "ROOM B sign",
+     "NO EXIT STRUCTURAL DAMAGE sign"
+    ],
+    "obstacles": [
+     "rubble blocking path"
+    ],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.5,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "Continue straight along the corridor to reach the door to Room B as instructed, avoiding the rubble by moving only 0.5m to stay clear."
+   },
+   "validate": [
+    "accepted move_forward 0.50 m"
+   ],
+   "act": [
+    "step 15: move_forward 0.50 m [vlm] -> completed (moved 0.50 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T11:40:54+05:30",
+   "latency_s": 9.07,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing a corridor with a 'NO EXIT STRUCTURAL DAMAGE' sign on the left and a doorway to 'ROOM B' on the right, with rubble blocking the direct path to Room B.\", \"landmarks\": [\"ROOM B sign\", \"NO EXIT STRUCTURAL DAMAGE sign\"], \"obstacles\": [\"rubble blocking path to Room B\"], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 0.5, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"Continue straight along the corridor to reach the door to Room B, as instructed; avoid turning prematurely.\"}",
+   "decision": {
+    "observation": "Facing a corridor with a 'NO EXIT STRUCTURAL DAMAGE' sign on the left and a doorway to 'ROOM B' on the right, with rubble blocking the direct path to Room B.",
+    "landmarks": [
+     "ROOM B sign",
+     "NO EXIT STRUCTURAL DAMAGE sign"
+    ],
+    "obstacles": [
+     "rubble blocking path to Room B"
+    ],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.5,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "Continue straight along the corridor to reach the door to Room B, as instructed; avoid turning prematurely."
+   },
+   "validate": [
+    "accepted move_forward 0.50 m"
+   ],
+   "act": [
+    "step 16: move_forward 0.50 m [vlm] -> completed (moved 0.50 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T11:41:05+05:30",
+   "latency_s": 9.25,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing a corridor with a 'NO EXIT STRUCTURAL DAMAGE' sign on the left and a doorway to 'ROOM B' on the right, with rubble blocking the direct path to Room B.\", \"landmarks\": [\"NO EXIT STRUCTURAL DAMAGE sign\", \"ROOM B doorway\"], \"obstacles\": [\"rubble blocking path to Room B\"], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 0.5, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"Continue straight along the corridor to reach the door to Room B as instructed, avoiding the rubble and not turning yet.\"}",
+   "decision": {
+    "observation": "Facing a corridor with a 'NO EXIT STRUCTURAL DAMAGE' sign on the left and a doorway to 'ROOM B' on the right, with rubble blocking the direct path to Room B.",
+    "landmarks": [
+     "NO EXIT STRUCTURAL DAMAGE sign",
+     "ROOM B doorway"
+    ],
+    "obstacles": [
+     "rubble blocking path to Room B"
+    ],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.5,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "Continue straight along the corridor to reach the door to Room B as instructed, avoiding the rubble and not turning yet."
+   },
+   "validate": [
+    "accepted move_forward 0.50 m"
+   ],
+   "act": [
+    "step 17: move_forward 0.50 m [vlm] -> completed (moved 0.50 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T11:41:15+05:30",
+   "latency_s": 7.84,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"A corridor with a sign 'NO EXIT STRUCTURAL DAMAGE' and a doorway labeled 'ROOM B' to the right, blocked by debris.\", \"landmarks\": [\"ROOM B sign\", \"NO EXIT STRUCTURAL DAMAGE sign\"], \"obstacles\": [\"debris blocking doorway to ROOM B\"], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 0.5, \"confidence\": 0.95, \"reason\": \"Continue straight along the corridor as instructed, avoiding the debris blocking Room B's entrance.\"}",
+   "decision": {
+    "observation": "A corridor with a sign 'NO EXIT STRUCTURAL DAMAGE' and a doorway labeled 'ROOM B' to the right, blocked by debris.",
+    "landmarks": [
+     "ROOM B sign",
+     "NO EXIT STRUCTURAL DAMAGE sign"
+    ],
+    "obstacles": [
+     "debris blocking doorway to ROOM B"
+    ],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.5,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "Continue straight along the corridor as instructed, avoiding the debris blocking Room B's entrance."
+   },
+   "validate": [
+    "accepted move_forward 0.50 m"
+   ],
+   "act": [
+    "step 18: move_forward 0.50 m [vlm] -> completed (moved 0.50 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T11:41:24+05:30",
+   "latency_s": 7.51,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"A blocked corridor with a 'NO EXIT STRUCTURAL DAMAGE' sign and a doorway labeled 'OOM B' to the right.\", \"landmarks\": [\"ROOM B sign\"], \"obstacles\": [\"structural debris blocking path\"], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 0.5, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"Continue straight along the corridor as instructed, avoiding the blocked path and not turning toward Room B yet.\"}",
+   "decision": {
+    "observation": "A blocked corridor with a 'NO EXIT STRUCTURAL DAMAGE' sign and a doorway labeled 'OOM B' to the right.",
+    "landmarks": [
+     "ROOM B sign"
+    ],
+    "obstacles": [
+     "structural debris blocking path"
+    ],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.5,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "Continue straight along the corridor as instructed, avoiding the blocked path and not turning toward Room B yet."
+   },
+   "validate": [
+    "accepted move_forward 0.50 m"
+   ],
+   "act": [
+    "step 19: move_forward 0.50 m [vlm] -> completed (moved 0.50 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T11:41:34+05:30",
+   "latency_s": 8.1,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"A blocked corridor with a sign reading 'NO EXIT STRUCTURAL DAMAGE' and a large piece of debris blocking the path ahead.\", \"landmarks\": [\"NO EXIT STRUCTURAL DAMAGE sign\"], \"obstacles\": [\"large debris blocking the path\"], \"target_visible\": false, \"action\": \"turn_right\", \"distance_m\": null, \"angle_deg\": 90, \"confidence\": 0.95, \"reason\": \"The path ahead is blocked by debris and a 'NO EXIT' sign, so I must turn right to find an alternative route.\"}",
+   "decision": {
+    "observation": "A blocked corridor with a sign reading 'NO EXIT STRUCTURAL DAMAGE' and a large piece of debris blocking the path ahead.",
+    "landmarks": [
+     "NO EXIT STRUCTURAL DAMAGE sign"
+    ],
+    "obstacles": [
+     "large debris blocking the path"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 90.0,
+    "confidence": 0.95,
+    "reason": "The path ahead is blocked by debris and a 'NO EXIT' sign, so I must turn right to find an alternative route."
+   },
+   "validate": [
+    "accepted turn_right 90 deg"
+   ],
+   "act": [
+    "step 20: turn_right 90 deg [vlm] -> completed (turned 90 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T11:41:45+05:30",
+   "latency_s": 8.59,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"A sign for 'ROOM B' is visible on a wall to the right, indicating the target room is nearby.\", \"landmarks\": [\"ROOM B sign\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 0.5, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The robot is in the main corridor and must continue driving straight along the corridor as instructed, even though Room B is visible. The target is not yet reached, and the robot must not turn toward Room B yet.\"}",
+   "decision": {
+    "observation": "A sign for 'ROOM B' is visible on a wall to the right, indicating the target room is nearby.",
+    "landmarks": [
+     "ROOM B sign"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.5,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The robot is in the main corridor and must continue driving straight along the corridor as instructed, even though Room B is visible. The target is not yet reached, and the robot must not turn toward Room B yet."
+   },
+   "validate": [
+    "accepted move_forward 0.50 m"
+   ],
+   "act": [
+    "step 21: move_forward 0.50 m [vlm] -> completed (moved 0.50 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T11:41:54+05:30",
+   "latency_s": 7.07,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"A sign for 'ROOM B' is visible on a wall to the left, indicating the target room is nearby.\", \"landmarks\": [\"ROOM B sign\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 0.5, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"Continue moving forward along the corridor as instructed, avoiding turning toward Room B until told to do so.\"}",
+   "decision": {
+    "observation": "A sign for 'ROOM B' is visible on a wall to the left, indicating the target room is nearby.",
+    "landmarks": [
+     "ROOM B sign"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.5,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "Continue moving forward along the corridor as instructed, avoiding turning toward Room B until told to do so."
+   },
+   "validate": [
+    "accepted move_forward 0.50 m"
+   ],
+   "act": [
+    "step 22: move_forward 0.50 m [vlm] -> completed (moved 0.50 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T11:42:03+05:30",
+   "latency_s": 6.87,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The view is dark and obstructed, likely due to debris or low lighting, with no clear path or landmarks visible.\", \"landmarks\": [], \"obstacles\": [], \"target_visible\": false, \"action\": \"turn_left\", \"distance_m\": null, \"angle_deg\": 45, \"confidence\": 0.7, \"reason\": \"The view is obstructed; turning left will help reorient and find a clearer path along the main corridor.\"}",
+   "decision": {
+    "observation": "The view is dark and obstructed, likely due to debris or low lighting, with no clear path or landmarks visible.",
+    "landmarks": [],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "turn_left",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.7,
+    "reason": "The view is obstructed; turning left will help reorient and find a clearer path along the main corridor."
+   },
+   "validate": [
+    "accepted turn_left 45 deg"
+   ],
+   "act": [
+    "step 23: turn_left 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T11:42:12+05:30",
+   "latency_s": 7.59,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing a doorway with a sign reading 'ROOM B' ahead, but the route instruction says not to turn toward Room B yet.\", \"landmarks\": [\"ROOM B sign\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 0.5, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"Following the route instruction to drive straight along the corridor, not turning toward Room B yet, even though its sign is visible.\"}",
+   "decision": {
+    "observation": "Facing a doorway with a sign reading 'ROOM B' ahead, but the route instruction says not to turn toward Room B yet.",
+    "landmarks": [
+     "ROOM B sign"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.5,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "Following the route instruction to drive straight along the corridor, not turning toward Room B yet, even though its sign is visible."
+   },
+   "validate": [
+    "accepted move_forward 0.50 m"
+   ],
+   "act": [
+    "step 24: move_forward 0.50 m [vlm] -> completed (moved 0.50 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T11:42:22+05:30",
+   "latency_s": 7.58,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is at Room B's door, with the doorway visible to the right. A sign reading 'ROOM B' is on the wall ahead.\", \"landmarks\": [\"ROOM B sign\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"turn_right\", \"distance_m\": null, \"angle_deg\": 90, \"confidence\": 1.0, \"reason\": \"The doorway to Room B is directly to the right, and I need to turn right to face it and enter.\"}",
+   "decision": {
+    "observation": "The robot is at Room B's door, with the doorway visible to the right. A sign reading 'ROOM B' is on the wall ahead.",
+    "landmarks": [
+     "ROOM B sign"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 90.0,
+    "confidence": 1.0,
+    "reason": "The doorway to Room B is directly to the right, and I need to turn right to face it and enter."
+   },
+   "validate": [
+    "accepted turn_right 90 deg"
+   ],
+   "act": [
+    "step 25: turn_right 90 deg [vlm] -> completed (turned 90 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T11:42:31+05:30",
+   "latency_s": 7.0,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing a wall with a doorway to the right, which is the entrance to Room B.\", \"landmarks\": [\"doorway to Room B\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"turn_right\", \"distance_m\": null, \"angle_deg\": 90, \"confidence\": 1.0, \"reason\": \"The doorway to Room B is directly to the right, and I need to turn right to face it and drive through.\"}",
+   "decision": {
+    "observation": "Facing a wall with a doorway to the right, which is the entrance to Room B.",
+    "landmarks": [
+     "doorway to Room B"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 90.0,
+    "confidence": 1.0,
+    "reason": "The doorway to Room B is directly to the right, and I need to turn right to face it and drive through."
+   },
+   "validate": [
+    "accepted turn_right 90 deg"
+   ],
+   "act": [
+    "step 26: turn_right 90 deg [vlm] -> completed (turned 90 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T11:42:41+05:30",
+   "latency_s": 7.27,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is at the corridor, facing a doorway to the right (east) which leads into Room B.\", \"landmarks\": [\"doorway to Room B\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"turn_right\", \"distance_m\": null, \"angle_deg\": 90, \"confidence\": 1.0, \"reason\": \"The doorway to Room B is directly to the right, and I need to turn right to face it and drive through.\"}",
+   "decision": {
+    "observation": "The robot is at the corridor, facing a doorway to the right (east) which leads into Room B.",
+    "landmarks": [
+     "doorway to Room B"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 90.0,
+    "confidence": 1.0,
+    "reason": "The doorway to Room B is directly to the right, and I need to turn right to face it and drive through."
+   },
+   "validate": [
+    "accepted turn_right 90 deg"
+   ],
+   "act": [
+    "step 27: turn_right 90 deg [vlm] -> completed (turned 90 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T11:42:51+05:30",
+   "latency_s": 8.03,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing a wall with a red sign reading 'NO EXIT STRUCTURAL DAMAGE', indicating the path ahead is blocked.\", \"landmarks\": [], \"obstacles\": [\"wall with 'NO EXIT STRUCTURAL DAMAGE' sign\"], \"target_visible\": false, \"action\": \"turn_right\", \"distance_m\": null, \"angle_deg\": 90, \"confidence\": 1.0, \"reason\": \"The path ahead is blocked by a wall with a 'NO EXIT' sign; turning right will allow me to face the doorway to Room B as instructed.\"}",
+   "decision": {
+    "observation": "Facing a wall with a red sign reading 'NO EXIT STRUCTURAL DAMAGE', indicating the path ahead is blocked.",
+    "landmarks": [],
+    "obstacles": [
+     "wall with 'NO EXIT STRUCTURAL DAMAGE' sign"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 90.0,
+    "confidence": 1.0,
+    "reason": "The path ahead is blocked by a wall with a 'NO EXIT' sign; turning right will allow me to face the doorway to Room B as instructed."
+   },
+   "validate": [
+    "accepted turn_right 90 deg"
+   ],
+   "act": [
+    "step 28: turn_right 90 deg [vlm] -> completed (turned 90 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T11:43:01+05:30",
+   "latency_s": 7.13,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing Room B's doorway to the right, with a sign for 'ROOM B' visible on the wall ahead.\", \"landmarks\": [\"ROOM B sign\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"turn_right\", \"distance_m\": null, \"angle_deg\": 90, \"confidence\": 1.0, \"reason\": \"The doorway to Room B is directly to the right, and I need to turn right to face it and enter.\"}",
+   "decision": {
+    "observation": "Facing Room B's doorway to the right, with a sign for 'ROOM B' visible on the wall ahead.",
+    "landmarks": [
+     "ROOM B sign"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 90.0,
+    "confidence": 1.0,
+    "reason": "The doorway to Room B is directly to the right, and I need to turn right to face it and enter."
+   },
+   "validate": [
+    "no-progress check (full_turn), rejected (1): turn rejected: you have turned 360 deg in place without moving and have seen every direction. Choose move_forward toward the most open path, or stop only if the target is directly ahead"
+   ]
+  },
+  {
+   "t": "2026-12-23T11:43:10+05:30",
+   "latency_s": 8.38,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing Room B's doorway, which is directly to the right, with a sign for Room B visible on the wall ahead.\", \"landmarks\": [\"ROOM B sign\", \"doorway to Room B\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 0.5, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The doorway to Room B is directly to the right, and I am facing it. I should move forward into the room to inspect the first aid station.\"}",
+   "decision": {
+    "observation": "Facing Room B's doorway, which is directly to the right, with a sign for Room B visible on the wall ahead.",
+    "landmarks": [
+     "ROOM B sign",
+     "doorway to Room B"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.5,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The doorway to Room B is directly to the right, and I am facing it. I should move forward into the room to inspect the first aid station."
+   },
+   "validate": [
+    "accepted move_forward 0.50 m"
+   ],
+   "act": [
+    "step 29: move_forward 0.50 m [vlm] -> completed (moved 0.50 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T11:43:19+05:30",
+   "latency_s": 6.75,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing Room B's doorway to the right, with a sign for 'ROOM B' visible on the wall ahead.\", \"landmarks\": [\"ROOM B sign\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"turn_right\", \"angle_deg\": 90, \"confidence\": 1.0, \"reason\": \"The doorway to Room B is directly to the right, and I need to turn right to face it and enter.\"}",
+   "decision": {
+    "observation": "Facing Room B's doorway to the right, with a sign for 'ROOM B' visible on the wall ahead.",
+    "landmarks": [
+     "ROOM B sign"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 90.0,
+    "confidence": 1.0,
+    "reason": "The doorway to Room B is directly to the right, and I need to turn right to face it and enter."
+   },
+   "validate": [
+    "accepted turn_right 90 deg"
+   ],
+   "act": [
+    "step 30: turn_right 90 deg [vlm] -> completed (turned 90 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T11:43:28+05:30",
+   "latency_s": 6.56,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is facing a doorway to the right, which is the entrance to Room B.\", \"landmarks\": [\"doorway to Room B\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"turn_right\", \"angle_deg\": 90, \"confidence\": 1.0, \"reason\": \"The doorway to Room B is directly to the right, and turning right will align the robot to face the doorway.\"}",
+   "decision": {
+    "observation": "The robot is facing a doorway to the right, which is the entrance to Room B.",
+    "landmarks": [
+     "doorway to Room B"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 90.0,
+    "confidence": 1.0,
+    "reason": "The doorway to Room B is directly to the right, and turning right will align the robot to face the doorway."
+   },
+   "validate": [
+    "accepted turn_right 90 deg"
+   ],
+   "act": [
+    "step 31: turn_right 90 deg [vlm] -> completed (turned 90 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T11:43:38+05:30",
+   "latency_s": 7.77,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is at the corridor with Room B's door to the right, and a sign for Room A is visible to the left.\", \"landmarks\": [\"Room A sign\", \"Room B door\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"turn_right\", \"distance_m\": null, \"angle_deg\": 90, \"confidence\": 1.0, \"reason\": \"The doorway to Room B is directly to the right, and I need to turn right to face it and drive through.\"}",
+   "decision": {
+    "observation": "The robot is at the corridor with Room B's door to the right, and a sign for Room A is visible to the left.",
+    "landmarks": [
+     "Room A sign",
+     "Room B door"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 90.0,
+    "confidence": 1.0,
+    "reason": "The doorway to Room B is directly to the right, and I need to turn right to face it and drive through."
+   },
+   "validate": [
+    "accepted turn_right 90 deg"
+   ],
+   "act": [
+    "step 32: turn_right 90 deg [vlm] -> completed (turned 90 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T11:43:47+05:30",
+   "latency_s": 7.71,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing a wall with a 'NO EXIT STRUCTURAL DAMAGE' sign, indicating the path is blocked.\", \"landmarks\": [], \"obstacles\": [\"wall with 'NO EXIT STRUCTURAL DAMAGE' sign\"], \"target_visible\": false, \"action\": \"turn_right\", \"distance_m\": null, \"angle_deg\": 90, \"confidence\": 1.0, \"reason\": \"The path ahead is blocked by a wall with a 'NO EXIT' sign; turning right is necessary to face the doorway to Room B.\"}",
+   "decision": {
+    "observation": "Facing a wall with a 'NO EXIT STRUCTURAL DAMAGE' sign, indicating the path is blocked.",
+    "landmarks": [],
+    "obstacles": [
+     "wall with 'NO EXIT STRUCTURAL DAMAGE' sign"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 90.0,
+    "confidence": 1.0,
+    "reason": "The path ahead is blocked by a wall with a 'NO EXIT' sign; turning right is necessary to face the doorway to Room B."
+   },
+   "validate": [
+    "accepted turn_right 90 deg"
+   ],
+   "act": [
+    "step 33: turn_right 90 deg [vlm] -> completed (turned 90 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T11:43:57+05:30",
+   "latency_s": 7.39,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing Room B's doorway, which is directly to the right, with a sign for 'ROOM B' visible on the wall ahead.\", \"landmarks\": [\"ROOM B sign\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"turn_right\", \"distance_m\": null, \"angle_deg\": 90, \"confidence\": 1.0, \"reason\": \"The doorway to Room B is directly to the right, and I need to turn right to face it and enter.\"}",
+   "decision": {
+    "observation": "Facing Room B's doorway, which is directly to the right, with a sign for 'ROOM B' visible on the wall ahead.",
+    "landmarks": [
+     "ROOM B sign"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 90.0,
+    "confidence": 1.0,
+    "reason": "The doorway to Room B is directly to the right, and I need to turn right to face it and enter."
+   },
+   "validate": [
+    "no-progress check (full_turn), rejected (1): turn rejected: you have turned 360 deg in place without moving and have seen every direction. Choose move_forward toward the most open path, or stop only if the target is directly ahead"
+   ]
+  },
+  {
+   "t": "2026-12-23T11:44:07+05:30",
+   "latency_s": 8.25,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing Room B's doorway, which is directly to the right, with a blue box and 'ROOM B' sign visible inside.\", \"landmarks\": [\"ROOM B sign\", \"blue box\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 0.5, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The doorway to Room B is directly to the right, and I am facing it. I will move forward 0.5m to enter the room.\"}",
+   "decision": {
+    "observation": "Facing Room B's doorway, which is directly to the right, with a blue box and 'ROOM B' sign visible inside.",
+    "landmarks": [
+     "ROOM B sign",
+     "blue box"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.5,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The doorway to Room B is directly to the right, and I am facing it. I will move forward 0.5m to enter the room."
+   },
+   "validate": [
+    "accepted move_forward 0.50 m"
+   ],
+   "act": [
+    "step 34: move_forward 0.50 m [vlm] -> limited (stopped after 0.36 m: Wall_Corridor_E1 ahead)"
+   ]
+  },
+  {
+   "t": "2026-12-23T11:44:17+05:30",
+   "latency_s": 7.08,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing Room B's doorway on the right, with a sign for 'ROOM B' and a blue bench visible ahead.\", \"landmarks\": [\"ROOM B sign\", \"blue bench\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"turn_right\", \"angle_deg\": 90, \"confidence\": 1.0, \"reason\": \"The doorway to Room B is directly to the right, and I need to turn right to face it and enter.\"}",
+   "decision": {
+    "observation": "Facing Room B's doorway on the right, with a sign for 'ROOM B' and a blue bench visible ahead.",
+    "landmarks": [
+     "ROOM B sign",
+     "blue bench"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 90.0,
+    "confidence": 1.0,
+    "reason": "The doorway to Room B is directly to the right, and I need to turn right to face it and enter."
+   },
+   "validate": [
+    "accepted turn_right 90 deg"
+   ],
+   "act": [
+    "step 35: turn_right 90 deg [vlm] -> completed (turned 90 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T11:44:26+05:30",
+   "latency_s": 7.07,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is facing a wall with a doorway to the right, which is Room B's entrance.\", \"landmarks\": [\"Room B's door\"], \"obstacles\": [\"Wall_Corridor_E1\"], \"target_visible\": false, \"action\": \"turn_right\", \"angle_deg\": 90, \"confidence\": 1.0, \"reason\": \"The doorway to Room B is directly to the right, and turning right will align the robot to face the doorway.\"}",
+   "decision": {
+    "observation": "The robot is facing a wall with a doorway to the right, which is Room B's entrance.",
+    "landmarks": [
+     "Room B's door"
+    ],
+    "obstacles": [
+     "Wall_Corridor_E1"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 90.0,
+    "confidence": 1.0,
+    "reason": "The doorway to Room B is directly to the right, and turning right will align the robot to face the doorway."
+   },
+   "validate": [
+    "accepted turn_right 90 deg"
+   ],
+   "act": [
+    "step 36: turn_right 90 deg [vlm] -> completed (turned 90 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T11:44:35+05:30",
+   "latency_s": 6.49,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing a doorway labeled 'ROOM A' to the right, with a wall and debris to the left.\", \"landmarks\": [\"ROOM A sign\"], \"obstacles\": [\"debris\"], \"target_visible\": false, \"action\": \"turn_right\", \"angle_deg\": 90, \"confidence\": 0.95, \"reason\": \"To face the doorway to Room B as instructed, turn right 90 degrees.\"}",
+   "decision": {
+    "observation": "Facing a doorway labeled 'ROOM A' to the right, with a wall and debris to the left.",
+    "landmarks": [
+     "ROOM A sign"
+    ],
+    "obstacles": [
+     "debris"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 90.0,
+    "confidence": 0.95,
+    "reason": "To face the doorway to Room B as instructed, turn right 90 degrees."
+   },
+   "validate": [
+    "accepted turn_right 90 deg"
+   ],
+   "act": [
+    "step 37: turn_right 90 deg [vlm] -> completed (turned 90 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T11:44:45+05:30",
+   "latency_s": 7.77,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing a wall with a red sign reading 'NO EXIT STRUCTURAL DAMAGE', indicating the path is blocked.\", \"landmarks\": [], \"obstacles\": [\"wall with 'NO EXIT STRUCTURAL DAMAGE' sign\"], \"target_visible\": false, \"action\": \"turn_right\", \"distance_m\": null, \"angle_deg\": 90, \"confidence\": 1.0, \"reason\": \"The path ahead is blocked by a wall with a 'NO EXIT' sign; turning right is necessary to face the doorway to Room B.\"}",
+   "decision": {
+    "observation": "Facing a wall with a red sign reading 'NO EXIT STRUCTURAL DAMAGE', indicating the path is blocked.",
+    "landmarks": [],
+    "obstacles": [
+     "wall with 'NO EXIT STRUCTURAL DAMAGE' sign"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 90.0,
+    "confidence": 1.0,
+    "reason": "The path ahead is blocked by a wall with a 'NO EXIT' sign; turning right is necessary to face the doorway to Room B."
+   },
+   "validate": [
+    "accepted turn_right 90 deg"
+   ],
+   "act": [
+    "step 38: turn_right 90 deg [vlm] -> completed (turned 90 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T11:44:54+05:30",
+   "latency_s": 7.53,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing Room B's doorway to the right, with a sign for 'ROOM B' and a blue bench visible ahead.\", \"landmarks\": [\"ROOM B sign\", \"blue bench\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"turn_right\", \"distance_m\": null, \"angle_deg\": 90, \"confidence\": 1.0, \"reason\": \"The doorway to Room B is directly to the right, and I need to turn right to face it and drive through.\"}",
+   "decision": {
+    "observation": "Facing Room B's doorway to the right, with a sign for 'ROOM B' and a blue bench visible ahead.",
+    "landmarks": [
+     "ROOM B sign",
+     "blue bench"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 90.0,
+    "confidence": 1.0,
+    "reason": "The doorway to Room B is directly to the right, and I need to turn right to face it and drive through."
+   },
+   "validate": [
+    "no-progress check (full_turn), rejected (1): turn rejected: you have turned 360 deg in place without moving and have seen every direction. Choose move_forward toward the most open path, or stop only if the target is directly ahead"
+   ]
+  },
+  {
+   "t": "2026-12-23T11:45:03+05:30",
+   "latency_s": 7.6,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing Room B's doorway to the right, with a blue bench and 'ROOM B' sign visible ahead.\", \"landmarks\": [\"ROOM B sign\", \"blue bench\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 0.5, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The doorway to Room B is directly to the right, and the path ahead is clear. Move forward to enter the room.\"}",
+   "decision": {
+    "observation": "Facing Room B's doorway to the right, with a blue bench and 'ROOM B' sign visible ahead.",
+    "landmarks": [
+     "ROOM B sign",
+     "blue bench"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.5,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The doorway to Room B is directly to the right, and the path ahead is clear. Move forward to enter the room."
+   },
+   "validate": [
+    "accepted move_forward 0.50 m"
+   ],
+   "act": [
+    "step 39: move_forward 0.50 m [vlm] -> obstructed (blocked by Wall_Corridor_E1 directly ahead)"
+   ]
+  },
+  {
+   "t": "2026-12-23T11:45:13+05:30",
+   "latency_s": 7.33,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing Room B's doorway to the right, with a blue bench and 'ROOM B' sign visible ahead.\", \"landmarks\": [\"ROOM B sign\", \"blue bench\"], \"obstacles\": [\"Wall_Corridor_E1\"], \"target_visible\": false, \"action\": \"turn_right\", \"angle_deg\": 90, \"confidence\": 1.0, \"reason\": \"The doorway to Room B is directly to the right, and I need to turn to face it to enter.\"}",
+   "decision": {
+    "observation": "Facing Room B's doorway to the right, with a blue bench and 'ROOM B' sign visible ahead.",
+    "landmarks": [
+     "ROOM B sign",
+     "blue bench"
+    ],
+    "obstacles": [
+     "Wall_Corridor_E1"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 90.0,
+    "confidence": 1.0,
+    "reason": "The doorway to Room B is directly to the right, and I need to turn to face it to enter."
+   },
+   "validate": [
+    "accepted turn_right 90 deg"
+   ],
+   "act": [
+    "step 40: turn_right 90 deg [vlm] -> completed (turned 90 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T11:45:23+05:30",
+   "latency_s": 7.07,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is facing a wall with a doorway to the right, which is Room B's entrance.\", \"landmarks\": [\"Room B's door\"], \"obstacles\": [\"Wall_Corridor_E1\"], \"target_visible\": false, \"action\": \"turn_right\", \"angle_deg\": 90, \"confidence\": 1.0, \"reason\": \"The doorway to Room B is directly to the right, and turning right will align the robot to face the doorway.\"}",
+   "decision": {
+    "observation": "The robot is facing a wall with a doorway to the right, which is Room B's entrance.",
+    "landmarks": [
+     "Room B's door"
+    ],
+    "obstacles": [
+     "Wall_Corridor_E1"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 90.0,
+    "confidence": 1.0,
+    "reason": "The doorway to Room B is directly to the right, and turning right will align the robot to face the doorway."
+   },
+   "validate": [
+    "no-progress check (full_turn), rejected (1): turn rejected: you have turned 450 deg in place without moving and have seen every direction. Choose move_forward toward the most open path, or stop only if the target is directly ahead"
+   ]
+  },
+  {
+   "t": "2026-12-23T11:45:33+05:30",
+   "latency_s": 8.77,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is at Room B's door, facing the doorway to the right (east), with the corridor ahead blocked by a wall.\", \"landmarks\": [\"Room B's door\"], \"obstacles\": [\"Wall_Corridor_E1\"], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 0.25, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The doorway to Room B is directly to the right, and the robot has already looked all around. Move forward 0.25m to enter the room.\"}",
+   "decision": {
+    "observation": "The robot is at Room B's door, facing the doorway to the right (east), with the corridor ahead blocked by a wall.",
+    "landmarks": [
+     "Room B's door"
+    ],
+    "obstacles": [
+     "Wall_Corridor_E1"
+    ],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.25,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The doorway to Room B is directly to the right, and the robot has already looked all around. Move forward 0.25m to enter the room."
+   },
+   "validate": [
+    "accepted move_forward 0.25 m"
+   ],
+   "act": [
+    "step 41: move_forward 0.25 m [vlm] -> obstructed (blocked by Wall_Corridor_E1 directly ahead)"
+   ]
+  },
+  {
+   "t": "2026-12-23T11:45:42+05:30",
+   "latency_s": 7.08,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is at Room B's door, with the doorway directly to the right (east).\", \"landmarks\": [\"Room B's door\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"turn_right\", \"distance_m\": null, \"angle_deg\": 90, \"confidence\": 1.0, \"reason\": \"The doorway to Room B is directly to the right, and I need to turn right to face it and drive through.\"}",
+   "decision": {
+    "observation": "The robot is at Room B's door, with the doorway directly to the right (east).",
+    "landmarks": [
+     "Room B's door"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 90.0,
+    "confidence": 1.0,
+    "reason": "The doorway to Room B is directly to the right, and I need to turn right to face it and drive through."
+   },
+   "validate": [
+    "accepted turn_right 90 deg"
+   ],
+   "act": [
+    "step 42: turn_right 90 deg [vlm] -> completed (turned 90 deg)"
+   ]
+  }
+ ]
+}

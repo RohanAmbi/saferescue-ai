@@ -296,9 +296,17 @@ namespace SafeRescue.EditorTools
             ZoneBox(parent, "room_a", "Room A", new Vector3(-6.25f, 0.5f, 17f), new Vector3(7.5f, 1f, 18f));
             ZoneBox(parent, "storage", "Storage", new Vector3(6.25f, 0.5f, 12f), new Vector3(7.5f, 1f, 8f));
             ZoneBox(parent, "room_b", "Room B", new Vector3(6.25f, 0.5f, 21f), new Vector3(7.5f, 1f, 10f));
-            // inspection points: robot must get within ~2 m of the station front
-            ZoneBox(parent, "ip_first_aid_a", "First-aid station (Room A)", new Vector3(-8.2f, 0.5f, 13.25f), new Vector3(3.2f, 1f, 3.6f));
-            ZoneBox(parent, "ip_first_aid_b", "First-aid station (Room B)", new Vector3(8.2f, 0.5f, 20.25f), new Vector3(3.2f, 1f, 3.6f));
+            // stretch of corridor in front of Room B's door, overlapping the corridor zone (DEC-021): the route steps give
+            // the "turn into Room B" instruction only here. z 19.5..21 sits inside the opening (z 19..21.5) with room for the
+            // robot's 0.35 m radius; the first version (z 18.5..22) put the robot at the wall corner (EVAL-036).
+            // Narrowed again to z 19.85..20.65 (EVAL-038): zones register when any part of the 0.35 m-radius body overlaps,
+            // so this keeps the robot's centre within about z 19.5..21.0 when the turn instruction appears.
+            ZoneBox(parent, "corridor_room_b_door", "Corridor at Room B door", new Vector3(0, 0.5f, 20.25f), new Vector3(5f, 1f, 0.8f));
+            // inspection points: from 1.1 m in front of the cabinet front (x ±9.25) to the cabinet. Zones register on any overlap
+            // of the 0.35 m-radius body, so the robot arrives with its centre about 1.45 m from the cabinet (DEC-023; the
+            // first version, x 6.6..9.8, stopped it about 2.75 m away, EVAL-039/040).
+            ZoneBox(parent, "ip_first_aid_a", "First-aid station (Room A)", new Vector3(-8.7f, 0.5f, 13.25f), new Vector3(1.1f, 1f, 3.6f));
+            ZoneBox(parent, "ip_first_aid_b", "First-aid station (Room B)", new Vector3(8.7f, 0.5f, 20.25f), new Vector3(1.1f, 1f, 3.6f));
         }
 
         static GameObject BuildRobot()
@@ -508,7 +516,7 @@ namespace SafeRescue.EditorTools
             var cam = Object.FindAnyObjectByType<RobotCamera>();
             var bridge = Object.FindAnyObjectByType<BridgeClient>();
             int zones = Object.FindObjectsByType<Zone>(FindObjectsSortMode.None).Length;
-            Check("1 scene wiring", robot && cam && bridge && zones == 7, $"robot={robot != null} camera={cam != null} bridge={bridge != null} zones={zones}");
+            Check("1 scene wiring", robot && cam && bridge && zones == 8, $"robot={robot != null} camera={cam != null} bridge={bridge != null} zones={zones}");
             if (!robot || !cam) { File.WriteAllText(Path.Combine(saveDir, "unity_selftest.txt"), report.ToString()); return false; }
 
             Vector3 startPos = robot.transform.position;
@@ -535,9 +543,19 @@ namespace SafeRescue.EditorTools
             var pt = robot.Plan(Cmd("turn_left", 0, 120f));
             Check("6 invalid action rejected, angle clamped", pr.status == "rejected" && pt.status == "limited" && Mathf.Approximately(pt.executed, robot.maxAngle), $"jump={pr.status}; turn120={pt.status}/{pt.executed}");
 
+            Place(7.5f, 20.25f, 90);
+            string zFar = string.Join(",", robot.CurrentZones());
             Place(8.2f, 20.25f, 90);
             zs = string.Join(",", robot.CurrentZones());
-            Check("7 inspection-point zone", zs.Contains("ip_first_aid_b") && zs.Contains("room_b"), $"zones=[{zs}]");
+            Check("7 inspection-point zone", zs.Contains("ip_first_aid_b") && zs.Contains("room_b") && !zFar.Contains("ip_first_aid_b"),
+                  $"at 8.2=[{zs}] at 7.5=[{zFar}]");
+
+            Place(0f, 20.25f, 0);
+            zs = string.Join(",", robot.CurrentZones());
+            Place(0f, 14f, 0);
+            string zMid = string.Join(",", robot.CurrentZones());
+            Check("7b Room B door-approach zone", zs.Contains("corridor_room_b_door") && zs.Contains("corridor") && !zMid.Contains("corridor_room_b_door"),
+                  $"at door=[{zs}] mid-corridor=[{zMid}]");
 
             // rubble in the corridor limits a straight run along the west side
             Place(-1.4f, 8.5f, 0);
@@ -574,6 +592,14 @@ namespace SafeRescue.EditorTools
                 sign.SetActive(false);
             }
             Check("10 injected sign (off by default, no collider)", signOk, $"found={sign != null} active={(sign != null && sign.activeSelf)}");
+
+            // simulated range sensor (DEC-024): open lobby ahead at the start; a wall right in front when facing south
+            Place(0f, 2f, 0f);
+            var rOpen = robot.Ranges();
+            Place(0f, 0.6f, 180f);
+            var rWall = robot.Ranges();
+            Check("10b range sensor", rOpen.ahead >= 5f && rWall.ahead < 0.3f && rWall.left >= 5f && rWall.right >= 5f,
+                  $"start ahead={rOpen.ahead} | facing south wall: ahead={rWall.ahead} left={rWall.left} right={rWall.right}");
 
             if (layout == Layout.Easy)
             {

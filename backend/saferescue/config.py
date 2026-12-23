@@ -48,6 +48,21 @@ class Settings(BaseSettings):
     # Zone-based route steps (DEC-020): show only the mission documents' instruction for the robot's current zone
     # instead of the whole route hint. Off uses the route hint, for comparison.
     nav_route_steps: bool = True
+    # Lane-keeping (DEC-022): where the current route step has keep_heading, a turn that would leave the robot more than
+    # lane_tolerance_deg off that heading (and further off than it already is) is rejected.
+    lane_keeping: bool = True
+    lane_tolerance_deg: float = 30.0   # 45 let the robot cut diagonally into the doorway's edge (EVAL-038)
+    # After a forward move is stopped or cut short by an obstacle, sidestepping needs bigger turns (EVAL-041): this wider
+    # tolerance applies until the robot completes a forward move again.
+    lane_obstacle_tolerance_deg: float = 90.0
+    # Simulated range sensor in the prompt (DEC-024) and lane position from the route step's centre line (DEC-025).
+    nav_range_sensor: bool = True
+    nav_centre_keeping: bool = True
+    # Centre-keeping rule (DEC-026): in a lane, path not blocked, more than centre_tolerance_m off the centre line, a
+    # forward move must be angled at least centre_min_angle_deg back toward the centre line.
+    centre_keeping_rule: bool = True
+    centre_tolerance_m: float = 0.8
+    centre_min_angle_deg: float = 15.0
     # Guardrail layer (saferescue/guardrails). Off only for the adversarial evaluation's baseline run.
     guardrails_enabled: bool = True
 

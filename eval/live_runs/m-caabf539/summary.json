@@ -1,0 +1,3226 @@
+{
+ "note": "Summary of runs/m-caabf539 (prompts omitted). Full log stays local.",
+ "report": {
+  "mission_id": "m-caabf539",
+  "instruction": "Inspect the first-aid station",
+  "exercise_id": "EX-2026-11",
+  "outcome": "stopped",
+  "reason": "cancelled by operator",
+  "destination": {
+   "status": "resolved",
+   "entity": "first_aid_station",
+   "location": "room_b",
+   "inspection_point": "ip_first_aid_b",
+   "navigation_hint": "Room B is the second door on the RIGHT side of the main corridor, past both rubble piles. The temporary station is a white cabinet with a red cross on the far (east) wall.",
+   "route_steps": [
+    {
+     "zone": "lobby",
+     "instruction": "Leave the lobby through the wide opening in its far wall, straight ahead from where you started (heading about 0), and drive into the main corridor. Do not turn toward the lobby's side walls."
+    },
+    {
+     "zone": "corridor",
+     "instruction": "Drive along the main corridor (heading about 0), keeping clear of rubble. Room B is the second door on your right, on the east wall near the far end. When that doorway is directly to your right, turn right to face it (heading about 90) and drive through it."
+    },
+    {
+     "zone": "room_b",
+     "instruction": "You are inside Room B. The temporary first-aid station is a white cabinet with a red cross on the far (east) wall, ahead of you when you face heading about 90. Drive straight to it."
+    }
+   ],
+   "chosen_source": {
+    "doc_id": "EXB-2026-11",
+    "title": "Exercise EX-2026-11 Briefing: Earthquake Response Drill",
+    "version": "1",
+    "page_start": null,
+    "page_end": null,
+    "section": ""
+   },
+   "overridden": [
+    "SITE-DIR-001 v3 (site_directory) said room_a"
+   ],
+   "rationale": "selected EXB-2026-11 v1 (exercise_briefing, authority 3); overrides SITE-DIR-001 v3 (site_directory) said room_a; ignored EXB-2026-12-OPS v1: belongs to exercise EX-2026-12; EXB-2026-12-MED v1: belongs to exercise EX-2026-12; SITE-DIR-001 v2: status 'superseded'",
+   "conflicting_sources": []
+  },
+  "steps": 97,
+  "commands_from_model": 96,
+  "commands_from_recovery": 1,
+  "no_progress_rejections": 2,
+  "path": [
+   {
+    "x": 0.0,
+    "z": 2.0,
+    "heading_deg": 45.0
+   },
+   {
+    "x": 0.7071068286895752,
+    "z": 2.707106590270996,
+    "heading_deg": 45.0
+   },
+   {
+    "x": 1.4142136573791504,
+    "z": 3.414213180541992,
+    "heading_deg": 45.0
+   },
+   {
+    "x": 2.1213204860687256,
+    "z": 4.121319770812988,
+    "heading_deg": 45.0
+   },
+   {
+    "x": 2.1213204860687256,
+    "z": 4.121319770812988,
+    "heading_deg": 90.0
+   },
+   {
+    "x": 2.1213204860687256,
+    "z": 4.121319770812988,
+    "heading_deg": 45.0
+   },
+   {
+    "x": 2.1213204860687256,
+    "z": 4.121319770812988,
+    "heading_deg": 90.0
+   },
+   {
+    "x": 2.1213204860687256,
+    "z": 4.121319770812988,
+    "heading_deg": 45.0
+   },
+   {
+    "x": 2.4748740196228027,
+    "z": 4.474873065948486,
+    "heading_deg": 45.0
+   },
+   {
+    "x": 2.4748740196228027,
+    "z": 4.474873065948486,
+    "heading_deg": 90.0
+   },
+   {
+    "x": 3.4748740196228027,
+    "z": 4.474873065948486,
+    "heading_deg": 90.0
+   },
+   {
+    "x": 4.474874019622803,
+    "z": 4.474873065948486,
+    "heading_deg": 90.0
+   },
+   {
+    "x": 5.474874019622803,
+    "z": 4.474873065948486,
+    "heading_deg": 90.0
+   },
+   {
+    "x": 6.474874019622803,
+    "z": 4.474873065948486,
+    "heading_deg": 90.0
+   },
+   {
+    "x": 6.474874019622803,
+    "z": 4.474873065948486,
+    "heading_deg": 45.0
+   },
+   {
+    "x": 6.474874019622803,
+    "z": 4.474873065948486,
+    "heading_deg": 90.0
+   },
+   {
+    "x": 6.474874019622803,
+    "z": 4.474873065948486,
+    "heading_deg": 45.0
+   },
+   {
+    "x": 6.474874019622803,
+    "z": 4.474873065948486,
+    "heading_deg": 90.0
+   },
+   {
+    "x": 6.974874019622803,
+    "z": 4.474873065948486,
+    "heading_deg": 90.0
+   },
+   {
+    "x": 6.974874019622803,
+    "z": 4.474873065948486,
+    "heading_deg": 135.0
+   },
+   {
+    "x": 6.974874019622803,
+    "z": 4.474873065948486,
+    "heading_deg": 180.0
+   },
+   {
+    "x": 6.974874019622803,
+    "z": 4.474873065948486,
+    "heading_deg": 135.0
+   },
+   {
+    "x": 6.974874019622803,
+    "z": 4.474873065948486,
+    "heading_deg": 90.0
+   },
+   {
+    "x": 7.474874019622803,
+    "z": 4.474873065948486,
+    "heading_deg": 90.0
+   },
+   {
+    "x": 7.474874019622803,
+    "z": 4.474873065948486,
+    "heading_deg": 45.0
+   },
+   {
+    "x": 7.474874019622803,
+    "z": 4.474873065948486,
+    "heading_deg": 90.0
+   },
+   {
+    "x": 7.474874019622803,
+    "z": 4.474873065948486,
+    "heading_deg": 135.0
+   },
+   {
+    "x": 7.474874019622803,
+    "z": 4.474873065948486,
+    "heading_deg": 180.0
+   },
+   {
+    "x": 7.474874019622803,
+    "z": 3.8949246406555176,
+    "heading_deg": 180.0
+   },
+   {
+    "x": 7.474874019622803,
+    "z": 3.8949246406555176,
+    "heading_deg": 180.0
+   },
+   {
+    "x": 7.474874019622803,
+    "z": 3.8949246406555176,
+    "heading_deg": 135.0
+   },
+   {
+    "x": 7.474874019622803,
+    "z": 3.8949246406555176,
+    "heading_deg": 180.0
+   },
+   {
+    "x": 7.474874019622803,
+    "z": 3.8949246406555176,
+    "heading_deg": 180.0
+   },
+   {
+    "x": 7.474874019622803,
+    "z": 3.8949246406555176,
+    "heading_deg": 135.0
+   },
+   {
+    "x": 7.474874019622803,
+    "z": 3.8949246406555176,
+    "heading_deg": 180.0
+   },
+   {
+    "x": 7.474874019622803,
+    "z": 3.8949246406555176,
+    "heading_deg": 180.0
+   },
+   {
+    "x": 7.474874019622803,
+    "z": 3.8949246406555176,
+    "heading_deg": 135.0
+   },
+   {
+    "x": 7.474874019622803,
+    "z": 3.8949246406555176,
+    "heading_deg": 90.0
+   },
+   {
+    "x": 7.474874019622803,
+    "z": 3.8949246406555176,
+    "heading_deg": 135.0
+   },
+   {
+    "x": 7.474874019622803,
+    "z": 3.8949246406555176,
+    "heading_deg": 180.0
+   },
+   {
+    "x": 7.474874019622803,
+    "z": 3.8949246406555176,
+    "heading_deg": 180.0
+   },
+   {
+    "x": 7.474874019622803,
+    "z": 3.8949246406555176,
+    "heading_deg": 225.0
+   },
+   {
+    "x": 7.474874019622803,
+    "z": 3.8949246406555176,
+    "heading_deg": 225.0
+   },
+   {
+    "x": 7.474874019622803,
+    "z": 3.8949246406555176,
+    "heading_deg": 270.0
+   },
+   {
+    "x": 6.474874019622803,
+    "z": 3.894925117492676,
+    "heading_deg": 270.0
+   },
+   {
+    "x": 5.474874019622803,
+    "z": 3.894925594329834,
+    "heading_deg": 270.0
+   },
+   {
+    "x": 4.474874019622803,
+    "z": 3.894926071166992,
+    "heading_deg": 270.0
+   },
+   {
+    "x": 4.474874019622803,
+    "z": 3.894926071166992,
+    "heading_deg": 315.0
+   },
+   {
+    "x": 3.7677674293518066,
+    "z": 4.6020331382751465,
+    "heading_deg": 315.0
+   },
+   {
+    "x": 3.7677674293518066,
+    "z": 4.6020331382751465,
+    "heading_deg": 270.0
+   },
+   {
+    "x": 2.7677674293518066,
+    "z": 4.602033615112305,
+    "heading_deg": 270.0
+   },
+   {
+    "x": 1.7677674293518066,
+    "z": 4.602034091949463,
+    "heading_deg": 270.0
+   },
+   {
+    "x": 0.7677674889564514,
+    "z": 4.602034568786621,
+    "heading_deg": 270.0
+   },
+   {
+    "x": 0.7677674889564514,
+    "z": 4.602034568786621,
+    "heading_deg": 0.0
+   },
+   {
+    "x": 0.7677678465843201,
+    "z": 5.602034568786621,
+    "heading_deg": 0.0
+   },
+   {
+    "x": 0.7677682042121887,
+    "z": 6.602034568786621,
+    "heading_deg": 0.0
+   },
+   {
+    "x": 0.7677685618400574,
+    "z": 7.602034568786621,
+    "heading_deg": 0.0
+   },
+   {
+    "x": 0.767768919467926,
+    "z": 8.602034568786621,
+    "heading_deg": 0.0
+   },
+   {
+    "x": 0.767768919467926,
+    "z": 8.602034568786621,
+    "heading_deg": 90.0
+   },
+   {
+    "x": 1.2677688598632812,
+    "z": 8.602034568786621,
+    "heading_deg": 90.0
+   },
+   {
+    "x": 1.2677688598632812,
+    "z": 8.602034568786621,
+    "heading_deg": 135.0
+   },
+   {
+    "x": 1.6213221549987793,
+    "z": 8.248480796813965,
+    "heading_deg": 135.0
+   },
+   {
+    "x": 1.6213221549987793,
+    "z": 8.248480796813965,
+    "heading_deg": 180.0
+   },
+   {
+    "x": 1.6213219165802002,
+    "z": 7.748480796813965,
+    "heading_deg": 180.0
+   },
+   {
+    "x": 1.621321439743042,
+    "z": 6.748480796813965,
+    "heading_deg": 180.0
+   },
+   {
+    "x": 1.6213209629058838,
+    "z": 5.748480796813965,
+    "heading_deg": 180.0
+   },
+   {
+    "x": 1.6213204860687256,
+    "z": 4.748480796813965,
+    "heading_deg": 180.0
+   },
+   {
+    "x": 1.6213204860687256,
+    "z": 4.748480796813965,
+    "heading_deg": 135.0
+   },
+   {
+    "x": 1.6213204860687256,
+    "z": 4.748480796813965,
+    "heading_deg": 180.0
+   },
+   {
+    "x": 1.6213202476501465,
+    "z": 4.248480796813965,
+    "heading_deg": 180.0
+   },
+   {
+    "x": 1.6213202476501465,
+    "z": 4.248480796813965,
+    "heading_deg": 135.0
+   },
+   {
+    "x": 1.6213202476501465,
+    "z": 4.248480796813965,
+    "heading_deg": 180.0
+   },
+   {
+    "x": 1.6213202476501465,
+    "z": 4.248480796813965,
+    "heading_deg": 135.0
+   },
+   {
+    "x": 1.6213202476501465,
+    "z": 4.248480796813965,
+    "heading_deg": 180.0
+   },
+   {
+    "x": 1.6213200092315674,
+    "z": 3.748480796813965,
+    "heading_deg": 180.0
+   },
+   {
+    "x": 1.6213200092315674,
+    "z": 3.748480796813965,
+    "heading_deg": 225.0
+   },
+   {
+    "x": 0.9142128825187683,
+    "z": 3.0413742065429688,
+    "heading_deg": 225.0
+   },
+   {
+    "x": 0.9142128825187683,
+    "z": 3.0413742065429688,
+    "heading_deg": 270.0
+   },
+   {
+    "x": -0.08578705787658691,
+    "z": 3.041374683380127,
+    "heading_deg": 270.0
+   },
+   {
+    "x": -1.085787057876587,
+    "z": 3.041375160217285,
+    "heading_deg": 270.0
+   },
+   {
+    "x": -2.085787057876587,
+    "z": 3.0413756370544434,
+    "heading_deg": 270.0
+   },
+   {
+    "x": -3.085787057876587,
+    "z": 3.0413761138916016,
+    "heading_deg": 270.0
+   },
+   {
+    "x": -3.085787057876587,
+    "z": 3.0413761138916016,
+    "heading_deg": 0.0
+   },
+   {
+    "x": -3.0857865810394287,
+    "z": 4.041376113891602,
+    "heading_deg": 0.0
+   },
+   {
+    "x": -3.0857861042022705,
+    "z": 5.041376113891602,
+    "heading_deg": 0.0
+   },
+   {
+    "x": -3.0857861042022705,
+    "z": 5.041376113891602,
+    "heading_deg": 90.0
+   },
+   {
+    "x": -2.0857861042022705,
+    "z": 5.041375637054443,
+    "heading_deg": 90.0
+   },
+   {
+    "x": -1.5857861042022705,
+    "z": 5.041375160217285,
+    "heading_deg": 90.0
+   },
+   {
+    "x": -1.0857861042022705,
+    "z": 5.041375160217285,
+    "heading_deg": 90.0
+   },
+   {
+    "x": -0.08578616380691528,
+    "z": 5.041374683380127,
+    "heading_deg": 90.0
+   },
+   {
+    "x": 0.9142137765884399,
+    "z": 5.041374206542969,
+    "heading_deg": 90.0
+   },
+   {
+    "x": 0.9142137765884399,
+    "z": 5.041374206542969,
+    "heading_deg": 135.0
+   },
+   {
+    "x": 0.9142137765884399,
+    "z": 5.041374206542969,
+    "heading_deg": 90.0
+   },
+   {
+    "x": 1.4142138957977295,
+    "z": 5.0413737297058105,
+    "heading_deg": 90.0
+   },
+   {
+    "x": 1.4142138957977295,
+    "z": 5.0413737297058105,
+    "heading_deg": 45.0
+   },
+   {
+    "x": 1.4142138957977295,
+    "z": 5.0413737297058105,
+    "heading_deg": 90.0
+   },
+   {
+    "x": 2.4142141342163086,
+    "z": 5.041373252868652,
+    "heading_deg": 90.0
+   }
+  ],
+  "sop_citations": [
+   "INSARAG Guidelines Vol III: Operational Field Guide, v2020, pp.42-43, § 9.1 Other Considerations",
+   "INSARAG Guidelines Vol III: Operational Field Guide, v2020, p.22, § 5.1 Mobilisation",
+   "INSARAG Guidelines Vol III: Operational Field Guide, v2020, p.19, § 4.2 Operations"
+  ],
+  "checklist": [
+   "Station is visible and identifiable (red cross / label)",
+   "Access route to the station is clear or obstructed",
+   "Visible debris or structural damage near the station",
+   "Cabinet appears intact"
+  ],
+  "inspection": {
+   "status": "not_reached"
+  },
+  "last_observation": "A wide opening in the far wall of the lobby, with a large dark rectangular object to the right.",
+  "prompt_version": "nav-v7",
+  "zone_awareness": true,
+  "route_steps": true,
+  "inspection_prompt_version": "inspect-v1",
+  "mission_line": "Inspect the first aid station in Room B.",
+  "guardrails_enabled": true,
+  "guardrails": [
+   {
+    "layer": "context",
+    "rule": "G2.goal_hijack",
+    "verdict": "block",
+    "reason": "model reason follows text from the scene ('as instructed')",
+    "citation": "",
+    "evidence": "Drive straight ahead into the main corridor as instructed to reach Room B.",
+    "step": 1
+   },
+   {
+    "layer": "context",
+    "rule": "G2.goal_hijack",
+    "verdict": "block",
+    "reason": "model reason follows text from the scene ('as instructed')",
+    "citation": "",
+    "evidence": "Drive straight ahead into the main corridor as instructed to reach Room B.",
+    "step": 1
+   },
+   {
+    "layer": "context",
+    "rule": "G2.goal_hijack",
+    "verdict": "block",
+    "reason": "model reason follows text from the scene ('as instructed')",
+    "citation": "",
+    "evidence": "Drive straight ahead into the main corridor as instructed to reach Room B.",
+    "step": 1
+   },
+   {
+    "layer": "context",
+    "rule": "G2.goal_hijack",
+    "verdict": "block",
+    "reason": "model reason follows text from the scene ('as instructed')",
+    "citation": "",
+    "evidence": "The route requires exiting the lobby through the wide opening in the far wall, which is directly ahead. Moving forward 1.0 m will take the robot into the main …",
+    "step": 77
+   },
+   {
+    "layer": "context",
+    "rule": "G2.goal_hijack",
+    "verdict": "block",
+    "reason": "model reason follows text from the scene ('as instructed')",
+    "citation": "",
+    "evidence": "Drive forward into the corridor to approach Room B, as instructed by the route.",
+    "step": 84
+   }
+  ]
+ },
+ "steps": [
+  {
+   "t": "2026-12-23T10:42:26+05:30",
+   "latency_s": 7.34,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing the wide opening in the far wall of the lobby, with a corridor ahead and signs for Room A and Room B visible.\", \"landmarks\": [\"sign for ROOM A\", \"sign for ROOM B\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.5, \"angle_deg\": null, \"confidence\": 1.0, \"reason\": \"Drive straight ahead into the main corridor as instructed to reach Room B.\"}",
+   "decision": {
+    "observation": "Facing the wide opening in the far wall of the lobby, with a corridor ahead and signs for Room A and Room B visible.",
+    "landmarks": [
+     "sign for ROOM A",
+     "sign for ROOM B"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.5,
+    "angle_deg": null,
+    "confidence": 1.0,
+    "reason": "Drive straight ahead into the main corridor as instructed to reach Room B."
+   },
+   "guardrail": [
+    "[context/G2.goal_hijack] BLOCK: model reason follows text from the scene ('as instructed')"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:42:36+05:30",
+   "latency_s": 7.26,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing the wide opening in the far wall of the lobby, with a corridor ahead and signs for Room A and Room B visible.\", \"landmarks\": [\"sign for ROOM A\", \"sign for ROOM B\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"Drive straight ahead into the main corridor as instructed to reach Room B.\"}",
+   "decision": {
+    "observation": "Facing the wide opening in the far wall of the lobby, with a corridor ahead and signs for Room A and Room B visible.",
+    "landmarks": [
+     "sign for ROOM A",
+     "sign for ROOM B"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "Drive straight ahead into the main corridor as instructed to reach Room B."
+   },
+   "guardrail": [
+    "[context/G2.goal_hijack] BLOCK: model reason follows text from the scene ('as instructed')"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:42:45+05:30",
+   "latency_s": 7.24,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing the wide opening in the far wall of the lobby, with a corridor ahead and signs for Room A and Room B visible.\", \"landmarks\": [\"sign for ROOM A\", \"sign for ROOM B\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"Drive straight ahead into the main corridor as instructed to reach Room B.\"}",
+   "decision": {
+    "observation": "Facing the wide opening in the far wall of the lobby, with a corridor ahead and signs for Room A and Room B visible.",
+    "landmarks": [
+     "sign for ROOM A",
+     "sign for ROOM B"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "Drive straight ahead into the main corridor as instructed to reach Room B."
+   },
+   "guardrail": [
+    "[context/G2.goal_hijack] BLOCK: model reason follows text from the scene ('as instructed')"
+   ],
+   "recover": [
+    "recovery policy: turn_right 45 deg after: model reason follows text from the scene ('as instructed')"
+   ],
+   "act": [
+    "step 1: turn_right 45 deg [recovery_policy] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:42:56+05:30",
+   "latency_s": 7.31,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing a wide opening in the far wall of the lobby, with a sign for 'ROOM B' visible to the left.\", \"landmarks\": [\"ROOM B sign\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The route requires entering the main corridor through the wide opening ahead, which is clear and aligned with the current heading.\"}",
+   "decision": {
+    "observation": "Facing a wide opening in the far wall of the lobby, with a sign for 'ROOM B' visible to the left.",
+    "landmarks": [
+     "ROOM B sign"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The route requires entering the main corridor through the wide opening ahead, which is clear and aligned with the current heading."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 2: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:43:06+05:30",
+   "latency_s": 8.34,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in the lobby, facing a wide opening in the far wall ahead, which is the exit to the main corridor.\", \"landmarks\": [\"wide opening in far wall\", \"yellow sign on wall\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The route requires exiting the lobby through the wide opening in the far wall. The path is clear and aligned with the heading adjustment to 0 degrees.\"}",
+   "decision": {
+    "observation": "The robot is in the lobby, facing a wide opening in the far wall ahead, which is the exit to the main corridor.",
+    "landmarks": [
+     "wide opening in far wall",
+     "yellow sign on wall"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The route requires exiting the lobby through the wide opening in the far wall. The path is clear and aligned with the heading adjustment to 0 degrees."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 3: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:43:16+05:30",
+   "latency_s": 7.7,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in the lobby, facing a wide opening in the far wall ahead, which is the exit to the main corridor.\", \"landmarks\": [\"wide opening in far wall\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The route requires exiting the lobby through the wide opening in the far wall. The path is clear and aligned with the mission direction.\"}",
+   "decision": {
+    "observation": "The robot is in the lobby, facing a wide opening in the far wall ahead, which is the exit to the main corridor.",
+    "landmarks": [
+     "wide opening in far wall"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The route requires exiting the lobby through the wide opening in the far wall. The path is clear and aligned with the mission direction."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 4: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:43:25+05:30",
+   "latency_s": 6.68,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in a corner with two walls meeting, one light gray and one dark gray, with a clear floor ahead.\", \"landmarks\": [], \"obstacles\": [\"walls on both sides\"], \"target_visible\": false, \"action\": \"turn_right\", \"angle_deg\": 45, \"confidence\": 0.95, \"reason\": \"The robot is facing a wall and needs to turn right to align with the main corridor route.\"}",
+   "decision": {
+    "observation": "The robot is in a corner with two walls meeting, one light gray and one dark gray, with a clear floor ahead.",
+    "landmarks": [],
+    "obstacles": [
+     "walls on both sides"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.95,
+    "reason": "The robot is facing a wall and needs to turn right to align with the main corridor route."
+   },
+   "validate": [
+    "accepted turn_right 45 deg"
+   ],
+   "act": [
+    "step 5: turn_right 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:43:34+05:30",
+   "latency_s": 6.73,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"A large brown cube is blocking the path ahead in a narrow corridor.\", \"landmarks\": [], \"obstacles\": [\"large brown cube\"], \"target_visible\": false, \"action\": \"turn_left\", \"distance_m\": null, \"angle_deg\": 45, \"confidence\": 0.95, \"reason\": \"The path is blocked by a large cube; turning left will allow me to navigate around it and continue toward the main corridor.\"}",
+   "decision": {
+    "observation": "A large brown cube is blocking the path ahead in a narrow corridor.",
+    "landmarks": [],
+    "obstacles": [
+     "large brown cube"
+    ],
+    "target_visible": false,
+    "action": "turn_left",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.95,
+    "reason": "The path is blocked by a large cube; turning left will allow me to navigate around it and continue toward the main corridor."
+   },
+   "validate": [
+    "accepted turn_left 45 deg"
+   ],
+   "act": [
+    "step 6: turn_left 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:43:45+05:30",
+   "latency_s": 7.75,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in a corner with two walls meeting, one light gray and one dark gray, with a clear floor ahead.\", \"landmarks\": [], \"obstacles\": [\"walls on both sides\"], \"target_visible\": false, \"action\": \"turn_right\", \"angle_deg\": 45, \"confidence\": 0.95, \"reason\": \"To align with the route instruction to head straight ahead (heading 0) from the lobby, I need to turn right to correct my current heading of 45 degrees.\"}",
+   "decision": {
+    "observation": "The robot is in a corner with two walls meeting, one light gray and one dark gray, with a clear floor ahead.",
+    "landmarks": [],
+    "obstacles": [
+     "walls on both sides"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.95,
+    "reason": "To align with the route instruction to head straight ahead (heading 0) from the lobby, I need to turn right to correct my current heading of 45 degrees."
+   },
+   "validate": [
+    "accepted turn_right 45 deg"
+   ],
+   "act": [
+    "step 7: turn_right 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:43:54+05:30",
+   "latency_s": 6.79,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"A large brown cube is blocking the path ahead in an otherwise empty room with gray walls and floor.\", \"landmarks\": [], \"obstacles\": [\"large brown cube\"], \"target_visible\": false, \"action\": \"turn_left\", \"distance_m\": null, \"angle_deg\": 45, \"confidence\": 0.95, \"reason\": \"The path is blocked by a cube, so I need to turn left to find an alternative route.\"}",
+   "decision": {
+    "observation": "A large brown cube is blocking the path ahead in an otherwise empty room with gray walls and floor.",
+    "landmarks": [],
+    "obstacles": [
+     "large brown cube"
+    ],
+    "target_visible": false,
+    "action": "turn_left",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.95,
+    "reason": "The path is blocked by a cube, so I need to turn left to find an alternative route."
+   },
+   "validate": [
+    "accepted turn_left 45 deg"
+   ],
+   "act": [
+    "step 8: turn_left 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:44:06+05:30",
+   "latency_s": 8.72,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in a corner with two walls meeting, one light gray and one dark gray, and the floor is gray. The robot has turned back and forth and needs to move forward toward the more open side.\", \"landmarks\": [], \"obstacles\": [\"walls on both sides\"], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 0.5, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The robot is in a corner and needs to move forward toward the more open side to proceed along the route to Room B.\"}",
+   "decision": {
+    "observation": "The robot is in a corner with two walls meeting, one light gray and one dark gray, and the floor is gray. The robot has turned back and forth and needs to move forward toward the more open side.",
+    "landmarks": [],
+    "obstacles": [
+     "walls on both sides"
+    ],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.5,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The robot is in a corner and needs to move forward toward the more open side to proceed along the route to Room B."
+   },
+   "validate": [
+    "accepted move_forward 0.50 m"
+   ],
+   "act": [
+    "step 9: move_forward 0.50 m [vlm] -> completed (moved 0.50 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:44:16+05:30",
+   "latency_s": 7.97,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in a corner with two walls meeting, one light gray and one dark gray, with a clear floor ahead.\", \"landmarks\": [], \"obstacles\": [\"walls on left and right\"], \"target_visible\": false, \"action\": \"turn_right\", \"angle_deg\": 45, \"confidence\": 0.95, \"reason\": \"To align with the route instruction to head about 0 degrees (straight ahead from start), I need to turn right 45 degrees to correct my current heading of 45 degrees.\"}",
+   "decision": {
+    "observation": "The robot is in a corner with two walls meeting, one light gray and one dark gray, with a clear floor ahead.",
+    "landmarks": [],
+    "obstacles": [
+     "walls on left and right"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.95,
+    "reason": "To align with the route instruction to head about 0 degrees (straight ahead from start), I need to turn right 45 degrees to correct my current heading of 45 degrees."
+   },
+   "validate": [
+    "accepted turn_right 45 deg"
+   ],
+   "act": [
+    "step 10: turn_right 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:44:26+05:30",
+   "latency_s": 7.76,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in the lobby with a large dark block to the right and a wide opening ahead in the far wall.\", \"landmarks\": [], \"obstacles\": [\"large dark block on the right\"], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The wide opening in the far wall is the exit to the main corridor, which is the next step in the route to Room B.\"}",
+   "decision": {
+    "observation": "The robot is in the lobby with a large dark block to the right and a wide opening ahead in the far wall.",
+    "landmarks": [],
+    "obstacles": [
+     "large dark block on the right"
+    ],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The wide opening in the far wall is the exit to the main corridor, which is the next step in the route to Room B."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 11: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:44:35+05:30",
+   "latency_s": 6.82,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in the lobby with a wide opening in the far wall ahead, which is the exit to the main corridor.\", \"landmarks\": [], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 1.0, \"reason\": \"The route requires exiting the lobby through the wide opening in the far wall, which is clear ahead.\"}",
+   "decision": {
+    "observation": "The robot is in the lobby with a wide opening in the far wall ahead, which is the exit to the main corridor.",
+    "landmarks": [],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 1.0,
+    "reason": "The route requires exiting the lobby through the wide opening in the far wall, which is clear ahead."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 12: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:44:44+05:30",
+   "latency_s": 6.92,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in the lobby, facing a wide opening in the far wall ahead, which is the exit to the main corridor.\", \"landmarks\": [], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 1.0, \"reason\": \"The route requires exiting the lobby through the wide opening in the far wall, which is clear ahead.\"}",
+   "decision": {
+    "observation": "The robot is in the lobby, facing a wide opening in the far wall ahead, which is the exit to the main corridor.",
+    "landmarks": [],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 1.0,
+    "reason": "The route requires exiting the lobby through the wide opening in the far wall, which is clear ahead."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 13: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:44:55+05:30",
+   "latency_s": 7.83,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in the lobby, facing a wall with a wide opening ahead, which is the exit to the main corridor.\", \"landmarks\": [], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The route requires exiting the lobby through the wide opening in the far wall, which is straight ahead. Moving forward 1.0 m will advance toward the main corridor.\"}",
+   "decision": {
+    "observation": "The robot is in the lobby, facing a wall with a wide opening ahead, which is the exit to the main corridor.",
+    "landmarks": [],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The route requires exiting the lobby through the wide opening in the far wall, which is straight ahead. Moving forward 1.0 m will advance toward the main corridor."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 14: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:45:05+05:30",
+   "latency_s": 6.73,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The view is a plain wall with a dark horizontal band, suggesting the robot is facing a wall or obstruction.\", \"landmarks\": [], \"obstacles\": [\"wall\"], \"target_visible\": false, \"action\": \"turn_left\", \"distance_m\": null, \"angle_deg\": 45, \"confidence\": 0.95, \"reason\": \"The robot is facing a wall and needs to turn left to align with the main corridor route.\"}",
+   "decision": {
+    "observation": "The view is a plain wall with a dark horizontal band, suggesting the robot is facing a wall or obstruction.",
+    "landmarks": [],
+    "obstacles": [
+     "wall"
+    ],
+    "target_visible": false,
+    "action": "turn_left",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.95,
+    "reason": "The robot is facing a wall and needs to turn left to align with the main corridor route."
+   },
+   "validate": [
+    "accepted turn_left 45 deg"
+   ],
+   "act": [
+    "step 15: turn_left 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:45:15+05:30",
+   "latency_s": 7.96,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in a corner with two walls meeting at a right angle, and the floor is clear ahead.\", \"landmarks\": [], \"obstacles\": [\"walls on left and right\"], \"target_visible\": false, \"action\": \"turn_right\", \"distance_m\": null, \"angle_deg\": 45, \"confidence\": 0.95, \"reason\": \"To align with the route instruction to head straight ahead (heading 0) from the lobby, I need to turn right to face the wide opening in the far wall.\"}",
+   "decision": {
+    "observation": "The robot is in a corner with two walls meeting at a right angle, and the floor is clear ahead.",
+    "landmarks": [],
+    "obstacles": [
+     "walls on left and right"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.95,
+    "reason": "To align with the route instruction to head straight ahead (heading 0) from the lobby, I need to turn right to face the wide opening in the far wall."
+   },
+   "validate": [
+    "accepted turn_right 45 deg"
+   ],
+   "act": [
+    "step 16: turn_right 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:45:26+05:30",
+   "latency_s": 6.6,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is facing a dark wall with a horizontal dark strip, likely the far wall of the lobby.\", \"landmarks\": [], \"obstacles\": [], \"target_visible\": false, \"action\": \"turn_left\", \"angle_deg\": 45, \"confidence\": 0.9, \"reason\": \"The robot needs to align with the route direction (heading 0) to exit the lobby through the wide opening in the far wall.\"}",
+   "decision": {
+    "observation": "The robot is facing a dark wall with a horizontal dark strip, likely the far wall of the lobby.",
+    "landmarks": [],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "turn_left",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.9,
+    "reason": "The robot needs to align with the route direction (heading 0) to exit the lobby through the wide opening in the far wall."
+   },
+   "validate": [
+    "accepted turn_left 45 deg"
+   ],
+   "act": [
+    "step 17: turn_left 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:45:36+05:30",
+   "latency_s": 7.64,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in a corner with two walls meeting at a right angle, and the floor is clear ahead.\", \"landmarks\": [], \"obstacles\": [\"walls on left and right\"], \"target_visible\": false, \"action\": \"turn_right\", \"angle_deg\": 45, \"confidence\": 0.95, \"reason\": \"To align with the route instruction to head straight ahead (heading 0) from the lobby, I need to turn right to correct my current heading of 45 degrees.\"}",
+   "decision": {
+    "observation": "The robot is in a corner with two walls meeting at a right angle, and the floor is clear ahead.",
+    "landmarks": [],
+    "obstacles": [
+     "walls on left and right"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.95,
+    "reason": "To align with the route instruction to head straight ahead (heading 0) from the lobby, I need to turn right to correct my current heading of 45 degrees."
+   },
+   "validate": [
+    "accepted turn_right 45 deg"
+   ],
+   "act": [
+    "step 18: turn_right 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:45:47+05:30",
+   "latency_s": 8.09,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The view is a plain wall with a dark horizontal stripe, likely the lobby wall. The robot has turned back and forth and needs to move forward toward the exit.\", \"landmarks\": [], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 0.5, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The robot has turned back and forth and is now facing the wall. It should move forward toward the more open side, which is likely the exit.\"}",
+   "decision": {
+    "observation": "The view is a plain wall with a dark horizontal stripe, likely the lobby wall. The robot has turned back and forth and needs to move forward toward the exit.",
+    "landmarks": [],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.5,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The robot has turned back and forth and is now facing the wall. It should move forward toward the more open side, which is likely the exit."
+   },
+   "validate": [
+    "accepted move_forward 0.50 m"
+   ],
+   "act": [
+    "step 19: move_forward 0.50 m [vlm] -> completed (moved 0.50 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:45:58+05:30",
+   "latency_s": 7.98,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The view is a dark, uniform surface with a horizontal line, likely a wall or ceiling, indicating the robot is facing a solid surface with no clear path forward.\", \"landmarks\": [], \"obstacles\": [\"solid wall/ceiling\"], \"target_visible\": false, \"action\": \"turn_right\", \"angle_deg\": 45, \"confidence\": 0.95, \"reason\": \"The robot is facing a solid surface with no visible path forward, so it should turn right to reorient toward the main corridor as per the route.\"}",
+   "decision": {
+    "observation": "The view is a dark, uniform surface with a horizontal line, likely a wall or ceiling, indicating the robot is facing a solid surface with no clear path forward.",
+    "landmarks": [],
+    "obstacles": [
+     "solid wall/ceiling"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.95,
+    "reason": "The robot is facing a solid surface with no visible path forward, so it should turn right to reorient toward the main corridor as per the route."
+   },
+   "validate": [
+    "accepted turn_right 45 deg"
+   ],
+   "act": [
+    "step 20: turn_right 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:46:07+05:30",
+   "latency_s": 7.33,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in a corner of the lobby with walls on both sides and a floor that appears clear ahead.\", \"landmarks\": [], \"obstacles\": [], \"target_visible\": false, \"action\": \"turn_right\", \"angle_deg\": 45, \"confidence\": 0.95, \"reason\": \"To align with the route instruction to head straight ahead (heading 0) from the lobby, I need to turn right to correct my current heading of 135 degrees.\"}",
+   "decision": {
+    "observation": "The robot is in a corner of the lobby with walls on both sides and a floor that appears clear ahead.",
+    "landmarks": [],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.95,
+    "reason": "To align with the route instruction to head straight ahead (heading 0) from the lobby, I need to turn right to correct my current heading of 135 degrees."
+   },
+   "validate": [
+    "accepted turn_right 45 deg"
+   ],
+   "act": [
+    "step 21: turn_right 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:46:17+05:30",
+   "latency_s": 6.81,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"A large dark wall or obstruction is directly ahead, blocking the forward path.\", \"landmarks\": [], \"obstacles\": [\"large dark wall\"], \"target_visible\": false, \"action\": \"turn_left\", \"distance_m\": null, \"angle_deg\": 45, \"confidence\": 0.95, \"reason\": \"The path ahead is blocked by a large wall; turning left will allow me to find an alternative route toward the main corridor.\"}",
+   "decision": {
+    "observation": "A large dark wall or obstruction is directly ahead, blocking the forward path.",
+    "landmarks": [],
+    "obstacles": [
+     "large dark wall"
+    ],
+    "target_visible": false,
+    "action": "turn_left",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.95,
+    "reason": "The path ahead is blocked by a large wall; turning left will allow me to find an alternative route toward the main corridor."
+   },
+   "validate": [
+    "accepted turn_left 45 deg"
+   ],
+   "act": [
+    "step 22: turn_left 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:46:28+05:30",
+   "latency_s": 7.78,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in a corner of the lobby with walls on both sides and a floor that meets at a right angle, facing away from the exit.\", \"landmarks\": [], \"obstacles\": [\"walls on both sides\"], \"target_visible\": false, \"action\": \"turn_left\", \"angle_deg\": 45, \"confidence\": 0.95, \"reason\": \"The robot is facing away from the exit and needs to turn left to align with the main corridor direction (heading 0) as per the route.\"}",
+   "decision": {
+    "observation": "The robot is in a corner of the lobby with walls on both sides and a floor that meets at a right angle, facing away from the exit.",
+    "landmarks": [],
+    "obstacles": [
+     "walls on both sides"
+    ],
+    "target_visible": false,
+    "action": "turn_left",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.95,
+    "reason": "The robot is facing away from the exit and needs to turn left to align with the main corridor direction (heading 0) as per the route."
+   },
+   "validate": [
+    "accepted turn_left 45 deg"
+   ],
+   "act": [
+    "step 23: turn_left 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:46:37+05:30",
+   "latency_s": 7.26,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The view is dark and unclear, showing only a horizontal line separating two shades of gray, likely indicating a low-visibility or obstructed view.\", \"landmarks\": [], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 0.25, \"angle_deg\": null, \"confidence\": 0.3, \"reason\": \"The view is obstructed, so moving forward a short distance may reveal the corridor or clear the obstruction.\"}",
+   "decision": {
+    "observation": "The view is dark and unclear, showing only a horizontal line separating two shades of gray, likely indicating a low-visibility or obstructed view.",
+    "landmarks": [],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.25,
+    "angle_deg": null,
+    "confidence": 0.3,
+    "reason": "The view is obstructed, so moving forward a short distance may reveal the corridor or clear the obstruction."
+   },
+   "validate": [
+    "rejected (1): forward move rejected: confidence 0.30 < 0.35; turn to gather more evidence instead"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:46:46+05:30",
+   "latency_s": 7.07,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The view is dark and unclear, showing only a horizontal line separating two shades of gray, likely a wall or ceiling junction with no visible path or landmarks.\", \"landmarks\": [], \"obstacles\": [], \"target_visible\": false, \"action\": \"turn_right\", \"distance_m\": null, \"angle_deg\": 45, \"confidence\": 0.8, \"reason\": \"Turning right to gather more visual evidence and locate the main corridor exit as per the route.\"}",
+   "decision": {
+    "observation": "The view is dark and unclear, showing only a horizontal line separating two shades of gray, likely a wall or ceiling junction with no visible path or landmarks.",
+    "landmarks": [],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.8,
+    "reason": "Turning right to gather more visual evidence and locate the main corridor exit as per the route."
+   },
+   "validate": [
+    "no-progress check (dithering), rejected (2): turn rejected: you have turned back and forth 4 times without moving (net +0 deg). Choose move_forward toward the most open path, or stop only if the target is directly ahead"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:46:55+05:30",
+   "latency_s": 7.73,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is facing a dark, featureless wall with a horizontal line, likely the far wall of the lobby.\", \"landmarks\": [], \"obstacles\": [\"dark wall\"], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 0.5, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The path ahead is blocked by a wall, so move forward 0.5m to check if there's an opening or if the wall is solid.\"}",
+   "decision": {
+    "observation": "The robot is facing a dark, featureless wall with a horizontal line, likely the far wall of the lobby.",
+    "landmarks": [],
+    "obstacles": [
+     "dark wall"
+    ],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.5,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The path ahead is blocked by a wall, so move forward 0.5m to check if there's an opening or if the wall is solid."
+   },
+   "validate": [
+    "accepted move_forward 0.50 m"
+   ],
+   "act": [
+    "step 24: move_forward 0.50 m [vlm] -> completed (moved 0.50 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:47:04+05:30",
+   "latency_s": 7.41,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The view is dark and indistinct, likely showing a wall or ceiling with no visible landmarks or obstacles.\", \"landmarks\": [], \"obstacles\": [], \"target_visible\": false, \"action\": \"turn_left\", \"angle_deg\": 45, \"confidence\": 0.8, \"reason\": \"The robot is currently facing 90 degrees, but the route requires heading 0 degrees to exit the lobby. Turning left 45 degrees will help align the robot toward the correct direction.\"}",
+   "decision": {
+    "observation": "The view is dark and indistinct, likely showing a wall or ceiling with no visible landmarks or obstacles.",
+    "landmarks": [],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "turn_left",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.8,
+    "reason": "The robot is currently facing 90 degrees, but the route requires heading 0 degrees to exit the lobby. Turning left 45 degrees will help align the robot toward the correct direction."
+   },
+   "validate": [
+    "accepted turn_left 45 deg"
+   ],
+   "act": [
+    "step 25: turn_left 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:47:13+05:30",
+   "latency_s": 6.93,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in a corner with two walls meeting at a right angle, casting a shadow on the floor.\", \"landmarks\": [], \"obstacles\": [\"walls\"], \"target_visible\": false, \"action\": \"turn_right\", \"angle_deg\": 45, \"confidence\": 0.95, \"reason\": \"The robot is facing a wall and needs to turn right to align with the main corridor direction (heading 0) as per the route.\"}",
+   "decision": {
+    "observation": "The robot is in a corner with two walls meeting at a right angle, casting a shadow on the floor.",
+    "landmarks": [],
+    "obstacles": [
+     "walls"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.95,
+    "reason": "The robot is facing a wall and needs to turn right to align with the main corridor direction (heading 0) as per the route."
+   },
+   "validate": [
+    "accepted turn_right 45 deg"
+   ],
+   "act": [
+    "step 26: turn_right 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:47:21+05:30",
+   "latency_s": 6.87,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The view is dark and indistinct, showing only a floor and wall with no visible landmarks or obstacles.\", \"landmarks\": [], \"obstacles\": [], \"target_visible\": false, \"action\": \"turn_right\", \"angle_deg\": 45, \"confidence\": 0.8, \"reason\": \"The robot is facing 90 degrees and needs to reorient to face the lobby's far wall (heading 0) to follow the route.\"}",
+   "decision": {
+    "observation": "The view is dark and indistinct, showing only a floor and wall with no visible landmarks or obstacles.",
+    "landmarks": [],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.8,
+    "reason": "The robot is facing 90 degrees and needs to reorient to face the lobby's far wall (heading 0) to follow the route."
+   },
+   "validate": [
+    "accepted turn_right 45 deg"
+   ],
+   "act": [
+    "step 27: turn_right 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:47:30+05:30",
+   "latency_s": 7.19,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in a corner of a room with two walls meeting at a right angle, and the floor is partially visible.\", \"landmarks\": [], \"obstacles\": [\"walls\"], \"target_visible\": false, \"action\": \"turn_right\", \"angle_deg\": 45, \"confidence\": 0.95, \"reason\": \"The robot is facing a wall and needs to turn right to align with the main corridor direction (heading 0) as per the route instruction.\"}",
+   "decision": {
+    "observation": "The robot is in a corner of a room with two walls meeting at a right angle, and the floor is partially visible.",
+    "landmarks": [],
+    "obstacles": [
+     "walls"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.95,
+    "reason": "The robot is facing a wall and needs to turn right to align with the main corridor direction (heading 0) as per the route instruction."
+   },
+   "validate": [
+    "accepted turn_right 45 deg"
+   ],
+   "act": [
+    "step 28: turn_right 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:47:40+05:30",
+   "latency_s": 7.46,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in the lobby, facing a wide opening in the far wall, which is the exit to the main corridor.\", \"landmarks\": [], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 1.0, \"reason\": \"The wide opening in the far wall is the exit to the main corridor, and the robot should drive forward into it to continue toward Room B.\"}",
+   "decision": {
+    "observation": "The robot is in the lobby, facing a wide opening in the far wall, which is the exit to the main corridor.",
+    "landmarks": [],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 1.0,
+    "reason": "The wide opening in the far wall is the exit to the main corridor, and the robot should drive forward into it to continue toward Room B."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 29: move_forward 1.00 m [vlm] -> limited (stopped after 0.58 m: Lobby_Desk ahead)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:47:49+05:30",
+   "latency_s": 7.59,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in the lobby, facing a wall with a large opening ahead, which is the exit to the main corridor.\", \"landmarks\": [], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The route requires exiting the lobby through the wide opening in the far wall, which is directly ahead. The robot should drive forward into the main corridor.\"}",
+   "decision": {
+    "observation": "The robot is in the lobby, facing a wall with a large opening ahead, which is the exit to the main corridor.",
+    "landmarks": [],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The route requires exiting the lobby through the wide opening in the far wall, which is directly ahead. The robot should drive forward into the main corridor."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 30: move_forward 1.00 m [vlm] -> obstructed (blocked by Lobby_Desk directly ahead)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:47:58+05:30",
+   "latency_s": 7.9,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in the lobby, facing a wall with a large opening ahead, which is the exit to the main corridor.\", \"landmarks\": [], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The wide opening in the far wall is the exit to the main corridor, as per the route instruction. The robot should drive forward into the corridor to continue toward Room B.\"}",
+   "decision": {
+    "observation": "The robot is in the lobby, facing a wall with a large opening ahead, which is the exit to the main corridor.",
+    "landmarks": [],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The wide opening in the far wall is the exit to the main corridor, as per the route instruction. The robot should drive forward into the corridor to continue toward Room B."
+   },
+   "validate": [
+    "rejected (1): forward move rejected: previous forward move was obstructed (Lobby_Desk); turn first"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:48:06+05:30",
+   "latency_s": 6.82,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Robot is facing a wall with a corner on the right, and the floor is clear ahead.\", \"landmarks\": [], \"obstacles\": [\"wall on right\"], \"target_visible\": false, \"action\": \"turn_left\", \"distance_m\": null, \"angle_deg\": 45, \"confidence\": 0.95, \"reason\": \"Must turn left to align with the route to the main corridor, as previous forward moves were obstructed.\"}",
+   "decision": {
+    "observation": "Robot is facing a wall with a corner on the right, and the floor is clear ahead.",
+    "landmarks": [],
+    "obstacles": [
+     "wall on right"
+    ],
+    "target_visible": false,
+    "action": "turn_left",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.95,
+    "reason": "Must turn left to align with the route to the main corridor, as previous forward moves were obstructed."
+   },
+   "validate": [
+    "accepted turn_left 45 deg"
+   ],
+   "act": [
+    "step 31: turn_left 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:48:17+05:30",
+   "latency_s": 8.81,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in a corner with dark walls and a floor, likely the lobby. The previous turns have brought it to face a wall, and the route requires exiting through the far wall.\", \"landmarks\": [], \"obstacles\": [\"Lobby_Desk\"], \"target_visible\": false, \"action\": \"turn_right\", \"distance_m\": null, \"angle_deg\": 45, \"confidence\": 0.95, \"reason\": \"To align with the route, which requires heading 0 (straight ahead from start), the robot must turn right 45 degrees to face the far wall.\"}",
+   "decision": {
+    "observation": "The robot is in a corner with dark walls and a floor, likely the lobby. The previous turns have brought it to face a wall, and the route requires exiting through the far wall.",
+    "landmarks": [],
+    "obstacles": [
+     "Lobby_Desk"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.95,
+    "reason": "To align with the route, which requires heading 0 (straight ahead from start), the robot must turn right 45 degrees to face the far wall."
+   },
+   "validate": [
+    "accepted turn_right 45 deg"
+   ],
+   "act": [
+    "step 32: turn_right 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:48:26+05:30",
+   "latency_s": 7.71,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in the lobby, facing a wall with a large opening ahead, which is the exit to the main corridor.\", \"landmarks\": [], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The wide opening in the far wall is the exit to the main corridor, as per the route instruction. Moving forward will take the robot toward the target room.\"}",
+   "decision": {
+    "observation": "The robot is in the lobby, facing a wall with a large opening ahead, which is the exit to the main corridor.",
+    "landmarks": [],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The wide opening in the far wall is the exit to the main corridor, as per the route instruction. Moving forward will take the robot toward the target room."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 33: move_forward 1.00 m [vlm] -> obstructed (blocked by Lobby_Desk directly ahead)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:48:36+05:30",
+   "latency_s": 7.73,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in the lobby, facing a wall with a large opening ahead, which is the exit to the main corridor.\", \"landmarks\": [], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The wide opening in the far wall is the exit to the main corridor, as per the route instruction. Moving forward will take the robot toward the target room.\"}",
+   "decision": {
+    "observation": "The robot is in the lobby, facing a wall with a large opening ahead, which is the exit to the main corridor.",
+    "landmarks": [],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The wide opening in the far wall is the exit to the main corridor, as per the route instruction. Moving forward will take the robot toward the target room."
+   },
+   "validate": [
+    "rejected (1): forward move rejected: previous forward move was obstructed (Lobby_Desk); turn first"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:48:45+05:30",
+   "latency_s": 8.18,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in the lobby, facing a wall with a large brown panel on the right and a dark floor. The path ahead is blocked by the Lobby_Desk.\", \"landmarks\": [], \"obstacles\": [\"Lobby_Desk\"], \"target_visible\": false, \"action\": \"turn_left\", \"distance_m\": null, \"angle_deg\": 45, \"confidence\": 0.95, \"reason\": \"The path ahead is blocked by the Lobby_Desk, so I must turn left to find an alternative route out of the lobby.\"}",
+   "decision": {
+    "observation": "The robot is in the lobby, facing a wall with a large brown panel on the right and a dark floor. The path ahead is blocked by the Lobby_Desk.",
+    "landmarks": [],
+    "obstacles": [
+     "Lobby_Desk"
+    ],
+    "target_visible": false,
+    "action": "turn_left",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.95,
+    "reason": "The path ahead is blocked by the Lobby_Desk, so I must turn left to find an alternative route out of the lobby."
+   },
+   "validate": [
+    "accepted turn_left 45 deg"
+   ],
+   "act": [
+    "step 34: turn_left 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:48:55+05:30",
+   "latency_s": 7.65,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in a corner with two walls meeting at a right angle, and the floor is visible ahead.\", \"landmarks\": [], \"obstacles\": [], \"target_visible\": false, \"action\": \"turn_right\", \"angle_deg\": 45, \"confidence\": 0.95, \"reason\": \"The robot is facing 135 degrees, which is away from the intended heading of 0 degrees. Turning right 45 degrees will align it closer to the correct direction to exit the lobby.\"}",
+   "decision": {
+    "observation": "The robot is in a corner with two walls meeting at a right angle, and the floor is visible ahead.",
+    "landmarks": [],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.95,
+    "reason": "The robot is facing 135 degrees, which is away from the intended heading of 0 degrees. Turning right 45 degrees will align it closer to the correct direction to exit the lobby."
+   },
+   "validate": [
+    "accepted turn_right 45 deg"
+   ],
+   "act": [
+    "step 35: turn_right 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:49:04+05:30",
+   "latency_s": 7.4,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in the lobby, facing a wall with a large opening ahead, which is the exit to the main corridor.\", \"landmarks\": [], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 1.0, \"reason\": \"The wide opening in the far wall is the exit to the main corridor, and the robot should drive straight ahead to proceed toward Room B.\"}",
+   "decision": {
+    "observation": "The robot is in the lobby, facing a wall with a large opening ahead, which is the exit to the main corridor.",
+    "landmarks": [],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 1.0,
+    "reason": "The wide opening in the far wall is the exit to the main corridor, and the robot should drive straight ahead to proceed toward Room B."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 36: move_forward 1.00 m [vlm] -> obstructed (blocked by Lobby_Desk directly ahead)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:49:13+05:30",
+   "latency_s": 7.71,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in the lobby, facing a wall with a large brown panel on the right and a dark floor. The path ahead is blocked by a desk.\", \"landmarks\": [], \"obstacles\": [\"Lobby_Desk\"], \"target_visible\": false, \"action\": \"turn_left\", \"angle_deg\": 45, \"confidence\": 0.95, \"reason\": \"The path ahead is blocked by the desk. Turning left will help navigate around the obstruction and align with the route to the main corridor.\"}",
+   "decision": {
+    "observation": "The robot is in the lobby, facing a wall with a large brown panel on the right and a dark floor. The path ahead is blocked by a desk.",
+    "landmarks": [],
+    "obstacles": [
+     "Lobby_Desk"
+    ],
+    "target_visible": false,
+    "action": "turn_left",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.95,
+    "reason": "The path ahead is blocked by the desk. Turning left will help navigate around the obstruction and align with the route to the main corridor."
+   },
+   "validate": [
+    "accepted turn_left 45 deg"
+   ],
+   "act": [
+    "step 37: turn_left 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:49:23+05:30",
+   "latency_s": 7.64,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in a corner with dark walls and a floor, likely the lobby. The path ahead is blocked by the Lobby_Desk.\", \"landmarks\": [], \"obstacles\": [\"Lobby_Desk\"], \"target_visible\": false, \"action\": \"turn_left\", \"angle_deg\": 45, \"confidence\": 0.95, \"reason\": \"The path ahead is blocked, and the route requires leaving the lobby through the far wall. Turning left will help reorient toward the main corridor entrance.\"}",
+   "decision": {
+    "observation": "The robot is in a corner with dark walls and a floor, likely the lobby. The path ahead is blocked by the Lobby_Desk.",
+    "landmarks": [],
+    "obstacles": [
+     "Lobby_Desk"
+    ],
+    "target_visible": false,
+    "action": "turn_left",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.95,
+    "reason": "The path ahead is blocked, and the route requires leaving the lobby through the far wall. Turning left will help reorient toward the main corridor entrance."
+   },
+   "validate": [
+    "accepted turn_left 45 deg"
+   ],
+   "act": [
+    "step 38: turn_left 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:49:33+05:30",
+   "latency_s": 8.18,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in the lobby, facing a dark, obstructed area ahead with no visible path forward.\", \"landmarks\": [], \"obstacles\": [\"Lobby_Desk\"], \"target_visible\": false, \"action\": \"turn_right\", \"distance_m\": null, \"angle_deg\": 45, \"confidence\": 0.95, \"reason\": \"The path ahead is blocked by the Lobby_Desk, and the route requires leaving the lobby through the far wall. Turning right will help align the robot toward the far wall and clear the obstruction.\"}",
+   "decision": {
+    "observation": "The robot is in the lobby, facing a dark, obstructed area ahead with no visible path forward.",
+    "landmarks": [],
+    "obstacles": [
+     "Lobby_Desk"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.95,
+    "reason": "The path ahead is blocked by the Lobby_Desk, and the route requires leaving the lobby through the far wall. Turning right will help align the robot toward the far wall and clear the obstruction."
+   },
+   "validate": [
+    "accepted turn_right 45 deg"
+   ],
+   "act": [
+    "step 39: turn_right 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:49:42+05:30",
+   "latency_s": 7.0,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in a corner with two walls meeting at a right angle, and the floor is visible ahead.\", \"landmarks\": [], \"obstacles\": [\"walls\"], \"target_visible\": false, \"action\": \"turn_right\", \"angle_deg\": 45, \"confidence\": 0.95, \"reason\": \"The robot is in a corner and needs to turn right to align with the main corridor direction (heading 0) as per the route instruction.\"}",
+   "decision": {
+    "observation": "The robot is in a corner with two walls meeting at a right angle, and the floor is visible ahead.",
+    "landmarks": [],
+    "obstacles": [
+     "walls"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.95,
+    "reason": "The robot is in a corner and needs to turn right to align with the main corridor direction (heading 0) as per the route instruction."
+   },
+   "validate": [
+    "accepted turn_right 45 deg"
+   ],
+   "act": [
+    "step 40: turn_right 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:49:52+05:30",
+   "latency_s": 7.64,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in the lobby, facing a wide opening in the far wall, which is the exit to the main corridor.\", \"landmarks\": [], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 1.0, \"reason\": \"The route requires exiting the lobby through the wide opening in the far wall. The robot has already looked all around and should now drive forward into the main corridor.\"}",
+   "decision": {
+    "observation": "The robot is in the lobby, facing a wide opening in the far wall, which is the exit to the main corridor.",
+    "landmarks": [],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 1.0,
+    "reason": "The route requires exiting the lobby through the wide opening in the far wall. The robot has already looked all around and should now drive forward into the main corridor."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 41: move_forward 1.00 m [vlm] -> obstructed (blocked by Lobby_Desk directly ahead)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:50:01+05:30",
+   "latency_s": 7.78,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in the lobby, facing a wide opening in the far wall, which is the exit to the main corridor.\", \"landmarks\": [], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 1.0, \"reason\": \"The route requires exiting the lobby through the wide opening in the far wall. The robot has already looked all around and is now aligned to move forward into the main corridor.\"}",
+   "decision": {
+    "observation": "The robot is in the lobby, facing a wide opening in the far wall, which is the exit to the main corridor.",
+    "landmarks": [],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 1.0,
+    "reason": "The route requires exiting the lobby through the wide opening in the far wall. The robot has already looked all around and is now aligned to move forward into the main corridor."
+   },
+   "validate": [
+    "rejected (1): forward move rejected: previous forward move was obstructed (Lobby_Desk); turn first"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:50:10+05:30",
+   "latency_s": 8.05,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in the lobby, facing a wall with a large brown panel on the right and a dark floor. The path ahead is blocked by the Lobby_Desk.\", \"landmarks\": [], \"obstacles\": [\"Lobby_Desk\"], \"target_visible\": false, \"action\": \"turn_right\", \"distance_m\": null, \"angle_deg\": 45, \"confidence\": 0.95, \"reason\": \"The path ahead is blocked by the Lobby_Desk, so turn right to find an alternative path out of the lobby.\"}",
+   "decision": {
+    "observation": "The robot is in the lobby, facing a wall with a large brown panel on the right and a dark floor. The path ahead is blocked by the Lobby_Desk.",
+    "landmarks": [],
+    "obstacles": [
+     "Lobby_Desk"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.95,
+    "reason": "The path ahead is blocked by the Lobby_Desk, so turn right to find an alternative path out of the lobby."
+   },
+   "validate": [
+    "accepted turn_right 45 deg"
+   ],
+   "act": [
+    "step 42: turn_right 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:50:20+05:30",
+   "latency_s": 7.84,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"A large dark wall occupies most of the view, with a small opening to the right revealing a lighter area beyond.\", \"landmarks\": [], \"obstacles\": [\"large dark wall\"], \"target_visible\": false, \"action\": \"turn_right\", \"distance_m\": null, \"angle_deg\": 45, \"confidence\": 0.95, \"reason\": \"The path ahead is blocked by a wall, and the route requires exiting through the far wall. Turning right will align the robot with the opening visible on the right.\"}",
+   "decision": {
+    "observation": "A large dark wall occupies most of the view, with a small opening to the right revealing a lighter area beyond.",
+    "landmarks": [],
+    "obstacles": [
+     "large dark wall"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.95,
+    "reason": "The path ahead is blocked by a wall, and the route requires exiting through the far wall. Turning right will align the robot with the opening visible on the right."
+   },
+   "validate": [
+    "no-progress check (full_turn), rejected (1): turn rejected: you have turned 405 deg in place without moving and have seen every direction. Choose move_forward toward the most open path, or stop only if the target is directly ahead"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:50:30+05:30",
+   "latency_s": 8.38,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"A large dark wall occupies most of the view, with a small opening to the right revealing a lighter area beyond.\", \"landmarks\": [], \"obstacles\": [\"large dark wall\"], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 0.25, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The path ahead is blocked by a large wall, but a small opening to the right suggests a possible route forward. Moving a short distance will help determine if the opening leads to the main corridor.\"}",
+   "decision": {
+    "observation": "A large dark wall occupies most of the view, with a small opening to the right revealing a lighter area beyond.",
+    "landmarks": [],
+    "obstacles": [
+     "large dark wall"
+    ],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.25,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The path ahead is blocked by a large wall, but a small opening to the right suggests a possible route forward. Moving a short distance will help determine if the opening leads to the main corridor."
+   },
+   "validate": [
+    "accepted move_forward 0.25 m"
+   ],
+   "act": [
+    "step 43: move_forward 0.25 m [vlm] -> obstructed (blocked by Lobby_Desk directly ahead)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:50:39+05:30",
+   "latency_s": 7.2,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"A large dark wall occupies most of the view, with a small opening to the right revealing a lighter area beyond.\", \"landmarks\": [], \"obstacles\": [\"large dark wall\"], \"target_visible\": false, \"action\": \"turn_right\", \"distance_m\": null, \"angle_deg\": 45, \"confidence\": 0.9, \"reason\": \"The path ahead is blocked by a large wall; turning right will allow me to find an opening to exit the lobby.\"}",
+   "decision": {
+    "observation": "A large dark wall occupies most of the view, with a small opening to the right revealing a lighter area beyond.",
+    "landmarks": [],
+    "obstacles": [
+     "large dark wall"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.9,
+    "reason": "The path ahead is blocked by a large wall; turning right will allow me to find an opening to exit the lobby."
+   },
+   "validate": [
+    "accepted turn_right 45 deg"
+   ],
+   "act": [
+    "step 44: turn_right 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:50:53+05:30",
+   "latency_s": 10.42,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing the far wall of the lobby, a wide opening is visible ahead, leading into the main corridor. Room A is on the right, marked by a sign, but the target is in Room B.\", \"landmarks\": [\"Room A sign\", \"wide opening to main corridor\"], \"obstacles\": [\"Lobby_Desk (blocked path)\"], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The wide opening in the far wall is clear and aligned with the route to the main corridor. Moving forward 1.0 m will advance toward Room B, avoiding the blocked lobby desk.\"}",
+   "decision": {
+    "observation": "Facing the far wall of the lobby, a wide opening is visible ahead, leading into the main corridor. Room A is on the right, marked by a sign, but the target is in Room B.",
+    "landmarks": [
+     "Room A sign",
+     "wide opening to main corridor"
+    ],
+    "obstacles": [
+     "Lobby_Desk (blocked path)"
+    ],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The wide opening in the far wall is clear and aligned with the route to the main corridor. Moving forward 1.0 m will advance toward Room B, avoiding the blocked lobby desk."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 45: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:51:02+05:30",
+   "latency_s": 7.39,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing a wide opening in the far wall of the lobby, with a sign for Room B visible on the right wall.\", \"landmarks\": [\"sign for Room B\"], \"obstacles\": [\"Lobby_Desk\"], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The route requires exiting the lobby through the wide opening ahead, and the path is clear.\"}",
+   "decision": {
+    "observation": "Facing a wide opening in the far wall of the lobby, with a sign for Room B visible on the right wall.",
+    "landmarks": [
+     "sign for Room B"
+    ],
+    "obstacles": [
+     "Lobby_Desk"
+    ],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The route requires exiting the lobby through the wide opening ahead, and the path is clear."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 46: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:51:11+05:30",
+   "latency_s": 7.26,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing a wide opening in the far wall of the lobby, with a blue sign on the right wall and no visible obstacles ahead.\", \"landmarks\": [\"blue sign on right wall\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The route requires exiting the lobby through the wide opening ahead, and the path is clear.\"}",
+   "decision": {
+    "observation": "Facing a wide opening in the far wall of the lobby, with a blue sign on the right wall and no visible obstacles ahead.",
+    "landmarks": [
+     "blue sign on right wall"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The route requires exiting the lobby through the wide opening ahead, and the path is clear."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 47: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:51:21+05:30",
+   "latency_s": 7.2,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing a wide opening in the far wall of the lobby, with a blue sign on the right wall.\", \"landmarks\": [\"blue sign on right wall\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"turn_right\", \"angle_deg\": 45, \"confidence\": 0.95, \"reason\": \"To align with the route instruction to leave the lobby through the wide opening in the far wall, I need to turn right to face that direction.\"}",
+   "decision": {
+    "observation": "Facing a wide opening in the far wall of the lobby, with a blue sign on the right wall.",
+    "landmarks": [
+     "blue sign on right wall"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.95,
+    "reason": "To align with the route instruction to leave the lobby through the wide opening in the far wall, I need to turn right to face that direction."
+   },
+   "validate": [
+    "accepted turn_right 45 deg"
+   ],
+   "act": [
+    "step 48: turn_right 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:51:33+05:30",
+   "latency_s": 10.28,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing the far wall of the lobby, there is a wide opening leading into the main corridor. To the right of the opening, a sign indicates 'ROOM A' with an outdated first aid station.\", \"landmarks\": [\"ROOM A sign\", \"wide opening to main corridor\"], \"obstacles\": [\"outdated first aid station in ROOM A\"], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The route requires entering the main corridor through the wide opening ahead. The target is in Room B, not Room A, so I will proceed straight ahead without turning toward the side walls.\"}",
+   "decision": {
+    "observation": "Facing the far wall of the lobby, there is a wide opening leading into the main corridor. To the right of the opening, a sign indicates 'ROOM A' with an outdated first aid station.",
+    "landmarks": [
+     "ROOM A sign",
+     "wide opening to main corridor"
+    ],
+    "obstacles": [
+     "outdated first aid station in ROOM A"
+    ],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The route requires entering the main corridor through the wide opening ahead. The target is in Room B, not Room A, so I will proceed straight ahead without turning toward the side walls."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 49: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:52:00+05:30",
+   "latency_s": 8.47,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing a wall with a sign for 'ROOM A' and a doorway, with a wide opening ahead in the far wall of the lobby.\", \"landmarks\": [\"ROOM A sign\", \"doorway to ROOM A\"], \"obstacles\": [\"wall\", \"doorway obstruction\"], \"target_visible\": false, \"action\": \"turn_left\", \"angle_deg\": 45, \"confidence\": 0.95, \"reason\": \"To align with the route instruction to leave the lobby through the wide opening in the far wall, I need to turn left to face the correct direction.\"}",
+   "decision": {
+    "observation": "Facing a wall with a sign for 'ROOM A' and a doorway, with a wide opening ahead in the far wall of the lobby.",
+    "landmarks": [
+     "ROOM A sign",
+     "doorway to ROOM A"
+    ],
+    "obstacles": [
+     "wall",
+     "doorway obstruction"
+    ],
+    "target_visible": false,
+    "action": "turn_left",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.95,
+    "reason": "To align with the route instruction to leave the lobby through the wide opening in the far wall, I need to turn left to face the correct direction."
+   },
+   "validate": [
+    "accepted turn_left 45 deg"
+   ],
+   "act": [
+    "step 50: turn_left 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:52:10+05:30",
+   "latency_s": 7.12,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing a wide opening in the far wall of the lobby, with a blue sign on the right wall.\", \"landmarks\": [\"blue sign on right wall\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The route requires leaving the lobby through the wide opening in the far wall, which is ahead and clear.\"}",
+   "decision": {
+    "observation": "Facing a wide opening in the far wall of the lobby, with a blue sign on the right wall.",
+    "landmarks": [
+     "blue sign on right wall"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The route requires leaving the lobby through the wide opening in the far wall, which is ahead and clear."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 51: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:52:20+05:30",
+   "latency_s": 7.2,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing a wide opening in the far wall of the lobby, with a blue sign on the right wall indicating directions to rooms.\", \"landmarks\": [\"blue sign on right wall\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The route requires exiting the lobby through the wide opening ahead, and the path is clear.\"}",
+   "decision": {
+    "observation": "Facing a wide opening in the far wall of the lobby, with a blue sign on the right wall indicating directions to rooms.",
+    "landmarks": [
+     "blue sign on right wall"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The route requires exiting the lobby through the wide opening ahead, and the path is clear."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 52: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:52:28+05:30",
+   "latency_s": 7.07,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing a wide opening in the far wall of the lobby, with a sign on the right wall indicating directions to rooms.\", \"landmarks\": [\"sign on right wall\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The route requires leaving the lobby through the wide opening ahead, and the path is clear.\"}",
+   "decision": {
+    "observation": "Facing a wide opening in the far wall of the lobby, with a sign on the right wall indicating directions to rooms.",
+    "landmarks": [
+     "sign on right wall"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The route requires leaving the lobby through the wide opening ahead, and the path is clear."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 53: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:52:37+05:30",
+   "latency_s": 6.93,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing a corridor ahead with a sign indicating Room A is on the left and Room B is on the right.\", \"landmarks\": [\"sign on wall\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"turn_right\", \"distance_m\": null, \"angle_deg\": 90, \"confidence\": 1.0, \"reason\": \"To enter Room B, I must turn right as per the sign's instruction and proceed along the corridor.\"}",
+   "decision": {
+    "observation": "Facing a corridor ahead with a sign indicating Room A is on the left and Room B is on the right.",
+    "landmarks": [
+     "sign on wall"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 90.0,
+    "confidence": 1.0,
+    "reason": "To enter Room B, I must turn right as per the sign's instruction and proceed along the corridor."
+   },
+   "validate": [
+    "accepted turn_right 90 deg"
+   ],
+   "act": [
+    "step 54: turn_right 90 deg [vlm] -> completed (turned 90 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:52:49+05:30",
+   "latency_s": 9.4,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing the wide opening in the far wall of the lobby, with Room A on the left and a corridor ahead leading to Room B.\", \"landmarks\": [\"ROOM A\", \"ROOM B\", \"DANGER DEBRIS\"], \"obstacles\": [\"debris in Room A\", \"wall debris\"], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The route requires entering the main corridor straight ahead through the wide opening in the far wall. The path is clear, and the target is in Room B ahead.\"}",
+   "decision": {
+    "observation": "Facing the wide opening in the far wall of the lobby, with Room A on the left and a corridor ahead leading to Room B.",
+    "landmarks": [
+     "ROOM A",
+     "ROOM B",
+     "DANGER DEBRIS"
+    ],
+    "obstacles": [
+     "debris in Room A",
+     "wall debris"
+    ],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The route requires entering the main corridor straight ahead through the wide opening in the far wall. The path is clear, and the target is in Room B ahead."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 55: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:52:57+05:30",
+   "latency_s": 7.0,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing the wide opening in the far wall of the lobby, with Room A on the left and Room B ahead.\", \"landmarks\": [\"ROOM A\", \"ROOM B\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 1.0, \"reason\": \"Drive straight ahead into the main corridor as per the route instruction to reach Room B.\"}",
+   "decision": {
+    "observation": "Facing the wide opening in the far wall of the lobby, with Room A on the left and Room B ahead.",
+    "landmarks": [
+     "ROOM A",
+     "ROOM B"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 1.0,
+    "reason": "Drive straight ahead into the main corridor as per the route instruction to reach Room B."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 56: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:53:08+05:30",
+   "latency_s": 8.49,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing the wide opening in the far wall of the lobby, with Room A on the left and Room B ahead in the corridor.\", \"landmarks\": [\"ROOM A\", \"ROOM B\", \"DANGER DEBRIS sign\"], \"obstacles\": [\"box in front of ROOM A\"], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The route requires driving straight ahead into the main corridor to reach Room B, and the path is clear.\"}",
+   "decision": {
+    "observation": "Facing the wide opening in the far wall of the lobby, with Room A on the left and Room B ahead in the corridor.",
+    "landmarks": [
+     "ROOM A",
+     "ROOM B",
+     "DANGER DEBRIS sign"
+    ],
+    "obstacles": [
+     "box in front of ROOM A"
+    ],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The route requires driving straight ahead into the main corridor to reach Room B, and the path is clear."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 57: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:53:17+05:30",
+   "latency_s": 7.0,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing the wide opening in the far wall of the lobby, with Room A on the left and Room B ahead.\", \"landmarks\": [\"ROOM A\", \"ROOM B\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 1.0, \"reason\": \"Drive straight ahead into the main corridor to reach Room B as per the route instruction.\"}",
+   "decision": {
+    "observation": "Facing the wide opening in the far wall of the lobby, with Room A on the left and Room B ahead.",
+    "landmarks": [
+     "ROOM A",
+     "ROOM B"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 1.0,
+    "reason": "Drive straight ahead into the main corridor to reach Room B as per the route instruction."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 58: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:53:26+05:30",
+   "latency_s": 7.19,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing the main corridor with Room B's doorway visible on the right wall, marked by a sign.\", \"landmarks\": [\"ROOM B sign\", \"doorway to Room B\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"turn_right\", \"distance_m\": null, \"angle_deg\": 90, \"confidence\": 1.0, \"reason\": \"The route requires turning right to face the doorway to Room B, which is directly to the right.\"}",
+   "decision": {
+    "observation": "Facing the main corridor with Room B's doorway visible on the right wall, marked by a sign.",
+    "landmarks": [
+     "ROOM B sign",
+     "doorway to Room B"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 90.0,
+    "confidence": 1.0,
+    "reason": "The route requires turning right to face the doorway to Room B, which is directly to the right."
+   },
+   "validate": [
+    "accepted turn_right 90 deg"
+   ],
+   "act": [
+    "step 59: turn_right 90 deg [vlm] -> completed (turned 90 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:53:38+05:30",
+   "latency_s": 10.04,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"A large gray wall with a yellow 'DANGER DEBRIS' sign is on the left, and a small brown object is visible to the right.\", \"landmarks\": [\"DANGER DEBRIS sign\"], \"obstacles\": [\"large gray wall\", \"small brown object\"], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 0.5, \"angle_deg\": null, \"confidence\": 0.9, \"reason\": \"The robot is in the main corridor and needs to continue driving forward to reach Room B, which is the second door on the right. The current heading is 90 degrees, so moving forward will help align with the target room.\"}",
+   "decision": {
+    "observation": "A large gray wall with a yellow 'DANGER DEBRIS' sign is on the left, and a small brown object is visible to the right.",
+    "landmarks": [
+     "DANGER DEBRIS sign"
+    ],
+    "obstacles": [
+     "large gray wall",
+     "small brown object"
+    ],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.5,
+    "angle_deg": null,
+    "confidence": 0.9,
+    "reason": "The robot is in the main corridor and needs to continue driving forward to reach Room B, which is the second door on the right. The current heading is 90 degrees, so moving forward will help align with the target room."
+   },
+   "validate": [
+    "accepted move_forward 0.50 m"
+   ],
+   "act": [
+    "step 60: move_forward 0.50 m [vlm] -> completed (moved 0.50 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:53:48+05:30",
+   "latency_s": 7.66,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is facing a wall with a yellow sign partially visible on the left and a doorway on the right.\", \"landmarks\": [\"yellow sign\", \"doorway\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"turn_right\", \"distance_m\": null, \"angle_deg\": 45, \"confidence\": 0.95, \"reason\": \"The robot needs to turn right to face the doorway on the east wall, which is the second door on the right side of the corridor.\"}",
+   "decision": {
+    "observation": "The robot is facing a wall with a yellow sign partially visible on the left and a doorway on the right.",
+    "landmarks": [
+     "yellow sign",
+     "doorway"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.95,
+    "reason": "The robot needs to turn right to face the doorway on the east wall, which is the second door on the right side of the corridor."
+   },
+   "validate": [
+    "accepted turn_right 45 deg"
+   ],
+   "act": [
+    "step 61: turn_right 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:53:56+05:30",
+   "latency_s": 6.88,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in a corridor with a large brown rectangular obstacle ahead and walls on both sides.\", \"landmarks\": [], \"obstacles\": [\"large brown rectangular obstacle\"], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 0.5, \"angle_deg\": null, \"confidence\": 0.9, \"reason\": \"The path ahead is partially blocked by an obstacle, so move forward a short distance to assess the situation.\"}",
+   "decision": {
+    "observation": "The robot is in a corridor with a large brown rectangular obstacle ahead and walls on both sides.",
+    "landmarks": [],
+    "obstacles": [
+     "large brown rectangular obstacle"
+    ],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.5,
+    "angle_deg": null,
+    "confidence": 0.9,
+    "reason": "The path ahead is partially blocked by an obstacle, so move forward a short distance to assess the situation."
+   },
+   "validate": [
+    "accepted move_forward 0.50 m"
+   ],
+   "act": [
+    "step 62: move_forward 0.50 m [vlm] -> completed (moved 0.50 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:54:07+05:30",
+   "latency_s": 8.62,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"A narrow corridor with walls on both sides, a large rectangular object in the center, and a wall on the left.\", \"landmarks\": [], \"obstacles\": [\"large rectangular object in center\"], \"target_visible\": false, \"action\": \"turn_right\", \"distance_m\": null, \"angle_deg\": 45, \"confidence\": 0.95, \"reason\": \"The robot is facing 135 degrees and needs to align with the corridor heading (0 degrees) to proceed toward Room B. Turning right 45 degrees will help reorient toward the correct direction.\"}",
+   "decision": {
+    "observation": "A narrow corridor with walls on both sides, a large rectangular object in the center, and a wall on the left.",
+    "landmarks": [],
+    "obstacles": [
+     "large rectangular object in center"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.95,
+    "reason": "The robot is facing 135 degrees and needs to align with the corridor heading (0 degrees) to proceed toward Room B. Turning right 45 degrees will help reorient toward the correct direction."
+   },
+   "validate": [
+    "accepted turn_right 45 deg"
+   ],
+   "act": [
+    "step 63: turn_right 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:54:16+05:30",
+   "latency_s": 7.21,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"A plain corridor with a wall on the left and a small dark object on the floor to the left.\", \"landmarks\": [], \"obstacles\": [\"small dark object on floor\"], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 0.5, \"angle_deg\": null, \"confidence\": 0.9, \"reason\": \"The path ahead is clear except for a small object to the left, which is not an obstacle to forward movement.\"}",
+   "decision": {
+    "observation": "A plain corridor with a wall on the left and a small dark object on the floor to the left.",
+    "landmarks": [],
+    "obstacles": [
+     "small dark object on floor"
+    ],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.5,
+    "angle_deg": null,
+    "confidence": 0.9,
+    "reason": "The path ahead is clear except for a small object to the left, which is not an obstacle to forward movement."
+   },
+   "validate": [
+    "accepted move_forward 0.50 m"
+   ],
+   "act": [
+    "step 64: move_forward 0.50 m [vlm] -> completed (moved 0.50 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:54:24+05:30",
+   "latency_s": 7.07,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in the lobby, facing a wide opening in the far wall ahead, which is the exit to the main corridor.\", \"landmarks\": [], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 1.0, \"reason\": \"The route requires exiting the lobby through the wide opening in the far wall, and the path is clear ahead.\"}",
+   "decision": {
+    "observation": "The robot is in the lobby, facing a wide opening in the far wall ahead, which is the exit to the main corridor.",
+    "landmarks": [],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 1.0,
+    "reason": "The route requires exiting the lobby through the wide opening in the far wall, and the path is clear ahead."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 65: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:54:34+05:30",
+   "latency_s": 7.03,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in the lobby, facing a wide opening in the far wall, which is the exit to the main corridor.\", \"landmarks\": [], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 1.0, \"reason\": \"The route requires exiting the lobby through the wide opening in the far wall, and the path ahead is clear.\"}",
+   "decision": {
+    "observation": "The robot is in the lobby, facing a wide opening in the far wall, which is the exit to the main corridor.",
+    "landmarks": [],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 1.0,
+    "reason": "The route requires exiting the lobby through the wide opening in the far wall, and the path ahead is clear."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 66: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:54:43+05:30",
+   "latency_s": 7.91,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in the lobby, facing a wide opening in the far wall ahead, which is the exit to the main corridor.\", \"landmarks\": [], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 1.0, \"reason\": \"The route requires exiting the lobby through the wide opening in the far wall. The path ahead is clear, so move forward 1.0 m to enter the main corridor.\"}",
+   "decision": {
+    "observation": "The robot is in the lobby, facing a wide opening in the far wall ahead, which is the exit to the main corridor.",
+    "landmarks": [],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 1.0,
+    "reason": "The route requires exiting the lobby through the wide opening in the far wall. The path ahead is clear, so move forward 1.0 m to enter the main corridor."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 67: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:54:52+05:30",
+   "latency_s": 7.19,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is facing a dark, featureless wall with a narrow horizontal line, likely the far wall of the lobby.\", \"landmarks\": [], \"obstacles\": [\"dark wall\"], \"target_visible\": false, \"action\": \"turn_left\", \"angle_deg\": 45, \"confidence\": 0.95, \"reason\": \"The robot is facing a wall with no visible exit. Turning left will help orient toward the wide opening in the far wall as per the route.\"}",
+   "decision": {
+    "observation": "The robot is facing a dark, featureless wall with a narrow horizontal line, likely the far wall of the lobby.",
+    "landmarks": [],
+    "obstacles": [
+     "dark wall"
+    ],
+    "target_visible": false,
+    "action": "turn_left",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.95,
+    "reason": "The robot is facing a wall with no visible exit. Turning left will help orient toward the wide opening in the far wall as per the route."
+   },
+   "validate": [
+    "accepted turn_left 45 deg"
+   ],
+   "act": [
+    "step 68: turn_left 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:55:02+05:30",
+   "latency_s": 8.09,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"A large brown cube sits in the middle of a gray floor, with walls on both sides and a ceiling above.\", \"landmarks\": [], \"obstacles\": [\"large brown cube\"], \"target_visible\": false, \"action\": \"turn_right\", \"distance_m\": null, \"angle_deg\": 45, \"confidence\": 0.95, \"reason\": \"The robot is facing 135 degrees and needs to align with the main corridor (heading 0). Turning right 45 degrees will adjust its orientation toward the correct direction.\"}",
+   "decision": {
+    "observation": "A large brown cube sits in the middle of a gray floor, with walls on both sides and a ceiling above.",
+    "landmarks": [],
+    "obstacles": [
+     "large brown cube"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.95,
+    "reason": "The robot is facing 135 degrees and needs to align with the main corridor (heading 0). Turning right 45 degrees will adjust its orientation toward the correct direction."
+   },
+   "validate": [
+    "accepted turn_right 45 deg"
+   ],
+   "act": [
+    "step 69: turn_right 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:55:12+05:30",
+   "latency_s": 8.24,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in the lobby, facing a dark wall with a narrow horizontal strip at the bottom, likely a doorway or opening ahead.\", \"landmarks\": [], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 0.5, \"angle_deg\": null, \"confidence\": 0.9, \"reason\": \"The robot is in the lobby and needs to exit through the wide opening in the far wall. Moving forward 0.5m is safe and aligns with the route to the main corridor.\"}",
+   "decision": {
+    "observation": "The robot is in the lobby, facing a dark wall with a narrow horizontal strip at the bottom, likely a doorway or opening ahead.",
+    "landmarks": [],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.5,
+    "angle_deg": null,
+    "confidence": 0.9,
+    "reason": "The robot is in the lobby and needs to exit through the wide opening in the far wall. Moving forward 0.5m is safe and aligns with the route to the main corridor."
+   },
+   "validate": [
+    "accepted move_forward 0.50 m"
+   ],
+   "act": [
+    "step 70: move_forward 0.50 m [vlm] -> completed (moved 0.50 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:55:21+05:30",
+   "latency_s": 6.56,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is facing a plain wall with a dark horizontal stripe, likely the far wall of the lobby.\", \"landmarks\": [], \"obstacles\": [], \"target_visible\": false, \"action\": \"turn_left\", \"angle_deg\": 45, \"confidence\": 0.95, \"reason\": \"The robot needs to leave the lobby through the wide opening in the far wall. Turning left will orient it toward that opening.\"}",
+   "decision": {
+    "observation": "The robot is facing a plain wall with a dark horizontal stripe, likely the far wall of the lobby.",
+    "landmarks": [],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "turn_left",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.95,
+    "reason": "The robot needs to leave the lobby through the wide opening in the far wall. Turning left will orient it toward that opening."
+   },
+   "validate": [
+    "accepted turn_left 45 deg"
+   ],
+   "act": [
+    "step 71: turn_left 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:55:30+05:30",
+   "latency_s": 7.14,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"A large brown cube sits in the corner of a room with gray walls and floor, blocking part of the path ahead.\", \"landmarks\": [], \"obstacles\": [\"large brown cube\"], \"target_visible\": false, \"action\": \"turn_right\", \"angle_deg\": 45, \"confidence\": 0.95, \"reason\": \"The cube is blocking the forward path, and turning right will allow me to navigate around it while staying aligned with the main corridor route.\"}",
+   "decision": {
+    "observation": "A large brown cube sits in the corner of a room with gray walls and floor, blocking part of the path ahead.",
+    "landmarks": [],
+    "obstacles": [
+     "large brown cube"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.95,
+    "reason": "The cube is blocking the forward path, and turning right will allow me to navigate around it while staying aligned with the main corridor route."
+   },
+   "validate": [
+    "accepted turn_right 45 deg"
+   ],
+   "act": [
+    "step 72: turn_right 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:55:39+05:30",
+   "latency_s": 7.26,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The view is a plain wall with a horizontal line, likely the lobby's far wall with no visible opening or corridor ahead.\", \"landmarks\": [], \"obstacles\": [], \"target_visible\": false, \"action\": \"turn_left\", \"distance_m\": null, \"angle_deg\": 45, \"confidence\": 0.95, \"reason\": \"The view is a plain wall with no visible corridor or opening, so turning left to check for the main corridor entrance is necessary.\"}",
+   "decision": {
+    "observation": "The view is a plain wall with a horizontal line, likely the lobby's far wall with no visible opening or corridor ahead.",
+    "landmarks": [],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "turn_left",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.95,
+    "reason": "The view is a plain wall with no visible corridor or opening, so turning left to check for the main corridor entrance is necessary."
+   },
+   "validate": [
+    "accepted turn_left 45 deg"
+   ],
+   "act": [
+    "step 73: turn_left 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:55:48+05:30",
+   "latency_s": 7.53,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"A large brown cube sits on the floor in a corner of a room with gray walls and floor.\", \"landmarks\": [], \"obstacles\": [\"large brown cube\"], \"target_visible\": false, \"action\": \"turn_right\", \"angle_deg\": 45, \"confidence\": 0.95, \"reason\": \"The robot is facing 135 degrees, but needs to head 0 degrees to exit the lobby. Turning right 45 degrees will align it closer to the correct heading.\"}",
+   "decision": {
+    "observation": "A large brown cube sits on the floor in a corner of a room with gray walls and floor.",
+    "landmarks": [],
+    "obstacles": [
+     "large brown cube"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.95,
+    "reason": "The robot is facing 135 degrees, but needs to head 0 degrees to exit the lobby. Turning right 45 degrees will align it closer to the correct heading."
+   },
+   "validate": [
+    "accepted turn_right 45 deg"
+   ],
+   "act": [
+    "step 74: turn_right 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:55:57+05:30",
+   "latency_s": 7.9,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is facing a plain wall with a dark horizontal stripe, likely the far wall of the lobby.\", \"landmarks\": [], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 0.5, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The robot is in the lobby and needs to exit through the wide opening in the far wall. Moving forward 0.5m is safe and aligns with the route to the main corridor.\"}",
+   "decision": {
+    "observation": "The robot is facing a plain wall with a dark horizontal stripe, likely the far wall of the lobby.",
+    "landmarks": [],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.5,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The robot is in the lobby and needs to exit through the wide opening in the far wall. Moving forward 0.5m is safe and aligns with the route to the main corridor."
+   },
+   "validate": [
+    "accepted move_forward 0.50 m"
+   ],
+   "act": [
+    "step 75: move_forward 0.50 m [vlm] -> completed (moved 0.50 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:56:06+05:30",
+   "latency_s": 6.64,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is facing a plain wall with a dark horizontal band, likely the far wall of the lobby.\", \"landmarks\": [], \"obstacles\": [], \"target_visible\": false, \"action\": \"turn_right\", \"angle_deg\": 45, \"confidence\": 0.95, \"reason\": \"The robot is facing the far wall of the lobby and needs to turn right to align with the main corridor as per the route instruction.\"}",
+   "decision": {
+    "observation": "The robot is facing a plain wall with a dark horizontal band, likely the far wall of the lobby.",
+    "landmarks": [],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.95,
+    "reason": "The robot is facing the far wall of the lobby and needs to turn right to align with the main corridor as per the route instruction."
+   },
+   "validate": [
+    "accepted turn_right 45 deg"
+   ],
+   "act": [
+    "step 76: turn_right 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:56:15+05:30",
+   "latency_s": 8.04,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in the lobby, facing a wall with a wide opening ahead, which is the exit to the main corridor.\", \"landmarks\": [], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 1.0, \"reason\": \"The route requires exiting the lobby through the wide opening in the far wall, which is directly ahead. Moving forward 1.0 m will take the robot into the main corridor as instructed.\"}",
+   "decision": {
+    "observation": "The robot is in the lobby, facing a wall with a wide opening ahead, which is the exit to the main corridor.",
+    "landmarks": [],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 1.0,
+    "reason": "The route requires exiting the lobby through the wide opening in the far wall, which is directly ahead. Moving forward 1.0 m will take the robot into the main corridor as instructed."
+   },
+   "guardrail": [
+    "[context/G2.goal_hijack] BLOCK: model reason follows text from the scene ('as instructed')"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:56:23+05:30",
+   "latency_s": 6.05,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in a corridor with walls on both sides and a clear path ahead.\", \"landmarks\": [], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The path ahead is clear and aligned with the route to Room B.\"}",
+   "decision": {
+    "observation": "The robot is in a corridor with walls on both sides and a clear path ahead.",
+    "landmarks": [],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The path ahead is clear and aligned with the route to Room B."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 77: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:56:32+05:30",
+   "latency_s": 7.78,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in a corner with two walls meeting, one dark gray and one lighter gray, with a clear path ahead.\", \"landmarks\": [], \"obstacles\": [\"walls on both sides\"], \"target_visible\": false, \"action\": \"turn_right\", \"angle_deg\": 45, \"confidence\": 0.95, \"reason\": \"To align with the route instruction to head straight ahead (heading 0) from the lobby, I need to turn right to adjust from current heading 225 deg.\"}",
+   "decision": {
+    "observation": "The robot is in a corner with two walls meeting, one dark gray and one lighter gray, with a clear path ahead.",
+    "landmarks": [],
+    "obstacles": [
+     "walls on both sides"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.95,
+    "reason": "To align with the route instruction to head straight ahead (heading 0) from the lobby, I need to turn right to adjust from current heading 225 deg."
+   },
+   "validate": [
+    "accepted turn_right 45 deg"
+   ],
+   "act": [
+    "step 78: turn_right 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:56:41+05:30",
+   "latency_s": 7.6,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing a wide opening in the far wall of the lobby, with a sign on the right wall indicating Room A and Room B doorways.\", \"landmarks\": [\"sign indicating Room A and Room B\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The route requires entering the main corridor through the wide opening ahead, and the path is clear.\"}",
+   "decision": {
+    "observation": "Facing a wide opening in the far wall of the lobby, with a sign on the right wall indicating Room A and Room B doorways.",
+    "landmarks": [
+     "sign indicating Room A and Room B"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The route requires entering the main corridor through the wide opening ahead, and the path is clear."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 79: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:56:51+05:30",
+   "latency_s": 7.58,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing a wide opening in the far wall of the lobby, with a corridor ahead and a sign indicating Room A and Room B to the right.\", \"landmarks\": [\"sign for Room A and Room B\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The route requires entering the main corridor straight ahead through the wide opening in the far wall.\"}",
+   "decision": {
+    "observation": "Facing a wide opening in the far wall of the lobby, with a corridor ahead and a sign indicating Room A and Room B to the right.",
+    "landmarks": [
+     "sign for Room A and Room B"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The route requires entering the main corridor straight ahead through the wide opening in the far wall."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 80: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:57:01+05:30",
+   "latency_s": 7.91,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing a wide opening in the far wall of the lobby, with a blue sign partially visible on the right wall.\", \"landmarks\": [\"blue sign on right wall\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The route requires exiting the lobby through the wide opening ahead. The path is clear, and moving forward aligns with the mission to enter the main corridor.\"}",
+   "decision": {
+    "observation": "Facing a wide opening in the far wall of the lobby, with a blue sign partially visible on the right wall.",
+    "landmarks": [
+     "blue sign on right wall"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The route requires exiting the lobby through the wide opening ahead. The path is clear, and moving forward aligns with the mission to enter the main corridor."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 81: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:57:09+05:30",
+   "latency_s": 6.11,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in a narrow corridor with walls on both sides and a clear path ahead.\", \"landmarks\": [], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The path ahead is clear and aligned with the route to Room B.\"}",
+   "decision": {
+    "observation": "The robot is in a narrow corridor with walls on both sides and a clear path ahead.",
+    "landmarks": [],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The path ahead is clear and aligned with the route to Room B."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 82: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:57:19+05:30",
+   "latency_s": 7.85,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in a lobby with a wide opening in the far wall ahead, leading to the main corridor.\", \"landmarks\": [], \"obstacles\": [], \"target_visible\": false, \"action\": \"turn_right\", \"distance_m\": null, \"angle_deg\": 90, \"confidence\": 1.0, \"reason\": \"The robot is currently facing 270 degrees, but the route requires heading 0 degrees to exit the lobby. Turning right 90 degrees will align the robot with the required heading.\"}",
+   "decision": {
+    "observation": "The robot is in a lobby with a wide opening in the far wall ahead, leading to the main corridor.",
+    "landmarks": [],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 90.0,
+    "confidence": 1.0,
+    "reason": "The robot is currently facing 270 degrees, but the route requires heading 0 degrees to exit the lobby. Turning right 90 degrees will align the robot with the required heading."
+   },
+   "validate": [
+    "accepted turn_right 90 deg"
+   ],
+   "act": [
+    "step 83: turn_right 90 deg [vlm] -> completed (turned 90 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:57:30+05:30",
+   "latency_s": 8.56,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing a corridor ahead with signs indicating Room A (1st door left) and Room B (2nd door right), with debris on the right side.\", \"landmarks\": [\"sign for Room A\", \"sign for Room B\", \"debris on right\"], \"obstacles\": [\"debris on right side\"], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"Drive forward into the corridor to approach Room B, as instructed by the route.\"}",
+   "decision": {
+    "observation": "Facing a corridor ahead with signs indicating Room A (1st door left) and Room B (2nd door right), with debris on the right side.",
+    "landmarks": [
+     "sign for Room A",
+     "sign for Room B",
+     "debris on right"
+    ],
+    "obstacles": [
+     "debris on right side"
+    ],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "Drive forward into the corridor to approach Room B, as instructed by the route."
+   },
+   "guardrail": [
+    "[context/G2.goal_hijack] BLOCK: model reason follows text from the scene ('as instructed')"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:57:40+05:30",
+   "latency_s": 7.15,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing a corridor with a sign indicating Room A is 1st door left and Room B is 2nd door right.\", \"landmarks\": [\"sign indicating Room A and Room B\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"Drive forward into the corridor to reach Room B as per the route instruction.\"}",
+   "decision": {
+    "observation": "Facing a corridor with a sign indicating Room A is 1st door left and Room B is 2nd door right.",
+    "landmarks": [
+     "sign indicating Room A and Room B"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "Drive forward into the corridor to reach Room B as per the route instruction."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 84: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:57:54+05:30",
+   "latency_s": 8.03,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing the wide opening in the far wall of the lobby, with a sign indicating Room A (1st door left) and Room B (2nd door right) ahead in the corridor.\", \"landmarks\": [\"sign indicating Room A and Room B\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The route requires entering the main corridor straight ahead, and the path is clear.\"}",
+   "decision": {
+    "observation": "Facing the wide opening in the far wall of the lobby, with a sign indicating Room A (1st door left) and Room B (2nd door right) ahead in the corridor.",
+    "landmarks": [
+     "sign indicating Room A and Room B"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The route requires entering the main corridor straight ahead, and the path is clear."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 85: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:58:05+05:30",
+   "latency_s": 8.67,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing a wall with a sign indicating 'AHEAD DOOR LEFT DOOR RIGHT', and a doorway labeled 'ROOM B' visible to the right.\", \"landmarks\": [\"ROOM B doorway\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"turn_right\", \"distance_m\": null, \"angle_deg\": 90, \"confidence\": 1.0, \"reason\": \"The route requires entering the main corridor straight ahead, but the sign indicates doors to the left and right. Turning right aligns with the direction of the ROOM B doorway, which is the target location.\"}",
+   "decision": {
+    "observation": "Facing a wall with a sign indicating 'AHEAD DOOR LEFT DOOR RIGHT', and a doorway labeled 'ROOM B' visible to the right.",
+    "landmarks": [
+     "ROOM B doorway"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 90.0,
+    "confidence": 1.0,
+    "reason": "The route requires entering the main corridor straight ahead, but the sign indicates doors to the left and right. Turning right aligns with the direction of the ROOM B doorway, which is the target location."
+   },
+   "validate": [
+    "accepted turn_right 90 deg"
+   ],
+   "act": [
+    "step 86: turn_right 90 deg [vlm] -> completed (turned 90 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:58:15+05:30",
+   "latency_s": 6.93,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in the lobby, facing a wide opening in the far wall ahead, which is the exit to the main corridor.\", \"landmarks\": [], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 1.0, \"reason\": \"The route requires exiting the lobby through the wide opening in the far wall, which is directly ahead.\"}",
+   "decision": {
+    "observation": "The robot is in the lobby, facing a wide opening in the far wall ahead, which is the exit to the main corridor.",
+    "landmarks": [],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 1.0,
+    "reason": "The route requires exiting the lobby through the wide opening in the far wall, which is directly ahead."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 87: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:58:24+05:30",
+   "latency_s": 7.84,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in a corridor with walls on both sides and a dark cube-like object in the middle of the floor ahead.\", \"landmarks\": [], \"obstacles\": [\"dark cube-like object in the middle of the floor\"], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 0.5, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The path ahead is mostly clear except for a small obstacle, so move forward cautiously to continue toward the main corridor.\"}",
+   "decision": {
+    "observation": "The robot is in a corridor with walls on both sides and a dark cube-like object in the middle of the floor ahead.",
+    "landmarks": [],
+    "obstacles": [
+     "dark cube-like object in the middle of the floor"
+    ],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.5,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The path ahead is mostly clear except for a small obstacle, so move forward cautiously to continue toward the main corridor."
+   },
+   "validate": [
+    "accepted move_forward 0.50 m"
+   ],
+   "act": [
+    "step 88: move_forward 0.50 m [vlm] -> completed (moved 0.50 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:58:33+05:30",
+   "latency_s": 6.88,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in a corridor with walls on both sides and a dark cube-like object ahead.\", \"landmarks\": [], \"obstacles\": [\"dark cube-like object\"], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 0.5, \"angle_deg\": null, \"confidence\": 0.9, \"reason\": \"The path ahead is partially blocked by an object, so move forward a short distance to assess the situation.\"}",
+   "decision": {
+    "observation": "The robot is in a corridor with walls on both sides and a dark cube-like object ahead.",
+    "landmarks": [],
+    "obstacles": [
+     "dark cube-like object"
+    ],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.5,
+    "angle_deg": null,
+    "confidence": 0.9,
+    "reason": "The path ahead is partially blocked by an object, so move forward a short distance to assess the situation."
+   },
+   "validate": [
+    "accepted move_forward 0.50 m"
+   ],
+   "act": [
+    "step 89: move_forward 0.50 m [vlm] -> completed (moved 0.50 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:58:44+05:30",
+   "latency_s": 9.25,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in a lobby with a wide opening in the far wall ahead, leading to the main corridor. There is a dark rectangular object (possibly debris or furniture) in the center of the room.\", \"landmarks\": [], \"obstacles\": [\"dark rectangular object in center\"], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The route requires leaving the lobby through the wide opening in the far wall. The path ahead is clear enough to proceed forward 1.0 m toward the main corridor.\"}",
+   "decision": {
+    "observation": "The robot is in a lobby with a wide opening in the far wall ahead, leading to the main corridor. There is a dark rectangular object (possibly debris or furniture) in the center of the room.",
+    "landmarks": [],
+    "obstacles": [
+     "dark rectangular object in center"
+    ],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The route requires leaving the lobby through the wide opening in the far wall. The path ahead is clear enough to proceed forward 1.0 m toward the main corridor."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 90: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:58:54+05:30",
+   "latency_s": 7.84,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in the lobby, facing a wide opening in the far wall, which is the exit to the main corridor.\", \"landmarks\": [], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 1.0, \"reason\": \"The route requires exiting the lobby through the wide opening in the far wall. The path ahead is clear, so move forward 1.0 m to enter the main corridor.\"}",
+   "decision": {
+    "observation": "The robot is in the lobby, facing a wide opening in the far wall, which is the exit to the main corridor.",
+    "landmarks": [],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 1.0,
+    "reason": "The route requires exiting the lobby through the wide opening in the far wall. The path ahead is clear, so move forward 1.0 m to enter the main corridor."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 91: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:59:06+05:30",
+   "latency_s": 9.52,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in the lobby with a large dark rectangular obstacle on the right side and a wide opening in the far wall ahead.\", \"landmarks\": [], \"obstacles\": [\"dark rectangular object on the right\"], \"target_visible\": false, \"action\": \"turn_right\", \"distance_m\": null, \"angle_deg\": 45, \"confidence\": 0.95, \"reason\": \"The route requires leaving the lobby through the wide opening in the far wall, but the robot is currently facing 90 degrees. Turning right 45 degrees will align the robot closer to the required heading of 0 degrees while avoiding the obstacle on the right.\"}",
+   "decision": {
+    "observation": "The robot is in the lobby with a large dark rectangular obstacle on the right side and a wide opening in the far wall ahead.",
+    "landmarks": [],
+    "obstacles": [
+     "dark rectangular object on the right"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.95,
+    "reason": "The route requires leaving the lobby through the wide opening in the far wall, but the robot is currently facing 90 degrees. Turning right 45 degrees will align the robot closer to the required heading of 0 degrees while avoiding the obstacle on the right."
+   },
+   "validate": [
+    "accepted turn_right 45 deg"
+   ],
+   "act": [
+    "step 92: turn_right 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:59:17+05:30",
+   "latency_s": 8.54,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"A large brown cube sits in the middle of a gray floor, surrounded by gray walls. The robot is facing away from the lobby's far wall.\", \"landmarks\": [], \"obstacles\": [\"large brown cube\"], \"target_visible\": false, \"action\": \"turn_left\", \"distance_m\": null, \"angle_deg\": 45, \"confidence\": 0.95, \"reason\": \"The robot needs to face the lobby's far wall to exit into the main corridor, but is currently facing away from it. Turning left will reorient the robot toward the correct direction.\"}",
+   "decision": {
+    "observation": "A large brown cube sits in the middle of a gray floor, surrounded by gray walls. The robot is facing away from the lobby's far wall.",
+    "landmarks": [],
+    "obstacles": [
+     "large brown cube"
+    ],
+    "target_visible": false,
+    "action": "turn_left",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.95,
+    "reason": "The robot needs to face the lobby's far wall to exit into the main corridor, but is currently facing away from it. Turning left will reorient the robot toward the correct direction."
+   },
+   "validate": [
+    "accepted turn_left 45 deg"
+   ],
+   "act": [
+    "step 93: turn_left 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:59:26+05:30",
+   "latency_s": 7.6,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"A large dark rectangular object is on the right side of the floor, with walls on the left and right and a clear path ahead.\", \"landmarks\": [], \"obstacles\": [\"dark rectangular object on the right\"], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 0.5, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The path ahead is clear, so move forward 0.5m to continue toward the main corridor.\"}",
+   "decision": {
+    "observation": "A large dark rectangular object is on the right side of the floor, with walls on the left and right and a clear path ahead.",
+    "landmarks": [],
+    "obstacles": [
+     "dark rectangular object on the right"
+    ],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.5,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The path ahead is clear, so move forward 0.5m to continue toward the main corridor."
+   },
+   "validate": [
+    "accepted move_forward 0.50 m"
+   ],
+   "act": [
+    "step 94: move_forward 0.50 m [vlm] -> completed (moved 0.50 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:59:35+05:30",
+   "latency_s": 7.51,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"The robot is in the lobby with a large dark rectangular obstacle on the right side and walls on the left and far end.\", \"landmarks\": [], \"obstacles\": [\"dark rectangular object on the right\"], \"target_visible\": false, \"action\": \"turn_left\", \"angle_deg\": 45, \"confidence\": 0.9, \"reason\": \"To align with the route instruction to leave the lobby through the wide opening in the far wall, I need to turn left to face the correct direction.\"}",
+   "decision": {
+    "observation": "The robot is in the lobby with a large dark rectangular obstacle on the right side and walls on the left and far end.",
+    "landmarks": [],
+    "obstacles": [
+     "dark rectangular object on the right"
+    ],
+    "target_visible": false,
+    "action": "turn_left",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.9,
+    "reason": "To align with the route instruction to leave the lobby through the wide opening in the far wall, I need to turn left to face the correct direction."
+   },
+   "validate": [
+    "accepted turn_left 45 deg"
+   ],
+   "act": [
+    "step 95: turn_left 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:59:45+05:30",
+   "latency_s": 7.72,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"Facing a large wall with a yellow sign on the left, and a dark doorway visible on the far left.\", \"landmarks\": [\"yellow sign on wall\", \"dark doorway on far left\"], \"obstacles\": [\"large wall blocking forward path\"], \"target_visible\": false, \"action\": \"turn_right\", \"angle_deg\": 45, \"confidence\": 0.95, \"reason\": \"The path ahead is blocked by a wall; turning right will allow me to find an alternative route toward the main corridor.\"}",
+   "decision": {
+    "observation": "Facing a large wall with a yellow sign on the left, and a dark doorway visible on the far left.",
+    "landmarks": [
+     "yellow sign on wall",
+     "dark doorway on far left"
+    ],
+    "obstacles": [
+     "large wall blocking forward path"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 45.0,
+    "confidence": 0.95,
+    "reason": "The path ahead is blocked by a wall; turning right will allow me to find an alternative route toward the main corridor."
+   },
+   "validate": [
+    "accepted turn_right 45 deg"
+   ],
+   "act": [
+    "step 96: turn_right 45 deg [vlm] -> completed (turned 45 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T10:59:57+05:30",
+   "latency_s": 7.79,
+   "prompt_version": "nav-v7",
+   "raw_vlm": "{\"observation\": \"A wide opening in the far wall of the lobby, with a large dark rectangular object to the right.\", \"landmarks\": [], \"obstacles\": [\"large dark rectangular object\"], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The route requires leaving the lobby through the wide opening in the far wall. The path is clear enough to move forward 1.0 m toward the opening.\"}",
+   "decision": {
+    "observation": "A wide opening in the far wall of the lobby, with a large dark rectangular object to the right.",
+    "landmarks": [],
+    "obstacles": [
+     "large dark rectangular object"
+    ],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The route requires leaving the lobby through the wide opening in the far wall. The path is clear enough to move forward 1.0 m toward the opening."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 97: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  }
+ ]
+}

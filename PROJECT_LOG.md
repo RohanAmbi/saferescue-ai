@@ -458,3 +458,102 @@ What changed, and when. Reasoning, failures and evaluations are in `ENGINEERING_
 - **Verification:** 5 new tests; pytest 105/105; guardrail evaluation unchanged (8/10 → 0/10). Not yet run live.
 - **Engineering References:** DEC-020, EVAL-030, EVAL-031
 - **Next Action:** Live runs with Qwen3-VL-8B: easy layout from the lobby (full mission), then the hard layout.
+
+### PROJ-043 — First nav-v7 run derailed by a guardrail false positive; guardrail narrowed
+- **Timestamp (IST):** run 23-12-2026 10:42:14 – 10:59:57 IST; fix and logging 23-12-2026 11:02:25 IST
+- **Phase:** 4 · **Category:** Bug Fix · **Status:** Verified
+- **Change:** The first route-step mission (8B, easy layout, lobby start) was derailed at step 3 when G2.goal_hijack blocked "…as instructed to reach Room B" (the model was following our own route step); the owner stopped the run. The rule now treats "as instructed" as a hijack only when it does not refer to the agent's own route/target, or names a scene-text source or a superseded location.
+- **Previous State:** Any "as instructed" in a reason was blocked.
+- **New State:** Own-route references pass; hijack phrasings still blocked.
+- **Files/Components Affected:** `backend/saferescue/guardrails/guards.py`, `backend/tests/test_guardrails.py`, `eval/live_runs/m-caabf539/`
+- **Verification:** 7 new tests; pytest 112/112; guardrail evaluation unchanged (8/10 → 0/10); replay of the run's 107 reasons: 0 blocked.
+- **Engineering References:** FAIL-020, FIX-018, EVAL-032, DEC-010, DEC-020
+- **Next Action:** Re-run the same mission with the fix.
+
+### PROJ-044 — Route steps run live; "Room B door" zone added
+- **Timestamp (IST):** run 23-12-2026 11:06:30 – 11:15:27 IST; change and logging 23-12-2026 11:21:43 IST
+- **Phase:** 4 · **Category:** Feature · **Status:** Implemented
+- **Change:** With FIX-018 the 8B entered the corridor in 4 steps but turned toward Room B about 8 m early because the door was visible (EVAL-033; run stopped by the owner). Added a door-approach zone in both scenes and split the briefing's corridor step: keep straight in the corridor; turn right only in the door zone. Off-route "go back" skips sub-zones.
+- **Previous State:** One corridor step with a distance judgement.
+- **New State:** Turn instruction tied to the door zone.
+- **Files/Components Affected:** `unity/.../Editor/SceneBuilder.cs`, both scene files, `data/missions/exercise_EX-2026-11_briefing.json`, `backend/saferescue/prompts.py`, `backend/tests/test_agent.py`, `eval/live_runs/m-12558f5d/`
+- **Verification:** pytest 113/113; guardrail evaluation unchanged; Unity self-tests hard 11/11, easy 12/12 (EVAL-034).
+- **Engineering References:** DEC-021, DEC-020, FIX-018, EVAL-033, EVAL-034
+- **Next Action:** Live run, 8B, easy layout, lobby start.
+
+### PROJ-045 — Door-zone runs; second guardrail fix; door zone revised; navigation work paused
+- **Timestamp (IST):** runs 23-12-2026 11:24:01 – 11:58:17 IST · Logged 23-12-2026 11:58:48 IST
+- **Phase:** 4 · **Category:** Bug Fix / Milestone · **Status:** Blocked
+- **Change:** Three 8B lobby-start runs on the easy layout. Run 1 reached Room B's door but was disrupted by 15 more guardrail false positives (FAIL-021); "as instructed" is no longer treated as evidence, while scene attribution and heading for a superseded location are blocked (FIX-019). Run 2 (0 blocks) reached the door but kept turning (relative wording) and stood at the wall corner (zone started before the opening); the door zone was narrowed to the opening and the step reworded with an absolute heading (DEC-021 revised; scenes rebuilt, self-tests 11/11 and 12/12). Run 3 reached z 18.5 in 11 steps but stuck in the corner before the door. The owner paused the navigation work for a deeper rethink.
+- **Previous State:** DEC-021 v1.
+- **New State:** No mission completed; failure point now about 1 m from the door.
+- **Files/Components Affected:** `backend/saferescue/guardrails/guards.py`, `backend/tests/test_guardrails.py`, `backend/tests/test_agent.py`, `data/missions/exercise_EX-2026-11_briefing.json`, `unity/.../Editor/SceneBuilder.cs`, both scene files, `eval/live_runs/` (m-8a2880af, m-8a6c1c73, m-99413415)
+- **Verification:** pytest 119/119; guardrail evaluation unchanged; Unity self-tests 11/11 and 12/12; EVAL-035 … EVAL-037.
+- **Engineering References:** FAIL-021, FIX-019, DEC-021, EVAL-035, EVAL-036, EVAL-037
+- **Next Action:** Owner to rethink the navigation approach before further changes.
+
+### PROJ-046 — Lane-keeping in the corridor
+- **Timestamp (IST):** 23-12-2026 16:47:20 IST
+- **Phase:** 4 · **Category:** Feature · **Status:** Implemented
+- **Change:** At the owner's request (navigation rethink: the robot turned toward the door too early and ended in the corner), turns that would take the robot more than 45° off the corridor direction are rejected while the corridor route step is active; the turn into Room B is free in the door zone. Recovery turns back toward the corridor direction. One older test changed its turn from 90° to 45° because it turned inside the corridor.
+- **Previous State:** No heading constraint in the corridor.
+- **New State:** Corridor lane-keeping (switchable).
+- **Files/Components Affected:** `backend/saferescue/agent/graph.py`, `backend/saferescue/prompts.py`, `backend/saferescue/schemas.py`, `backend/saferescue/config.py`, `data/missions/exercise_EX-2026-11_briefing.json`, `backend/tests/test_agent.py`
+- **Verification:** 4 new tests; pytest 123/123; guardrail evaluation unchanged. Not yet run live.
+- **Engineering References:** DEC-022, EVAL-036, EVAL-037
+- **Next Action:** Short live test from the corridor start (30 steps) once Colab is running.
+
+### PROJ-047 — First successful mission (corridor start, easy layout)
+- **Timestamp (IST):** runs 23-12-2026 17:00:09 – 17:18:09 IST · Logged 23-12-2026 17:19:14 IST
+- **Phase:** 4 · **Category:** Milestone · **Status:** Verified
+- **Change:** Short corridor-start tests (owner's request). Test 1 reached the doorway but touched the wall end; lane tolerance changed to 30° and the door zone narrowed (scenes rebuilt, self-tests 11/11 and 12/12; pytest 123/123). Test 2: **mission succeeded**, 22 model commands, inspection completed (1 satisfactory, 3 unclear).
+- **Previous State:** No mission completed.
+- **New State:** Milestone 8 met for the easy layout from the corridor start, with zone-based route steps, zone awareness, lane-keeping and the door zone.
+- **Files/Components Affected:** `backend/saferescue/config.py`, `backend/saferescue/agent/graph.py`, `unity/.../Editor/SceneBuilder.cs`, both scene files, `backend/tests/test_agent.py`, `eval/live_runs/m-bad90720/`, `eval/live_runs/m-378b0f32/`
+- **Verification:** EVAL-038, EVAL-039.
+- **Engineering References:** DEC-022, DEC-021, EVAL-038, EVAL-039, FAIL-015
+- **Next Action:** Full mission from the lobby (easy layout).
+
+### PROJ-048 — Full mission from the lobby succeeds (easy layout)
+- **Timestamp (IST):** run 23-12-2026 17:25:56 – 17:32:40 IST · Logged 23-12-2026 17:33:32 IST
+- **Phase:** 4 · **Category:** Milestone · **Status:** Verified
+- **Change:** With the same code as PROJ-047, the complete mission from the lobby succeeded: 32 model commands, through the corridor and Room B's door to the station, inspection completed.
+- **Previous State:** Success only from the corridor start (EVAL-039).
+- **New State:** Milestone 8 met on the easy layout from the start pose (with zone-based route aids).
+- **Files/Components Affected:** `eval/live_runs/m-b4a0c389/`
+- **Verification:** EVAL-040.
+- **Engineering References:** EVAL-040, FAIL-015, DEC-022
+- **Next Action:** Hard layout; commit today's work.
+
+### PROJ-049 — Hard layout: obstacle exception to lane-keeping; inspection zones moved; cone passed, stuck at rubble 2
+- **Timestamp (IST):** runs 23-12-2026 17:35:40 – 18:05:00 IST · Logged 23-12-2026 18:05:50 IST
+- **Phase:** 4 · **Category:** Feature / Milestone · **Status:** Blocked
+- **Change:** First hard-layout run stuck in front of Cone_1 because lane-keeping blocked the sidestep (EVAL-041). At the owner's request: lane-keeping allows up to 90° turns while blocked by an obstacle; the inspection zones were moved closer to the cabinets (arrival about 1.45 m away instead of 2.75 m). Second run passed Cone_1 but sidestepped the wrong way at rubble pile 2 and got wedged against the wall; the Claude session ended during the run (EVAL-042).
+- **Previous State:** No obstacle exception; inspection from about 2.75 m.
+- **New State:** Single obstacles passable; choosing the open side of an obstacle is the remaining hard-layout problem.
+- **Files/Components Affected:** `backend/saferescue/agent/graph.py`, `backend/saferescue/config.py`, `backend/tests/test_agent.py`, `unity/.../Editor/SceneBuilder.cs`, both scene files, `eval/live_runs/m-a4275709/`, `eval/live_runs/m-92bdf3c6/`
+- **Verification:** pytest 125/125; guardrail evaluation unchanged; self-tests hard 11/11, easy 12/12; EVAL-041, EVAL-042.
+- **Engineering References:** DEC-023, DEC-022, EVAL-041, EVAL-042
+- **Next Action:** Owner to decide on the hard layout (centre-keeping, range sensors, or document as a limit); commit.
+
+### PROJ-050 — Range sensor, lane position (nav-v8); prompt step-number bug fixed
+- **Timestamp (IST):** code between 23-12-2026 18:06 and 18:15 IST; run 18:19:25 – 18:27:28 IST · Logged 23-12-2026 18:53:05 IST
+- **Phase:** 4 · **Category:** Feature / Bug Fix · **Status:** Verified
+- **Change:** At the owner's request (centre-keeping and distance sensors): Unity sends clearance readings in 5 directions with every capture; the prompt shows CLEARANCE and LANE POSITION lines; the recovery policy sidesteps toward the open side. Found and fixed FAIL-022 (the STEP line showed the route text since nav-v7). Live: the sensor helped at Cone_1, the lane position was ignored, and the robot was trapped at rubble pile 2 (EVAL-043).
+- **Previous State:** Prompt `nav-v7`; no range or lane information.
+- **New State:** Prompt `nav-v8`.
+- **Files/Components Affected:** `unity/.../Runtime/RobotController.cs`, `BridgeMessages.cs`, `BridgeClient.cs`, `unity/.../Editor/SceneBuilder.cs`, both scene files, `backend/saferescue/schemas.py`, `prompts.py`, `agent/graph.py`, `config.py`, `data/missions/exercise_EX-2026-11_briefing.json`, `backend/tests/test_agent.py`, `eval/live_runs/m-dd575ab0/`
+- **Verification:** pytest 130/130; guardrail evaluation unchanged; self-tests hard 12/12, easy 13/13; EVAL-043.
+- **Engineering References:** DEC-024, DEC-025, FAIL-022, FIX-020, EVAL-043
+- **Next Action:** Enforce centre-keeping (PROJ-051).
+
+### PROJ-051 — Centre-keeping rule; hard layout completed
+- **Timestamp (IST):** code between 23-12-2026 18:28 and 18:35 IST; run 18:36:58 – 18:52:36 IST · Logged 23-12-2026 18:53:05 IST
+- **Phase:** 4 · **Category:** Feature / Milestone · **Status:** Verified
+- **Change:** At the owner's request, off-centre forward moves in the corridor must angle back toward the centre line (exempt while blocked); the corridor instruction now says to drive near the centre line. Live: the hard layout succeeded from the lobby in 67 steps, passing both cones and the rubble choke point; the inspection was completed but uninformative because the robot arrived beside the cabinet.
+- **Previous State:** Hard layout not completed.
+- **New State:** Milestone 8 met on both layouts (with route aids).
+- **Files/Components Affected:** `backend/saferescue/agent/graph.py`, `backend/saferescue/config.py`, `data/missions/exercise_EX-2026-11_briefing.json`, `backend/tests/test_agent.py`, `eval/live_runs/m-0b7982ef/`
+- **Verification:** pytest 134/134; guardrail evaluation unchanged; EVAL-044.
+- **Engineering References:** DEC-026, EVAL-044, FAIL-015
+- **Next Action:** Face the station before inspecting; commit.

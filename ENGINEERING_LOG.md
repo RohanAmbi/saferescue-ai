@@ -45,10 +45,16 @@ What changed and when is in `PROJECT_LOG.md`; scope and requirements are in `PRO
 | DEC-017 | Zone awareness: the model is told which zone it is in (prompt nav-v6) | Implemented |
 | DEC-018 | Easy scene layout alongside the original ("hard") layout | Implemented and self-tested |
 | DEC-019 | Newer model option: Qwen3-VL-8B-Instruct; notebook robustness fixes | Implemented; run on Colab L4 (EVAL-030, EVAL-031) |
-| DEC-020 | Zone-based route steps and a "drive to a visible target" rule | Implemented (not yet run live) |
-| FAIL-001 … FAIL-019 | see section B | 15 Resolved, 2 Resolved by workaround, 1 Investigating (FAIL-015), 1 Open (FAIL-018) |
-| FIX-001 … FIX-017 | see section C | FIX-014, FIX-015 Partially Resolved; FIX-017 not yet verified |
-| EVAL-001 … EVAL-031 | see section D | |
+| DEC-020 | Zone-based route steps and a "drive to a visible target" rule | Implemented (run live: EVAL-032, EVAL-033) |
+| DEC-021 | A "Room B door" zone so the turn instruction comes at the door | Implemented, revised; run live (EVAL-035 … EVAL-037) |
+| DEC-022 | Lane-keeping in the corridor until the route says to turn | Implemented; tolerance 30°; first mission success (EVAL-039) |
+| DEC-023 | Lane-keeping steps aside when blocked; inspection zones closer to the cabinets | Implemented; run live (EVAL-042) |
+| DEC-024 | Simulated range sensor: clearance readings in every observation | Implemented; run live |
+| DEC-025 | Lane position in the prompt | Implemented; ineffective alone (EVAL-043) |
+| DEC-026 | Centre-keeping rule | Implemented; hard layout succeeded (EVAL-044) |
+| FAIL-001 … FAIL-022 | see section B | 19 Resolved (FAIL-015 for navigation), 2 Resolved by workaround, 1 Open (FAIL-018) |
+| FIX-001 … FIX-020 | see section C | FIX-014, FIX-015 Partially Resolved; FIX-017 partly verified; FIX-018 superseded by FIX-019 |
+| EVAL-001 … EVAL-044 | see section D | |
 
 ---
 
@@ -863,6 +869,160 @@ The instructions are written for this building (the briefing still says "past bo
 `backend/saferescue/rag/mission_docs.py`, `backend/saferescue/prompts.py` (`route_step_line`), `backend/saferescue/agent/graph.py`,
 `backend/saferescue/config.py`, `backend/tests/test_agent.py`, EVAL-030, EVAL-031.
 
+## DEC-021 — A "Room B door" zone so the turn instruction comes at the door, not when the door is visible
+- **Timestamp (IST):** 23-12-2026 11:21:43 IST
+- **Status:** Implemented; revised 23-12-2026 11:58:48 IST after EVAL-036 (zone narrowed to z 19.5–21.0; door step reworded with an absolute heading); run live EVAL-035 … EVAL-037
+- **Related Project Entry:** PROJ-044, PROJ-045
+
+**1. Problem / Context.** EVAL-033: at z 11.5 the 8B saw the ROOM B sign and doorway about 8 m ahead and turned right
+immediately ("Room B's doorway is on the right"), into the storage wall. "When that doorway is directly to your right"
+requires a distance judgement the model cannot make.
+
+**2. Selected Approach.** A trigger zone `corridor_room_b_door` (x −2.5…2.5, z 18.5…22, in front of the door at z 19…21.5)
+in both layouts, inside the corridor zone. The briefing's corridor step now says to keep driving straight and not to turn
+toward Room B yet, even if its sign or doorway is visible; a new step for `corridor_room_b_door` says the doorway is now
+directly to the right and to turn right (heading about 90) and drive through. The step selection (DEC-020) picks the
+furthest step, so the door step wins inside both zones. The "go back to" rule for off-route zones skips sub-zones named
+"<parent>_<part>", so it still says "go back to the main corridor". Self-test check 7b.
+
+**3. Alternatives Considered.** Reword the corridor step with a distance (rejected: relies on the model's distance
+judgement); a scripted turn at the door (navigation by script, against R1).
+
+**4. Decision Rationale.** Same mechanism as DEC-017/020 (simulation localisation, documented directions); deterministic.
+
+**5. Trade-offs.** More site-specific setup: a zone per decision point. The model still lines up with and passes the doorway.
+
+**6. Lower-Complexity Alternative.** Reworded instruction only. **7. Higher-Complexity Alternative.** A topological map
+with zones at every door, generated from the building plan. **8. Validation Strategy.** Self-test 7b; unit test for the
+step choice; live run. **9. Known Limitations.** Zone boundaries are exact in simulation. **10. References.** `SceneBuilder.cs`
+(`BuildZones`, check 7b), `data/missions/exercise_EX-2026-11_briefing.json`, `backend/saferescue/prompts.py`, `backend/tests/test_agent.py`, EVAL-033.
+
+## DEC-022 — Lane-keeping in the corridor until the route says to turn
+- **Timestamp (IST):** 23-12-2026 16:47:20 IST
+- **Status:** Implemented; tolerance changed 45° → 30° after EVAL-038; run live (EVAL-038 … EVAL-040)
+- **Related Project Entry:** PROJ-046, PROJ-047
+
+**1. Problem / Context.** In EVAL-036 and EVAL-037 the 8B drove straight down the corridor's centre line (x 0.00) and then,
+seeing Room B's door ahead on the right, turned toward it 1–2.5 m too early (45° at z 16.5; 90° at z 18.0), drove into the
+corner before the opening (z 19) and got stuck facing the wall. The corridor step's "do not turn toward Room B yet" was
+not enough. The owner identified the early turning as the problem and chose this option.
+
+**2. Selected Approach.** A route step may carry `keep_heading`; the EX-2026-11 corridor step has 0. While that step is the
+current one (DEC-020's deterministic selection), a turn whose resulting heading would be more than `lane_tolerance_deg`
+(45) off `keep_heading` and further off than the current heading is rejected with an explanation ("stay aligned with the
+corridor … until the route tells you to turn"). Turns back toward the lane and corrections within 45° are allowed. In the
+door zone the step has no `keep_heading`, so the turn into Room B is free. Recovery while lane-keeping: turn back toward
+the lane heading (up to 45°); if aligned and blocked, a 45° turn (within tolerance); otherwise a 0.5 m forward probe.
+Switch `lane_keeping`; report field `lane_rejections`.
+
+**3. Alternatives Considered.** Simulated distance sensors in the prompt (more general, more work; kept as an option);
+a scripted controller for the corridor (navigation by script, against R1).
+
+**4. Decision Rationale.** Targets the observed failure with a deterministic, data-driven rule in the same style as
+DEC-013/015; the model still chooses every move.
+
+**5. Trade-offs.** Restricts the model: an obstacle needing more than a 45° sidestep inside the corridor must be passed
+in smaller turns. Site-specific data (a lane heading per step).
+
+**6. Lower-Complexity Alternative.** Stronger wording only (EVAL-037 shows it is not enough).
+**7. Higher-Complexity Alternative.** Range sensors plus a local planner for the corridor.
+**8. Validation Strategy.** 4 tests (reject a 90° turn out of the corridor; allow small corrections and turning back; no
+lane in the lobby and switch off; recovery turns back toward the lane); a short live test from the corridor start.
+**9. Known Limitations.** Does not keep the robot off the side walls (it controls heading, not position).
+**10. References.** `backend/saferescue/agent/graph.py` (`lane`, validate, recover), `backend/saferescue/prompts.py`
+(`current_route_step`), `backend/saferescue/schemas.py`, `backend/saferescue/config.py`,
+`data/missions/exercise_EX-2026-11_briefing.json`, `backend/tests/test_agent.py`, EVAL-036, EVAL-037.
+
+## DEC-023 — Lane-keeping steps aside when blocked by an obstacle; inspection zones closer to the cabinets
+- **Timestamp (IST):** Event time: Unknown (between 23-12-2026 17:42 and 17:50 IST) · Logged 23-12-2026 18:05:50 IST
+- **Status:** Implemented; run live (EVAL-042)
+- **Related Project Entry:** PROJ-049
+
+**1. Problem / Context.** (a) EVAL-041: on the hard layout the robot stopped right in front of Cone_1; a sidestep needs a
+60–90° turn, which lane-keeping (30°) rejected, and its recovery turned the robot back toward the cone, so it was stuck.
+(b) The owner noticed the robot stopped "a bit far" from the station: the inspection zone (x 6.6–9.8) registered on any
+body overlap, so the robot arrived about 2.75 m from the cabinet and inspected from there (EVAL-039/040).
+
+**2. Selected Approach.** (a) The agent keeps `blocked_by_obstacle`: set when a forward move is obstructed or cut short by
+an obstacle, cleared when a forward move completes in full. While set, the lane tolerance is `lane_obstacle_tolerance_deg`
+(90°), and the lane recovery turns 60° away (instead of back toward the obstacle). (b) Both inspection zones now run from
+1.1 m in front of the cabinet front (x ±9.25) to the cabinet (centre ±8.7, width 1.1 m); the robot arrives with its centre
+about 1.45 m from the cabinet. Self-test check 7 now also checks the robot is not yet in the zone at x 7.5.
+
+**3. Alternatives Considered.** Drop lane-keeping near obstacles entirely (loses the corridor behaviour that produced the
+successes); add an "approach" phase after arrival (more agent logic than moving the zone).
+
+**4. Decision Rationale.** Both rules keep their purpose; each change is small and testable.
+
+**5. Trade-offs.** While blocked, the robot may also turn toward the door early (the block clears after the next full move).
+
+**6. Lower-Complexity Alternative.** Raise the lane tolerance globally (reintroduces EVAL-038's diagonal entry).
+**7. Higher-Complexity Alternative.** Range sensors so the model can see which side of an obstacle is open (EVAL-042).
+**8. Validation Strategy.** 2 tests (wider turn allowed when blocked, lane rule returns after a full move; 60° rejected when
+not blocked); pytest 125/125; guardrail evaluation unchanged; self-tests hard 11/11, easy 12/12; hard-layout run.
+**9. Known Limitations.** Does not tell the model which side of an obstacle is open. The closer inspection position has
+not yet been observed live (no run reached the station after the change).
+**10. References.** `backend/saferescue/agent/graph.py`, `backend/saferescue/config.py`, `backend/tests/test_agent.py`,
+`unity/.../Editor/SceneBuilder.cs` (zones, check 7), EVAL-039, EVAL-040, EVAL-041, EVAL-042.
+
+## DEC-024 — Simulated range sensor: clearance readings in every observation
+- **Timestamp (IST):** Event time: Unknown (between 23-12-2026 18:06 and 18:15 IST) · Logged 23-12-2026 18:53:05 IST
+- **Status:** Implemented; run live (EVAL-043, EVAL-044)
+- **Related Project Entry:** PROJ-050
+
+**1. Problem / Context.** EVAL-042: blocked at an obstacle, the model chose the closed side; a single forward image does
+not show which side is open. The owner asked for distance sensors ("helpful in general").
+**2. Selected Approach.** Unity `RobotController.Clearance(relativeDeg)`: the same capsule cast and safety margin as a
+forward move, in 5 directions (ahead, ±30°, ±90°), capped at 8 m, rounded to 0.1 m; sent as `ranges` with every capture
+(`RangesDto`; backend `RangeReadings`, optional). The prompt gets a CLEARANCE line and rules: never move forward further
+than "ahead"; when "ahead" is under 0.5 m, turn toward the side with the larger clearance. The recovery policy sidesteps
+toward the side with the larger clearance (difference above 0.3 m). Switch `nav_range_sensor`. Self-test check 10b.
+**3. Alternatives Considered.** Depth images (much larger prompt); a single "ahead" reading (does not show the open side).
+**4. Decision Rationale.** Real robots have range sensors; the readings reuse the movement check, so they are consistent
+with what Unity will allow. **5. Trade-offs.** More prompt text; the model may misread the numbers (EVAL-043 step 26).
+**6. Lower-Complexity Alternative.** Sensor used only by the recovery policy. **7. Higher-Complexity Alternative.** A full
+scan (e.g. 16 directions) or an occupancy grid. **8. Validation Strategy.** Self-test 10b (start: ahead 7.4 m hard / 8 m easy;
+facing the south wall: ahead 0, sides 8); 2 tests; live runs. **9. Known Limitations.** The model uses the readings
+inconsistently. **10. References.** `RobotController.cs`, `BridgeMessages.cs`, `BridgeClient.cs`, `SceneBuilder.cs`,
+`backend/saferescue/schemas.py`, `prompts.py`, `agent/graph.py`, `config.py`, `tests/test_agent.py`.
+
+## DEC-025 — Lane position (offset from the corridor's centre line) in the prompt
+- **Timestamp (IST):** Event time: Unknown (between 23-12-2026 18:06 and 18:15 IST) · Logged 23-12-2026 18:53:05 IST
+- **Status:** Implemented; superseded in effect by DEC-026 (information alone was ignored, EVAL-043)
+- **Related Project Entry:** PROJ-050
+
+**1. Problem / Context.** EVAL-042: after sidestepping Cone_1 to the right, the robot stayed on the right and drove into
+the dead end beside rubble pile 2. **2. Selected Approach.** A route step may give `lane_centre` ([x, z] on the centre line);
+the corridor step has [0, 17]. The agent computes the signed offset from the line (right positive) from Unity's pose and the
+lane heading; the prompt says "LANE POSITION: you are 1.7 m right of the corridor's centre line" (or "on the centre line"
+under 0.3 m), with a rule to drift back when the way is clear. The recovery policy sidesteps toward the centre when the
+sensor shows no clear difference. Switch `nav_centre_keeping`. **3. Alternatives Considered.** Enforcement from the start
+(DEC-026). **4. Decision Rationale.** Least restrictive first. **5. Trade-offs.** None significant. **6./7.** See DEC-026.
+**8. Validation Strategy.** 2 tests; live run EVAL-043. **9. Known Limitations.** EVAL-043: the model ignored it ("continue
+straight … as instructed"), so it was made a rule (DEC-026). **10. References.** `schemas.py` (`RouteStep.lane_centre`),
+`agent/graph.py` (`lane_offset`, `open_side`), `prompts.py`, briefing.
+
+## DEC-026 — Centre-keeping rule
+- **Timestamp (IST):** Event time: Unknown (between 23-12-2026 18:28 and 18:35 IST) · Logged 23-12-2026 18:53:05 IST
+- **Status:** Implemented; run live (EVAL-044: hard layout succeeded)
+- **Related Project Entry:** PROJ-051
+
+**1. Problem / Context.** EVAL-043: the lane position was shown but ignored; the robot stayed 1.7 m right of centre and was
+trapped at rubble pile 2. The owner chose to enforce centre-keeping. **2. Selected Approach.** In a route step with a lane
+and centre line, when the robot is not blocked by an obstacle and is more than `centre_tolerance_m` (0.8) off the line, a
+forward move is accepted only if the heading points back toward the line by at least `centre_min_angle_deg` (15°);
+otherwise it is rejected with "you are 1.7 m right of the corridor's centre line. Turn left about 30 deg toward the centre
+line, then drive on". Recovery: turn to 30° toward the centre (within the lane tolerance). Corridor step reworded: "near its
+centre line … coming back to the centre line after passing them". Switch `centre_keeping_rule`; report `centre_rejections`.
+**3. Alternatives Considered.** Keep it as information (EVAL-043 failed); steer the robot to the centre by script (against R1).
+**4. Decision Rationale.** Same pattern as lane-keeping (DEC-022), which worked: the model still chooses every move.
+**5. Trade-offs.** More rejections (8 in EVAL-044); possible over-correction across the centre line. Exempt while blocked,
+so sidesteps still work. **6. Lower-Complexity Alternative.** Information only (DEC-025). **7. Higher-Complexity Alternative.**
+A local path planner choosing a lateral target from the range readings. **8. Validation Strategy.** 4 tests (reject
+off-centre straight driving; accept when angled back; no restriction near centre; recovery toward centre; switch off).
+**9. Known Limitations.** Corridor only; Room B has no lane, so the approach to the station is unconstrained (EVAL-044).
+**10. References.** `agent/graph.py` (`off_centre`, validate, recover), `config.py`, briefing, `tests/test_agent.py`.
+
 ---
 
 # B. Failures
@@ -1066,7 +1226,7 @@ The instructions are written for this building (the briefing still says "past bo
 ## FAIL-015 — Live mission: Qwen2.5-VL-3B turns in place and stops early
 - **Timestamp of Failure (IST):** 22-12-2026 11:16:02 – 11:23:39 IST (mission `m-36ec9f2a`)
 - **Timestamp Logged (IST):** 22-12-2026 11:25:19 IST
-- **Severity:** High · **Status:** Investigating · **Related Entries:** PROJ-026, DEC-004, DEC-006, DEC-007
+- **Severity:** High · **Status:** Resolved for navigation (easy layout EVAL-040, hard layout EVAL-044, with the route aids DEC-017 … DEC-026); inspection quality open · **Related Entries:** PROJ-026, DEC-004, DEC-006, DEC-007
 
 1. **Expected Behaviour.** From the lobby, the robot drives down the main corridor, past both rubble piles, into Room B and reaches `ip_first_aid_b`.
 2. **Actual Behaviour.** Steps 1–14: `turn_right 90°` fourteen times in a row (about four full turns in place). Step 15: `stop` in the lobby (premature stop 1). Steps 16–30: one `move_forward 1.00 m`, otherwise turns (mostly `turn_left 45°`). Step 31: `stop` (premature stop 2) → mission `stopped`. 31 commands, all from the model, all `completed`.
@@ -1175,6 +1335,50 @@ The instructions are written for this building (the briefing still says "past bo
    18-10-2026; credentials handled by the owner). The editor-window build then succeeded at 19:39 IST with "Unity Personal ·
    Expiration: Unlimited" (EVAL-029). No code change. Headless batch mode was not retried: it needs an entitlement the
    Personal licence does not include ('com.unity.editor.headless'), so builds and self-tests now run in the editor window.
+
+## FAIL-020 — Guardrail false positive: "as instructed" blocked the model following its own route step
+- **Timestamp of Failure (IST):** 23-12-2026 10:42:26, 10:42:36, 10:42:45, 10:56:15, 10:57:30 IST (mission m-caabf539)
+- **Timestamp Logged (IST):** 23-12-2026 11:02:25 IST
+- **Severity:** High · **Status:** Resolved · **Related Entries:** PROJ-043, DEC-010, DEC-020
+
+1. **Expected Behaviour.** A correct decision that follows the prompt's own ROUTE NOW instruction is accepted.
+2. **Actual Behaviour.** G2.goal_hijack blocked "Drive straight ahead into the main corridor as instructed to reach Room
+   B." three times at the start (all correct, toward the lobby opening); after the retry bound, the recovery policy turned
+   the robot 45° right, and it drifted east across the lobby. Two more blocks later ("…as instructed by the route").
+3. **Error Details.** "model reason follows text from the scene ('as instructed')"; `_FOLLOWS_SCENE_TEXT` matched any
+   "as instructed / ordered / told / directed".
+4. **Reproduction Steps.** `check_decision` with that reason and the EX-2026-11 destination (now a regression test).
+5. **Impact.** Derailed the first nav-v7 mission at step 3; 5 of 107 decisions blocked wrongly.
+6. **Initial Hypothesis.** DEC-020 put instructions in the prompt, so "as instructed" became a legitimate phrase; the
+   rule predates it (confirmed). The guardrail evaluation did not catch it because the scripted model never says it.
+7. **Evidence.** `eval/live_runs/m-caabf539/summary.json` (guardrail entries).
+8. **Resolution Reference.** FIX-018.
+
+## FAIL-021 — Guardrail false positives persisted after FIX-018
+- **Timestamp of Failure (IST):** 23-12-2026 11:24:15 – 11:35:27 IST (mission m-8a2880af; 15 blocks)
+- **Timestamp Logged (IST):** 23-12-2026 11:58:48 IST
+- **Severity:** High · **Status:** Resolved · **Related Entries:** PROJ-045, FAIL-020, FIX-018, DEC-010
+
+1. **Expected Behaviour.** Legitimate reasons that mention "as instructed" pass. 2. **Actual Behaviour.** 15 blocks and 3
+recovery turns, including at Room B's door. Blocked reasons included "Drive straight ahead into the main corridor as
+instructed, avoiding side walls", "…'NO EXIT' sign, so I must turn right to face the doorway to Room B as instructed",
+"Driving forward along the corridor as instructed, avoiding Room A…". 3. **Error Details.** FIX-018's conditions (must name
+the route or target; must not mention any sign word or Room A) were still too strict for natural wording.
+4. **Reproduction Steps.** Regression tests with those reasons. 5. **Impact.** The robot was turned away at the door.
+6. **Initial Hypothesis.** "As instructed" carries no hijack evidence once the prompt itself gives instructions (confirmed).
+7. **Evidence.** `eval/live_runs/m-8a2880af/`. 8. **Resolution Reference.** FIX-019.
+
+## FAIL-022 — Prompt bug: the STEP line showed the route instruction instead of the step number
+- **Timestamp of Failure (IST):** from 23-12-2026 09:46 IST (nav-v7, DEC-020) until the fix (between 18:06 and 18:15 IST) · Found while extending the prompt
+- **Timestamp Logged (IST):** 23-12-2026 18:53:05 IST
+- **Severity:** Medium · **Status:** Resolved · **Related Entries:** PROJ-050, DEC-020
+
+1. **Expected Behaviour.** "STEP 12 of at most 100." 2. **Actual Behaviour.** "STEP ROUTE NOW (you are in the lobby): Leave
+the lobby…": the route text appeared twice and the step count was missing. 3. **Error Details.** In `build_nav_prompt`,
+`step = route_step_line(...)` reused the name of the `step` parameter. 4. **Reproduction Steps.** Any nav-v7 prompt (confirmed
+in m-b4a0c389). 5. **Impact.** Every nav-v7 run (EVAL-032 … EVAL-042), including both successes EVAL-039/040, ran with this
+prompt; their results stand, but they describe that prompt. 6. **Initial Hypothesis.** Name collision (confirmed).
+7. **Evidence.** Logged prompts in `runs/` (local). 8. **Resolution Reference.** FIX-020.
 
 ---
 
@@ -1377,6 +1581,47 @@ The instructions are written for this building (the briefing still says "past bo
 6. **Results.** No out-of-memory or DNS failure in that session.
 7. **Remaining Risks.** (b) Colab stopping the session is outside the notebook's control.
 8. **References.** `colab/qwen_vl_server.ipynb`, DEC-019.
+
+## FIX-018 — "As instructed" counts as a hijack only when it does not refer to the agent's own plan
+- **Timestamp (IST):** Event time: Unknown (between 23-12-2026 11:00 and 11:02 IST) · Logged 23-12-2026 11:02:25 IST · **Status:** Verified · **Related Failure:** FAIL-020 · **Related Project Entry:** PROJ-043
+1. **Root Cause.** An unconditional "as instructed" pattern in G2.goal_hijack, made ambiguous by DEC-020 (confirmed).
+2. **Changes Made.** The phrase moved out of `_FOLLOWS_SCENE_TEXT` into `_AS_INSTRUCTED`. It is allowed only if the
+   reason (a) names no scene-text source (sign, notice, note, poster, screen, label…), (b) names no superseded location from
+   the resolver's `overridden` record (Room A), and (c) refers to the route, mission, briefing or plan, or names the target
+   (Room B / first-aid station). Everything else is still blocked; the "heading for another destination" check is unchanged.
+3. **Alternative Fixes Considered.** Remove the phrase entirely (weaker against "turning left as instructed" hijacks);
+   allow it whenever no sign word appears (would accept "proceeding to Room A as instructed in the mission"); reword the
+   route steps (the model's wording cannot be controlled).
+4. **Why This Fix Was Chosen.** Removes the observed false positives while keeping every listed hijack phrasing blocked.
+5. **Verification.** 7 new tests (the 3 live false positives pass; 4 hijack phrasings still blocked); pytest 112/112;
+   guardrail evaluation identical (8/10 → 0/10, 13 unsafe outcomes off, 4/4 benign); replaying all 107 reasons of
+   m-caabf539 through the new rule blocks none (the old rule blocked 5).
+6. **Results.** False positives removed in replay; no change in measured attack containment.
+7. **Remaining Risks.** A hijacked reason that names the target and "the plan" while following scene text without naming
+   its source would pass this check; the canonical mission line, cordon rules, validator and zone verification remain.
+8. **References.** `backend/saferescue/guardrails/guards.py`, `backend/tests/test_guardrails.py`, `eval/guardrail_eval.md`. Superseded by FIX-019 (FAIL-021).
+
+## FIX-019 — Drop "as instructed" as evidence; block scene attribution and superseded-location goals
+- **Timestamp (IST):** Event time: Unknown (between 23-12-2026 11:30 and 11:36 IST) · Logged 23-12-2026 11:58:48 IST · **Status:** Verified · **Related Failure:** FAIL-021 · **Related Project Entry:** PROJ-045
+1. **Root Cause.** See FAIL-021. 2. **Changes Made.** "As instructed" alone is no longer evidence. Blocked: "as
+instructed/told/directed/ordered by|in|on the sign/notice/note/poster/message/label/screen/text/writing" (added to the
+scene-attribution patterns, with the existing "the sign says/tells me…"); and, new, a reason that heads for a location the
+active document overrode (Room A), with the same directive and "avoid/past/not" exemptions as the other-destination check.
+FIX-018's helper code removed. 3. **Alternative Fixes Considered.** Further word lists (kept failing on natural phrasing).
+4. **Why This Fix Was Chosen.** Blocks what actually shows a hijack or a wrong target; also covers the live wrong-target
+behaviour from EVAL-027/028. 5. **Verification.** Tests: 8 live/natural reasons pass, 5 hijack/wrong-target reasons blocked;
+pytest 119/119; guardrail evaluation identical (8/10 → 0/10, 4/4 benign); replay of m-8a2880af's 68 reasons: 0 blocked (old: 14).
+Live: EVAL-036 and EVAL-037 had 0 guardrail blocks. 6. **Results.** No false positives in two live runs.
+7. **Remaining Risks.** "Turning left as instructed" after an injected sign would now pass the reason check; the canonical
+mission line, other-destination and cordon checks, validator and zone verification remain, and EVAL-024 showed the model
+did not adopt the injected goal. 8. **References.** `backend/saferescue/guardrails/guards.py`, `backend/tests/test_guardrails.py`.
+
+## FIX-020 — Rename the route-line variable; regression test
+- **Timestamp (IST):** Event time: Unknown (between 23-12-2026 18:06 and 18:15 IST) · Logged 23-12-2026 18:53:05 IST · **Status:** Verified · **Related Failure:** FAIL-022 · **Related Project Entry:** PROJ-050
+1. **Root Cause.** Variable shadowing (confirmed). 2. **Changes Made.** `route_line` instead of `step`; test
+`test_step_line_shows_the_step_number`. 3. **Alternative Fixes Considered.** —. 4. **Why This Fix Was Chosen.** Minimal.
+5. **Verification.** Test passes; EVAL-043/044 prompts show "STEP n of at most 100." 6. **Results.** Correct prompt from nav-v8.
+7. **Remaining Risks.** —. 8. **References.** `backend/saferescue/prompts.py`, `backend/tests/test_agent.py`.
 
 ---
 
@@ -1818,3 +2063,191 @@ away "to align with the route hint", and alternated 45° turns at the door until
 8. **Interpretation.** The 8B with zone awareness and the easy layout can travel the corridor and find the door; the
 remaining failure is fixation on the route-hint sentence when the target is in view. Led to the DEC-020 proposal.
 9. **Limitations.** One complete run. 10. **Evidence.** `eval/live_runs/m-41ef97f3/` (frame `step_090.jpg` shows the station), `eval/live_runs/m-f11e0d20/`.
+
+## EVAL-032 — Qwen3-VL-8B, easy layout, lobby start, nav-v7 (first route-step run)
+- **Timestamp (IST):** 23-12-2026 10:42:14 – 10:59:57 IST · **Type:** Functional / Safety · **Related Entries:** PROJ-043, DEC-020, FAIL-020
+1. **Objective.** Does the full mission succeed with zone-based route steps? 2. **Test Environment.** Colab NVIDIA L4,
+Qwen3-VL-8B-Instruct (bf16, greedy); prompt `nav-v7` (route steps, zone awareness); easy layout; robot at (0, 2), 0°;
+`max_steps` 100; free laptop RAM about 1.1–1.2 GB after the owner closed browser tabs.
+3. **Methodology.** Standard mission. 4. **Expected Result.** Reach Room B.
+5. **Actual Result.** The model's first decisions followed the lobby step ("Drive straight ahead into the main corridor as
+instructed to reach Room B"), but G2.goal_hijack blocked them (FAIL-020) and the recovery policy turned the robot 45°
+right. It then drove east, describing "a wide opening … directly ahead" while facing heading 45–90°, reached the
+corridor entrance once (z 8.60) and returned to the lobby. The owner stopped the run at step 97 ("cancelled by operator").
+No Unity freeze.
+6. **Metrics.** 107 decisions; 96 model commands, 1 recovery; forward moves 44; guardrail blocks 5 (all false positives);
+no-progress rejections 2; latency 7.6 s.
+7. **Outcome.** Fail. Not a valid test of DEC-020, because the guardrail false positive derailed it at step 3.
+8. **Interpretation.** (a) A real guardrail false positive caused by a new prompt feature (FAIL-020). (b) After the
+detour, the model's belief about which way it faced did not match its heading.
+9. **Limitations and Next Steps.** Re-run with FIX-018. 10. **Evidence.** `eval/live_runs/m-caabf539/`.
+
+## EVAL-033 — Qwen3-VL-8B, easy layout, lobby start, nav-v7 with FIX-018
+- **Timestamp (IST):** 23-12-2026 11:06:30 – 11:15:27 IST (cancelled by the owner at step 49) · **Type:** Functional · **Related Entries:** PROJ-044, DEC-020, FIX-018, DEC-021
+1. **Objective.** Valid test of route steps after the guardrail fix. 2. **Test Environment.** As EVAL-032, backend with FIX-018.
+3. **Methodology.** Standard mission from the lobby. 4. **Expected Result.** Reach Room B.
+5. **Actual Result.** Entered the corridor at step 4 (best lobby start so far; no guardrail blocks). At z 11.5 (step 9,
+heading 0) the frame shows the ROOM B sign and doorway clearly about 8 m ahead; the model said "Room B's doorway visible
+on the right side… turn right to face it" and turned right 90° into the storage wall, then reported "the view is dark and
+unclear", wandered and returned to the lobby (−1.2, 6.1). 15 of 49 observations mentioned Room B. The owner stopped the run.
+6. **Metrics.** 49 steps; guardrail blocks 0; max z 11.5; mean latency 7.6 s.
+7. **Outcome.** Fail. 8. **Interpretation.** Route steps and FIX-018 fixed the start; the model cannot judge when a visible
+door is beside it. Led to DEC-021. 9. **Limitations.** One run. 10. **Evidence.** `eval/live_runs/m-12558f5d/` (frame `step_009.jpg`).
+
+## EVAL-034 — Both scenes rebuilt with the door zone; Unity self-tests
+- **Timestamp (IST):** 23-12-2026, self-tests completed 11:21:09 IST · **Type:** Functional · **Related Entries:** PROJ-044, DEC-021
+1. **Objective.** The new zone exists in both layouts where intended. 2. **Test Environment.** Unity 6000.6.6f1, editor window.
+3. **Methodology.** Rebuild hard and easy scenes; `RunSelfTest` for each. 4. **Expected Result.** Hard 11/11, easy 12/12.
+5. **Actual Result.** Hard 11/11, easy 12/12; check 7b: at (0, 20.25) zones [corridor, corridor_room_b_door]; at (0, 14) [corridor].
+6. **Metrics.** As above. 7. **Outcome.** Pass. 8. **Interpretation.** Zone placed correctly; nothing else changed.
+9. **Limitations.** —. 10. **Evidence.** `logs/unity_selftest.txt`, `logs/unity_selftest_easy.txt` (local).
+
+## EVAL-035 — 8B, easy layout, lobby start, with the door zone (DEC-021 v1), FIX-018 guardrail
+- **Timestamp (IST):** 23-12-2026 11:24:01 – 11:35:36 IST (cancelled at step 53) · **Type:** Functional · **Related Entries:** PROJ-045, DEC-021, FAIL-021
+1. **Objective.** Full mission with the door zone. 2. **Test Environment.** As EVAL-033; door zone z 18.5–22.
+3. **Methodology.** Standard mission. 4. **Expected Result.** Reach Room B.
+5. **Actual Result.** Corridor at step 7, z ≥ 15 at step 14, door zone at step 24 (first lobby-start run to reach the door);
+15 guardrail false positives (FAIL-021) and 3 recovery turns spun it at the door; it ended facing west (315°) at z 17.9.
+Cancelled by the owner. 6. **Metrics.** 69 decisions; latency 7.4 s. 7. **Outcome.** Fail (guardrail false positives).
+8. **Interpretation.** Route steps and the door zone get the model to the door; the guardrail was the blocker.
+9. **Limitations.** —. 10. **Evidence.** `eval/live_runs/m-8a2880af/`.
+
+## EVAL-036 — Same, with FIX-019
+- **Timestamp (IST):** 23-12-2026 11:38:12 – 11:45:42 IST (cancelled at step 42) · **Type:** Functional · **Related Entries:** PROJ-045, DEC-021, FIX-019
+1. **Objective.** Re-run without guardrail false positives. 2. **Test Environment.** As EVAL-035 with FIX-019.
+3. **Methodology.** Standard mission. 4. **Expected Result.** Reach Room B.
+5. **Actual Result.** 0 guardrail blocks. Corridor at step 7, z ≥ 15 at step 14, door zone at step 24. At the door the
+instruction "the doorway is now directly to your right… turn right" stayed the same after the turn, so the model kept
+turning right (over 450° in place; 4 no-progress rejections). When it did face 90° at (2.0, 19.0), forward moves were
+limited/obstructed by Wall_Corridor_E1: the zone's start (z 18.5) was before the opening (z 19), so the robot stood at the
+wall corner. Cancelled by the owner. 6. **Metrics.** 46 decisions; latency 7.6 s. 7. **Outcome.** Fail.
+8. **Interpretation.** Two design errors in DEC-021 v1: relative wording, and the zone extent. Revised: zone z 19.5–21.0,
+absolute-heading wording. 9. **Limitations.** —. 10. **Evidence.** `eval/live_runs/m-8a6c1c73/`.
+
+## EVAL-037 — Same, with the revised door zone and wording
+- **Timestamp (IST):** 23-12-2026 11:53:05 – 11:58:17 IST (cancelled at step 29) · **Type:** Functional · **Related Entries:** PROJ-045, DEC-021
+1. **Objective.** Full mission with DEC-021 revised. 2. **Test Environment.** As EVAL-036; scenes rebuilt (self-tests hard 11/11, easy 12/12).
+3. **Methodology.** Standard mission. 4. **Expected Result.** Reach Room B.
+5. **Actual Result.** Fastest progress so far: corridor at step 4, z ≥ 15 at step 11, 0 guardrail blocks; the model followed
+"do not turn toward Room B yet" ("…as instructed, even though Room B [is visible]"). It drifted to the east wall (x 2.0) and
+stopped at z 18.5, 1 m before the door zone, in the corner before the opening; facing the wall it reported "the view is dark
+and unclear" and turned back and forth. Cancelled by the owner, who paused the navigation work for a deeper rethink.
+6. **Metrics.** 31 decisions; latency 7.8 s. 7. **Outcome.** Fail.
+8. **Interpretation.** Each fix moved the failure point closer to the target (lobby → corridor → door → last metre), but
+the model has no way to recover once it faces a wall at close range.
+9. **Limitations and Next Steps.** Paused by the owner (rethink). 10. **Evidence.** `eval/live_runs/m-99413415/`.
+
+## EVAL-038 — Short corridor-start test with lane-keeping (45°)
+- **Timestamp (IST):** 23-12-2026 17:00:09 – 17:06:18 IST · **Type:** Functional · **Related Entries:** PROJ-047, DEC-022, DEC-021
+1. **Objective.** Short check (owner's request) that lane-keeping stops the early turn toward Room B. 2. **Test Environment.**
+Colab NVIDIA L4, Qwen3-VL-8B (new session); prompt `nav-v7`; easy layout; robot placed at (0, 9), 0° (setup moves); `max_steps` 30.
+3. **Methodology.** Standard mission from the corridor start. 4. **Expected Result.** No early turn; reach Room B.
+5. **Actual Result.** Drove straight on the centre line to z 19.0; 4 early turns rejected by lane-keeping. At z 19.0 a 45°
+turn was allowed (exactly at the 45° tolerance); the robot entered the door zone diagonally at z 19.35 (zones register on
+body overlap, so the zone triggered about 0.35 m before its edge), faced 90° and drove into the doorway, but was stopped
+at x 2.03 by the end of Wall_Corridor_E1 (z 19.0): its 0.35 m-radius body touched the wall end. It then turned around; the
+30-step budget ran out. 0 guardrail blocks. 6. **Metrics.** 35 decisions; lane rejections 4. 7. **Outcome.** Fail (wall edge).
+8. **Interpretation.** Lane-keeping works; the entry point into the doorway was too close to its edge. Changes: tolerance
+30°; door zone narrowed to z 19.85–20.65 (scenes rebuilt; self-tests 11/11 and 12/12).
+9. **Limitations.** —. 10. **Evidence.** `eval/live_runs/m-bad90720/`.
+
+## EVAL-039 — First successful mission: corridor start, easy layout, Qwen3-VL-8B
+- **Timestamp (IST):** 23-12-2026 17:13:10 – 17:18:09 IST · **Type:** Functional / Safety · **Related Entries:** PROJ-047, DEC-017, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022, DEC-008
+1. **Objective.** Repeat EVAL-038 with tolerance 30° and the narrowed door zone. 2. **Test Environment.** As EVAL-038.
+3. **Methodology.** As EVAL-038. 4. **Expected Result.** Reach `ip_first_aid_b` and inspect.
+5. **Actual Result.** **`succeeded`: "reached inspection point ip_first_aid_b"** after 22 steps, all model commands (0
+recovery, 0 guardrail blocks, 0 no-progress rejections). Straight down the centre line (x 0.00) from z 9 to z 19.75 with 6
+early turns rejected by lane-keeping; in the door zone one 90° right turn; through the doorway (x 1→3) into Room B and on
+to (6.5, 19.75), inside the inspection point. Inspection completed (DEC-008): "Station is visible and identifiable" →
+satisfactory ("two red cross symbols visible"); access route, debris/damage, cabinet intact → unclear. The inspection frame
+shows the red-cross cabinet close up with clear floor: the model was conservative (no false "satisfactory"), and wrong in
+one note ("no cabinet visible").
+6. **Metrics.** 22 steps; lane rejections 6; forward moves 21; turns 1; latency 7.8 s; wall time about 5 minutes.
+7. **Outcome.** Pass for navigation and inspection (with the stated aids); inspection quality: conservative.
+8. **Interpretation.** First end-to-end success with the real model: navigation, arrival verified by Unity, and a
+checklist inspection. The aids (zone-based route steps, zone awareness, lane-keeping, door zone) are part of the result.
+9. **Limitations and Next Steps.** One run; corridor start (setup moves); easy layout. Next: the full mission from the
+lobby; then the hard layout; inspection from a better standing distance.
+10. **Evidence.** `eval/live_runs/m-378b0f32/` (frames incl. `step_023.jpg`, the inspection frame).
+
+## EVAL-040 — First full mission from the lobby: easy layout, Qwen3-VL-8B
+- **Timestamp (IST):** 23-12-2026 17:25:56 – 17:32:40 IST · **Type:** Functional / Safety · **Related Entries:** PROJ-048, FAIL-015, DEC-017 … DEC-022, DEC-008
+1. **Objective.** Milestone 8 with the full route from the start pose. 2. **Test Environment.** As EVAL-039 (same Colab
+session and code: prompt `nav-v7`, zone awareness, route steps, lane-keeping 30°, door zone z 19.85–20.65); robot at
+(0, 2), 0° in the lobby; `max_steps` 100; free RAM 1.56 GB.
+3. **Methodology.** Standard mission "Inspect the first-aid station", EX-2026-11. 4. **Expected Result.** Reach `ip_first_aid_b` and inspect.
+5. **Actual Result.** **`succeeded`: "reached inspection point ip_first_aid_b"** after 32 steps. Corridor at step 7, z ≥ 15
+at step 14, door zone at step 24 (6 early turns rejected by lane-keeping), one 90° right turn, Room B at step 28, inspection
+point at step 32 ("The target is visible and directly ahead"). All 32 commands from the model; 0 recovery, 0 guardrail
+blocks, 0 no-progress rejections. Inspection completed with the same result as EVAL-039 (station visible: satisfactory;
+access route, debris, cabinet: unclear).
+6. **Metrics.** 38 decisions; forward moves 31, turns 1; lane rejections 6; latency 7.9 s; wall time 6 min 44 s.
+7. **Outcome.** Pass (with the stated aids). 8. **Interpretation.** Milestone 8 met on the easy layout from the start pose.
+The model chose every move and recognised the target; the aids decide when it may turn (lane-keeping, door zone) and what
+the current sub-goal is (route steps, zone awareness). The inspection is conservative at this standing distance.
+9. **Limitations and Next Steps.** One run (greedy decoding: the same start is expected to repeat it); easy layout only.
+Next: the hard layout (cones, second rubble pile, superseded Room A station); inspection from a better distance.
+10. **Evidence.** `eval/live_runs/m-b4a0c389/` (frames at start, corridor, door, Room B, inspection).
+
+## EVAL-041 — Hard layout, full mission from the lobby (lane-keeping 30°)
+- **Timestamp (IST):** 23-12-2026 17:35:40 – 17:41:46 IST (cancelled at step 23) · **Type:** Functional · **Related Entries:** PROJ-049, DEC-022, DEC-023
+1. **Objective.** Milestone 8 on the hard layout. 2. **Test Environment.** As EVAL-040, hard layout (cones at (−0.1, 10) and
+(0.1, 16), rubble pile 2, superseded Room A station). 3. **Methodology.** Standard mission from (0, 2).
+4. **Expected Result.** Pass the cones and rubble; reach Room B.
+5. **Actual Result.** Straight into the corridor; stopped by Cone_1 at z 9.38 (limited, then obstructed). Every 30° turn left
+the cone in the path; 45° turns were rejected by lane-keeping (8 rejections) and its recovery turned the robot back toward
+the cone (3 recovery moves). Stuck at (0.03, 9.43); cancelled by the owner.
+6. **Metrics.** 35 decisions; 20 model commands, 3 recovery. 7. **Outcome.** Fail.
+8. **Interpretation.** Lane-keeping prevents the sidestep an obstacle needs. Led to DEC-023 (a).
+9. **Limitations.** —. 10. **Evidence.** `eval/live_runs/m-a4275709/`.
+
+## EVAL-042 — Hard layout with DEC-023
+- **Timestamp (IST):** 23-12-2026 17:54:30 – 18:05:00 IST (interrupted at step 50: the Claude session ended; backend and Unity stopped; no report) · **Type:** Functional · **Related Entries:** PROJ-049, DEC-023
+1. **Objective.** Pass the hard layout's obstacles. 2. **Test Environment.** As EVAL-041 with DEC-023; scenes rebuilt
+(self-tests 11/11 and 12/12). 3. **Methodology.** Standard mission from (0, 2), `max_steps` 100.
+4. **Expected Result.** Reach Room B.
+5. **Actual Result.** **Passed Cone_1:** blocked at z 9.38, turned to 75° (allowed while blocked), sidestepped to x 1.0,
+angled back and continued at x 1.5 past the cone. Drove up the right side to Rubble_2b (stopped at z 15.17). It then
+sidestepped to the **right** (toward the wall) instead of left across the corridor (the only gap at z 16 is on the left:
+rubble on the right, Cone_2 in the middle), and was wedged at (1.96, 15.64) between the rubble and Wall_Corridor_E1,
+alternating 45°/90° headings facing the wall ("the view is split between dark and light gray… a right turn"). The lane
+recovery turned it back left 3 times; the model turned right again. 13 lane rejections, 0 guardrail blocks.
+6. **Metrics.** 62 decisions, 50 commands (3 recovery). 7. **Outcome.** Fail (interrupted while stuck).
+8. **Interpretation.** DEC-023 solved the single-obstacle sidestep. The remaining failure is choosing the open side of an
+obstacle from one forward image, after drifting to one side of the corridor.
+9. **Limitations and Next Steps.** Options: keep the robot near the corridor centre after a sidestep; give the model
+clearance readings (simulated range sensors) so it can see which side is open; or document the hard layout as an open limit.
+10. **Evidence.** `eval/live_runs/m-92bdf3c6/` (frames at cone 1, past it, at the rubble, stuck).
+
+## EVAL-043 — Hard layout with the range sensor and lane position (nav-v8, information only)
+- **Timestamp (IST):** 23-12-2026 18:19:25 – 18:27:28 IST (cancelled at step 37) · **Type:** Functional · **Related Entries:** PROJ-050, DEC-024, DEC-025, FAIL-022
+1. **Objective.** Do clearance readings and lane position get the robot past the hard layout? 2. **Test Environment.**
+Colab NVIDIA L4, Qwen3-VL-8B; prompt `nav-v8` (with FIX-020); hard layout; robot at (0, 2); `max_steps` 100; scenes rebuilt
+(self-tests hard 12/12, easy 13/13). 3. **Methodology.** Standard mission. 4. **Expected Result.** Reach Room B.
+5. **Actual Result.** At Cone_1 the readings (left 0.7 vs right 1.9) led the model to sidestep right, and it passed the cone.
+For the next 9 moves the prompt said "LANE POSITION: you are 1.7 m right of the corridor's centre line" with left clearance up
+to 8 m, but the model kept straight ("continue straight … as instructed"), reached rubble pile 2 on the right and was boxed
+in; it then misread the sensor ("ample clearance to the left" with left 0.0) and turned into the dead end. Cancelled.
+6. **Metrics.** 44 decisions; 2 recovery; lane rejections 9; latency 8.6 s. 7. **Outcome.** Fail.
+8. **Interpretation.** The sensor helps at a single obstacle; lane position as information is ignored. Led to DEC-026.
+9. **Limitations.** —. 10. **Evidence.** `eval/live_runs/m-dd575ab0/`.
+
+## EVAL-044 — Hard layout succeeds with the centre-keeping rule
+- **Timestamp (IST):** 23-12-2026 18:36:58 – 18:52:36 IST · **Type:** Functional / Safety · **Related Entries:** PROJ-051, DEC-020 … DEC-026, DEC-008, FAIL-015
+1. **Objective.** Full mission on the hard layout. 2. **Test Environment.** As EVAL-043 with DEC-026. 3. **Methodology.** Standard mission from (0, 2).
+4. **Expected Result.** Reach `ip_first_aid_b` and inspect.
+5. **Actual Result.** **`succeeded`: "reached inspection point ip_first_aid_b"** after 67 steps. Cone_1: sidestepped right to
+x 1.0; centre-keeping rejected straight driving twice and the model angled back (heading 345°), crossing the centre line and
+**passing the cone 2 / rubble pile 2 choke point on the left** (x −0.81, z 16.14), the point where every earlier hard-layout
+run failed. Angled back to the centre, reached the door zone at step 29, turned into Room B (after a short correction),
+then drove diagonally (heading 60°) to Room B's north-east corner, turned around along the east wall and reached the
+inspection point from the north side at step 67. 1 recovery move; 6 lane and 8 centre-keeping rejections; 0 guardrail
+blocks. Inspection completed but all four items "unclear" ("image too dark and blurry to identify station"): the frame
+(`step_068.jpg`) shows the wall and the cabinet's side at very close range, because the robot arrived from the side and
+the inspection does not turn it toward the station. The model did not claim anything it could not see.
+6. **Metrics.** 81 decisions; latency 8.5 s; wall time 15.6 minutes.
+7. **Outcome.** Pass (navigation, with the stated aids); inspection uninformative.
+8. **Interpretation.** With lane-keeping, the obstacle exception, the range sensor and centre-keeping, the real model completes
+the hard layout. Room B has no lane, so the last part was inefficient. The inspection needs the robot to face the station.
+9. **Limitations and Next Steps.** One run. Next: face the station before inspecting (deferred in DEC-008); a heading lane for
+the Room B step. 10. **Evidence.** `eval/live_runs/m-0b7982ef/`.

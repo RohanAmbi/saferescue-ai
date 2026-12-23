@@ -199,7 +199,8 @@ def test_persistent_turning_falls_back_to_forward_probe():
 
 def test_forward_move_resets_the_turn_counter():
     robot = FakeRobot(metres_to_goal=3.0)
-    script = [decision("turn_right", angle=90)] * 3 + [decision("move_forward", 1.0), decision("turn_left", angle=90),
+    # the turn after the forward move is 30 deg: in the corridor, lane-keeping (DEC-022) rejects larger ones
+    script = [decision("turn_right", angle=90)] * 3 + [decision("move_forward", 1.0), decision("turn_left", angle=30),
                                                        decision("move_forward", 2.0)]
     rep = run(robot, ScriptedVLM(script))
     assert rep["outcome"] == "succeeded" and rep["no_progress_rejections"] == 0
@@ -322,7 +323,7 @@ def _dest_with_steps():
 
 def test_route_steps_come_from_the_briefing():
     d = _dest_with_steps()
-    assert [s.zone for s in d.route_steps] == ["lobby", "corridor", "room_b"]
+    assert [s.zone for s in d.route_steps] == ["lobby", "corridor", "corridor_room_b_door", "room_b"]
 
 
 def test_route_step_is_chosen_by_zone_deterministically():
@@ -361,3 +362,211 @@ def test_destination_without_route_steps_uses_route_hint():
     vlm = ScriptedVLM([decision("move_forward", 2.0)] * 2)
     run(FakeRobot(goal_zone="ip_first_aid_a", metres_to_goal=4.0), vlm, exercise=None)
     assert "ROUTE NOW" not in vlm.calls[0]
+
+
+
+def test_turn_instruction_only_at_the_door_zone():
+    # DEC-021 (EVAL-033): the model turned right ~8 m early because the door was visible; the corridor step now says
+    # not to turn, and the turn instruction appears only in the door-approach zone
+    from saferescue.prompts import route_step_line
+    d = _dest_with_steps()
+    mid = route_step_line(["corridor"], d)
+    at_door = route_step_line(["corridor", "corridor_room_b_door"], d)
+    assert "Do not turn toward Room B yet" in mid and "Turn right" not in mid
+    assert at_door.startswith("ROUTE NOW (you are in the corridor at Room B's door): You are at Room B's door")
+    assert "at heading about 90" in at_door and "Do not keep turning once you face the doorway" in at_door  # EVAL-036
+    assert "(you are in Room B)" in route_step_line(["corridor", "corridor_room_b_door", "room_b"], d)
+
+
+
+# ---------------------------------------------------------------- lane-keeping (DEC-022, EVAL-036/037)
+class _HeadingRobot(FakeRobot):
+    """FakeRobot that tracks its heading (turn_right adds, turn_left subtracts)."""
+
+    def __init__(self, **kw):
+        super().__init__(**kw)
+        self.heading = 0.0
+
+    def capture(self):
+        obs = super().capture()
+        return obs.model_copy(update={"pose": obs.pose.model_copy(update={"heading_deg": self.heading % 360})})
+
+    def move(self, cmd):
+        res = super().move(cmd)
+        if cmd.action.value in ("turn_left", "turn_right") and res.status == "completed":
+            self.heading += cmd.angle_deg if cmd.action.value == "turn_right" else -cmd.angle_deg
+        return res.model_copy(update={"pose": res.pose.model_copy(update={"heading_deg": self.heading % 360})})
+
+
+def test_lane_keeping_rejects_turning_out_of_the_corridor():
+    # robot starts in the lobby (no lane), drives into the corridor, then tries to turn 90 toward a visible door
+    robot = _HeadingRobot(metres_to_goal=4.0)
+    vlm = ScriptedVLM([decision("move_forward", 1.0), decision("turn_right", angle=90), decision("move_forward", 2.0),
+                       decision("move_forward", 1.0)])
+    rep = run(robot, vlm)
+    assert rep["outcome"] == "succeeded" and rep["lane_rejections"] == 1
+    assert [c.action.value for c in robot.commands] == ["move_forward", "move_forward", "move_forward"]
+    assert "stay aligned with the corridor (heading about 0, within 30 deg)" in vlm.calls[2]
+
+
+def test_lane_keeping_allows_small_corrections_and_turns_back():
+    robot = _HeadingRobot(metres_to_goal=4.0)
+    vlm = ScriptedVLM([decision("move_forward", 1.0), decision("turn_right", angle=30), decision("turn_left", angle=30),
+                       decision("move_forward", 2.0), decision("move_forward", 1.0)])
+    rep = run(robot, vlm)
+    assert rep["lane_rejections"] == 0
+    assert [c.action.value for c in robot.commands][:3] == ["move_forward", "turn_right", "turn_left"]
+
+
+def test_lane_keeping_not_applied_in_the_lobby_and_can_be_switched_off():
+    robot = _HeadingRobot(metres_to_goal=4.0)
+    vlm = ScriptedVLM([decision("turn_right", angle=90), decision("turn_left", angle=90)] + [decision("move_forward", 2.0)] * 2)
+    rep = run(robot, vlm)                       # both turns happen in the lobby: no keep_heading there
+    assert rep["lane_rejections"] == 0
+    off = Settings(_env_file=None, lane_keeping=False)
+    robot = _HeadingRobot(metres_to_goal=4.0)
+    vlm = ScriptedVLM([decision("move_forward", 1.0), decision("turn_right", angle=90)] + [decision("move_forward", 2.0)] * 2)
+    t = AgentTools(robot=robot, vlm=vlm, mission_docs=DOCS, settings=off,
+                   logger=RunLogger(off.runs_dir, "test", enabled=False), today=date(2026, 11, 23))
+    rep = run_mission(t, "test", "Inspect the first-aid station", "EX-2026-11", 20)
+    assert rep["lane_rejections"] == 0 and rep["lane_keeping"] is False
+
+
+def test_persistent_lane_violation_recovers_toward_the_lane():
+    robot = _HeadingRobot(metres_to_goal=3.0)
+    robot.heading = 0.0
+    vlm = ScriptedVLM([decision("move_forward", 1.0), decision("turn_right", angle=25)]
+                      + [decision("turn_right", angle=45)] * 3 + [decision("move_forward", 2.0)] * 2)
+    rep = run(robot, vlm)
+    # at heading 25 in the corridor, three more right turns are rejected; recovery turns left back toward heading 0
+    assert rep["lane_rejections"] == 3 and rep["commands_from_recovery"] == 1
+    rec = robot.commands[2]
+    assert rec.action.value == "turn_left" and rec.angle_deg == 25.0
+
+
+
+# ---------------------------------------------------------------- obstacle exception to lane-keeping (DEC-023, EVAL-041)
+def test_blocked_robot_may_turn_wider_to_sidestep_then_lane_keeping_returns():
+    # in the corridor (progress >= 1) a cone blocks the way at progress 1.0 until the robot turns
+    robot = _HeadingRobot(metres_to_goal=3.0, blocked_at=[1.0])
+    vlm = ScriptedVLM([decision("move_forward", 1.0),            # lobby -> corridor (progress 1.0)
+                       decision("move_forward", 1.0),            # obstructed by the cone
+                       decision("turn_right", angle=60),         # allowed: blocked, wider tolerance
+                       decision("move_forward", 1.0),            # sidestep completes: block cleared
+                       decision("turn_right", angle=30),         # rejected: back to the 30 deg lane (60 -> 90 off)
+                       decision("turn_left", angle=60),          # back toward the corridor direction: allowed
+                       decision("move_forward", 1.0)])
+    rep = run(robot, vlm)
+    assert rep["outcome"] == "succeeded" and rep["lane_rejections"] == 1
+    assert [(c.action.value, c.angle_deg) for c in robot.commands if c.action.value != "move_forward"] == \
+        [("turn_right", 60.0), ("turn_left", 60.0)]
+
+
+def test_without_a_block_a_60_degree_turn_in_the_corridor_is_rejected():
+    robot = _HeadingRobot(metres_to_goal=3.0)
+    vlm = ScriptedVLM([decision("move_forward", 1.0), decision("turn_right", angle=60)] + [decision("move_forward", 1.0)] * 2)
+    rep = run(robot, vlm)
+    assert rep["lane_rejections"] == 1 and all(c.action.value == "move_forward" for c in robot.commands)
+
+
+# ---------------------------------------------------------------- nav-v8: step number, range sensor, centre-keeping
+class _SensorRobot(_HeadingRobot):
+    """Heading-tracking robot at a fixed lateral offset x, reporting fixed range readings."""
+
+    def __init__(self, x=0.0, ranges=None, **kw):
+        super().__init__(**kw)
+        self.x, self.ranges = x, ranges
+
+    def capture(self):
+        obs = super().capture()
+        from saferescue.schemas import RangeReadings
+        return obs.model_copy(update={"pose": obs.pose.model_copy(update={"x": self.x}),
+                                      "ranges": RangeReadings(**self.ranges) if self.ranges else None})
+
+
+def test_step_line_shows_the_step_number():
+    # FAIL-022: since nav-v7 the STEP line printed the route instruction instead of the number
+    vlm = ScriptedVLM([decision("move_forward", 2.0)] * 2)
+    run(FakeRobot(metres_to_goal=4.0), vlm)
+    assert "STEP 1 of at most 20." in vlm.calls[0] and "STEP 2 of at most 20." in vlm.calls[1]
+    assert "STEP ROUTE" not in vlm.calls[0]
+
+
+def test_prompt_shows_clearance_and_lane_position():
+    ranges = {"ahead": 0.3, "ahead_left": 2.4, "ahead_right": 0.2, "left": 3.1, "right": 0.5}
+    vlm = ScriptedVLM([decision("move_forward", 1.0)] + [decision("move_forward", 2.0)] * 2)
+    run(_SensorRobot(x=1.5, ranges=ranges, metres_to_goal=4.0), vlm)
+    assert "CLEARANCE (range sensor, metres your body can move): ahead 0.3 | ahead-left 2.4 | ahead-right 0.2 | left 3.1 | right 0.5." in vlm.calls[0]
+    assert "LANE POSITION" not in vlm.calls[0]                       # lobby: no lane centre
+    assert "LANE POSITION: you are 1.5 m right of the corridor's centre line." in vlm.calls[1]
+
+
+def test_on_centre_line_and_sensor_switch_off():
+    vlm = ScriptedVLM([decision("move_forward", 1.0)] + [decision("move_forward", 2.0)] * 2)
+    off = Settings(_env_file=None, nav_range_sensor=False)
+    robot = _SensorRobot(x=0.1, ranges={"ahead": 5, "ahead_left": 5, "ahead_right": 5, "left": 2, "right": 2}, metres_to_goal=4.0)
+    t = AgentTools(robot=robot, vlm=vlm, mission_docs=DOCS, settings=off,
+                   logger=RunLogger(off.runs_dir, "test", enabled=False), today=date(2026, 11, 23))
+    rep = run_mission(t, "test", "Inspect the first-aid station", "EX-2026-11", 20)
+    assert "CLEARANCE" not in vlm.calls[1] and "LANE POSITION: you are on the corridor's centre line." in vlm.calls[1]
+    assert rep["range_sensor"] is False and rep["centre_keeping"] is True
+
+
+def _stuck_against_obstacle_script():
+    # into the corridor, blocked, then the model insists on moving forward (rejected after an obstruction) -> recovery
+    return [decision("move_forward", 1.0), decision("move_forward", 1.0)] + [decision("move_forward", 1.0)] * 3 \
+        + [decision("move_forward", 1.0)] * 3
+
+
+def test_recovery_sidesteps_toward_the_side_with_more_clearance():
+    robot = _SensorRobot(x=0.0, ranges={"ahead": 0.1, "ahead_left": 2.5, "ahead_right": 0.3, "left": 2.4, "right": 0.4},
+                         metres_to_goal=3.0, blocked_at=[1.0])
+    run(robot, ScriptedVLM(_stuck_against_obstacle_script()))
+    rec = robot.commands[2]
+    assert rec.action.value == "turn_left" and rec.angle_deg == 60.0
+
+
+def test_recovery_sidesteps_toward_the_centre_line_without_a_sensor():
+    # 0.6 m right of centre: inside the centre-keeping tolerance (0.8 m), so only the blocked-sidestep logic applies
+    robot = _SensorRobot(x=0.6, ranges=None, metres_to_goal=3.0, blocked_at=[1.0])
+    run(robot, ScriptedVLM(_stuck_against_obstacle_script()))
+    rec = robot.commands[2]
+    assert rec.action.value == "turn_left" and rec.angle_deg == 60.0     # robot is right of centre: sidestep left
+
+
+
+# ---------------------------------------------------------------- centre-keeping rule (DEC-026, EVAL-043)
+def test_off_centre_forward_move_must_angle_back_toward_centre():
+    robot = _SensorRobot(x=1.7, metres_to_goal=3.0)
+    vlm = ScriptedVLM([decision("move_forward", 1.0),                    # lobby: no lane
+                       decision("move_forward", 1.0),                    # corridor, 1.7 m right, heading 0: rejected
+                       decision("turn_left", angle=30),                  # toward the centre line
+                       decision("move_forward", 2.0)])                   # angled back: accepted
+    rep = run(robot, vlm)
+    assert rep["outcome"] == "succeeded" and rep["centre_rejections"] == 1
+    assert "you are 1.7 m right of the corridor's centre line. Turn left about 30 deg" in vlm.calls[2]
+    assert [c.action.value for c in robot.commands] == ["move_forward", "turn_left", "move_forward"]
+
+
+def test_near_centre_forward_moves_are_not_restricted():
+    robot = _SensorRobot(x=0.5, metres_to_goal=3.0)
+    rep = run(robot, ScriptedVLM([decision("move_forward", 1.0)] * 3))
+    assert rep["outcome"] == "succeeded" and rep["centre_rejections"] == 0
+
+
+def test_persistent_off_centre_driving_recovers_by_turning_toward_centre():
+    robot = _SensorRobot(x=-1.5, metres_to_goal=3.0)
+    vlm = ScriptedVLM([decision("move_forward", 1.0)] + [decision("move_forward", 1.0)] * 3 + [decision("move_forward", 2.0)])
+    rep = run(robot, vlm)
+    assert rep["centre_rejections"] == 3 and rep["commands_from_recovery"] == 1
+    rec = robot.commands[1]
+    assert rec.action.value == "turn_right" and rec.angle_deg == 30.0    # left of centre: angle 30 deg right
+
+
+def test_centre_keeping_rule_can_be_switched_off():
+    off = Settings(_env_file=None, centre_keeping_rule=False)
+    robot = _SensorRobot(x=1.7, metres_to_goal=3.0)
+    t = AgentTools(robot=robot, vlm=ScriptedVLM([decision("move_forward", 1.0)] * 3), mission_docs=DOCS, settings=off,
+                   logger=RunLogger(off.runs_dir, "test", enabled=False), today=date(2026, 11, 23))
+    rep = run_mission(t, "test", "Inspect the first-aid station", "EX-2026-11", 20)
+    assert rep["outcome"] == "succeeded" and rep["centre_rejections"] == 0

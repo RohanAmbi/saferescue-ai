@@ -29,7 +29,16 @@
         },
         {
           "zone": "corridor",
-          "instruction": "Drive along the main corridor (heading about 0), keeping clear of rubble. Room B is the second door on your right, on the east wall near the far end. When that doorway is directly to your right, turn right to face it (heading about 90) and drive through it."
+          "instruction": "Keep driving along the main corridor (heading about 0) near its centre line, steering around rubble and cones and coming back to the centre line after passing them. Do not turn toward Room B yet, even if you can see its sign or doorway ahead: you will be told when you have reached its door.",
+          "keep_heading": 0,
+          "lane_centre": [
+            0,
+            17
+          ]
+        },
+        {
+          "zone": "corridor_room_b_door",
+          "instruction": "You are at Room B's door. The doorway is in the east wall of the corridor, at heading about 90. If you are not facing heading about 90, turn toward it (from heading 0 that is one right turn of 90). Once you face heading about 90 and the doorway is ahead, drive forward through it. Do not keep turning once you face the doorway."
         },
         {
           "zone": "room_b",

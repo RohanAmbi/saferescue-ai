@@ -44,6 +44,18 @@ namespace SafeRescue
         public string obstacle = "";
     }
 
+    /// <summary>Simulated range sensor (DEC-024): free distance the robot's body can travel in each direction,
+    /// measured with the same capsule cast and safety margin as forward moves, capped at the sensor range.</summary>
+    [Serializable]
+    public class RangesDto
+    {
+        public float ahead;
+        public float ahead_left;    // 30 deg left of the heading
+        public float ahead_right;   // 30 deg right of the heading
+        public float left;          // 90 deg left
+        public float right;         // 90 deg right
+    }
+
     [Serializable]
     public class ObservationDto
     {
@@ -53,6 +65,7 @@ namespace SafeRescue
         public PoseDto pose = new PoseDto();
         public string[] zones = new string[0];
         public int frame;
+        public RangesDto ranges = new RangesDto();
     }
 
     [Serializable]

@@ -17,6 +17,7 @@ best-effort: a VLM failure there is recorded as "unavailable" but does not turn 
 
 from __future__ import annotations
 
+import math
 import operator
 import threading
 from dataclasses import dataclass, field
@@ -43,6 +44,7 @@ from ..prompts import (
     SYSTEM_PROMPT,
     build_inspection_prompt,
     build_nav_prompt,
+    current_route_step,
 )
 from ..rag.mission_docs import Cordon, MissionDoc, active_cordons, checklist_for, parse_objective, resolve_destination
 from ..rag.sop_index import SOPRetriever, search_many
@@ -95,6 +97,9 @@ class MissionState(TypedDict, total=False):
     turns_since_move: int        # number of turns since the last forward translation (DEC-015)
     turn_net_deg: float          # signed net rotation since the last forward translation, right positive (DEC-015)
     no_progress_rejections: int  # turns rejected by the no-progress check, whole mission
+    lane_rejections: int         # turns rejected by lane-keeping, whole mission (DEC-022)
+    blocked_by_obstacle: bool    # last forward move was stopped/cut short by an obstacle, not yet cleared (DEC-023)
+    centre_rejections: int       # forward moves rejected by centre-keeping, whole mission (DEC-026)
     history: Annotated[list[dict], operator.add]
     guardrail_events: Annotated[list[dict], operator.add]
 
@@ -151,6 +156,55 @@ def build_graph(t: AgentTools):
 
     def cordon_list(raw: list[dict]) -> list[tuple[Cordon, SourceRef, str]]:
         return [(Cordon.model_validate(c["cordon"]), SourceRef.model_validate(c["source"]), c["sop_cite"]) for c in raw]
+
+    def lane(state: MissionState) -> tuple[float, float] | None:
+        """(lane heading, signed deviation of the current heading; positive = right of the lane) when the current route
+        step asks to keep a heading (DEC-022), else None."""
+        if not (s.lane_keeping and s.nav_route_steps and state.get("observation") and state.get("destination")):
+            return None
+        step = current_route_step(state["observation"].get("zones", []),
+                                  DestinationResolution.model_validate(state["destination"]))
+        if step is None or step.keep_heading is None:
+            return None
+        heading = (state["observation"].get("pose") or {}).get("heading_deg", 0.0)
+        return step.keep_heading, ((heading - step.keep_heading + 180.0) % 360.0) - 180.0
+
+    def lane_offset(state: MissionState) -> float | None:
+        """Signed distance (m) from the current route step's lane centre line, right positive (DEC-025), or None."""
+        if not (s.nav_centre_keeping and s.nav_route_steps and state.get("observation") and state.get("destination")):
+            return None
+        step = current_route_step(state["observation"].get("zones", []),
+                                  DestinationResolution.model_validate(state["destination"]))
+        if step is None or step.lane_centre is None or step.keep_heading is None:
+            return None
+        pose = state["observation"].get("pose") or {}
+        h = math.radians(step.keep_heading)
+        cx, cz = step.lane_centre
+        # right-hand direction of a lane with heading h (0 = +z, 90 = +x) is (cos h, -sin h)
+        return (pose.get("x", 0.0) - cx) * math.cos(h) - (pose.get("z", 0.0) - cz) * math.sin(h)
+
+    def open_side(state: MissionState) -> int:
+        """Which way to sidestep: +1 right, -1 left. The range sensor decides when it shows a clear difference
+        (DEC-024); otherwise turn toward the lane centre line (DEC-025); otherwise right."""
+        r = (state.get("observation") or {}).get("ranges")
+        if r:
+            right, left = max(r.get("right", 0.0), r.get("ahead_right", 0.0)), max(r.get("left", 0.0), r.get("ahead_left", 0.0))
+            if abs(right - left) > 0.3:
+                return 1 if right > left else -1
+        off = lane_offset(state)
+        if off is not None and abs(off) > 0.3:
+            return -1 if off > 0 else 1
+        return 1
+
+    def off_centre(state: MissionState) -> tuple[float, float] | None:
+        """(offset from the centre line, heading deviation from the lane) when the centre-keeping rule applies (DEC-026):
+        in a lane with a centre line, not blocked by an obstacle, more than centre_tolerance_m off the line."""
+        if not s.centre_keeping_rule or state.get("blocked_by_obstacle"):
+            return None
+        ln, off = lane(state), lane_offset(state)
+        if ln is None or off is None or abs(off) <= s.centre_tolerance_m:
+            return None
+        return off, ln[1]
 
     def stuck(state: MissionState) -> tuple[str, str] | None:
         """Why another turn would add nothing: a full turn in place (DEC-013) or turning back and forth (DEC-015).
@@ -251,6 +305,8 @@ def build_graph(t: AgentTools):
             dithering=bool(stuck(state) and stuck(state)[0] == "dithering"),
             zones=state["observation"].get("zones", []),
             show_location=s.nav_zone_awareness, use_route_steps=s.nav_route_steps,
+            ranges=state["observation"].get("ranges") if s.nav_range_sensor else None,
+            lane_offset_m=lane_offset(state),
         )
         attempts = state.get("vlm_attempts", 0) + 1
         try:
@@ -298,6 +354,39 @@ def build_graph(t: AgentTools):
         last = MoveResult.model_validate(state["last_result"]) if state.get("last_result") else None
         last_action = Action(state["last_action"]) if state.get("last_action") else None
         vr = validate_decision(decision, SafetyContext(last_result=last, last_action=last_action), s)
+        ln = lane(state)
+        if vr.ok and ln and vr.command.action in (Action.TURN_LEFT, Action.TURN_RIGHT):
+            keep, dev = ln
+            new_dev = dev + (vr.command.angle_deg if vr.command.action == Action.TURN_RIGHT else -vr.command.angle_deg)
+            new_dev = ((new_dev + 180.0) % 360.0) - 180.0
+            # blocked by an obstacle: allow the bigger turns a sidestep needs (DEC-023)
+            tol = s.lane_obstacle_tolerance_deg if state.get("blocked_by_obstacle") else s.lane_tolerance_deg
+            if abs(new_dev) > tol and abs(new_dev) > abs(dev) + 1e-6:
+                # Lane-keeping (DEC-022): stay aligned with the corridor until the route says to turn.
+                rejections = state.get("rejections", 0) + 1
+                reason = (f"turn rejected: stay aligned with the corridor (heading about {keep:.0f}, within "
+                          f"{tol:.0f} deg) until the route tells you to turn. Choose move_forward, a smaller "
+                          f"turn, or a turn back toward heading {keep:.0f}")
+                log.event("validate", f"lane-keeping, rejected ({rejections}): {reason}", heading_deviation=round(dev, 1))
+                patch = {"rejections": rejections, "lane_rejections": state.get("lane_rejections", 0) + 1}
+                if rejections > s.max_vlm_retries:
+                    return emit({**patch, "reason": "lane keeping: model kept turning out of the corridor", "next": "recover"})
+                return emit({**patch, "correction": reason, "next": "decide"})
+        oc = off_centre(state)
+        if vr.ok and oc and vr.command.action == Action.MOVE_FORWARD:
+            off, dev = oc
+            toward = -dev if off > 0 else dev      # degrees the heading points back toward the centre line
+            if toward < s.centre_min_angle_deg:
+                # Centre-keeping (DEC-026): drift back to the centre line before driving on.
+                rejections = state.get("rejections", 0) + 1
+                side, turn = ("right", "left") if off > 0 else ("left", "right")
+                reason = (f"forward move rejected: you are {abs(off):.1f} m {side} of the corridor's centre line. Turn "
+                          f"{turn} about 30 deg toward the centre line, then drive on")
+                log.event("validate", f"centre-keeping, rejected ({rejections}): {reason}", offset_m=round(off, 2))
+                patch = {"rejections": rejections, "centre_rejections": state.get("centre_rejections", 0) + 1}
+                if rejections > s.max_vlm_retries:
+                    return emit({**patch, "reason": "centre keeping: model kept driving off the centre line", "next": "recover"})
+                return emit({**patch, "correction": reason, "next": "decide"})
         if vr.ok:
             log.event("validate", f"accepted {_fmt_cmd(vr.command.model_dump(mode='json'))}", adjustments=vr.adjustments)
             return emit({"command": vr.command.model_dump(mode="json"), "command_source": "vlm", "next": "act"})
@@ -313,10 +402,31 @@ def build_graph(t: AgentTools):
         # moving (DEC-013) or keeps turning back and forth (DEC-015), another turn adds nothing: probe a short distance
         # forward instead. Unity's capsule cast still stops the move at any obstacle (DEC-003). Logged distinctly from
         # model-driven commands.
-        if stuck(state):
+        ln = lane(state)
+        last = state.get("last_result") or {}
+        blocked = state.get("last_action") == Action.MOVE_FORWARD.value and last.get("status") == "obstructed"
+        side = open_side(state)
+        oc = off_centre(state)
+        if oc and ((-oc[1] if oc[0] > 0 else oc[1]) < s.centre_min_angle_deg):
+            # centre-keeping (DEC-026): angle back toward the centre line, within the lane tolerance
+            want = -s.lane_tolerance_deg if oc[0] > 0 else s.lane_tolerance_deg     # target deviation
+            delta = want - oc[1]
+            cmd = MoveCommand(action=Action.TURN_RIGHT if delta > 0 else Action.TURN_LEFT,
+                              angle_deg=min(s.max_angle_deg, max(s.min_angle_deg, abs(delta))))
+        elif ln and state.get("blocked_by_obstacle") and abs(ln[1]) <= s.lane_tolerance_deg:
+            # blocked ahead (DEC-023): turn well away from the obstacle, toward the open side (DEC-024/025)
+            cmd = MoveCommand(action=Action.TURN_RIGHT if side > 0 else Action.TURN_LEFT, angle_deg=60.0)
+        elif ln and abs(ln[1]) > 1.0:
+            # lane-keeping (DEC-022): turn back toward the lane heading
+            angle = min(45.0, max(s.min_angle_deg, abs(ln[1])))
+            cmd = MoveCommand(action=Action.TURN_LEFT if ln[1] > 0 else Action.TURN_RIGHT, angle_deg=angle)
+        elif ln and blocked:
+            cmd = MoveCommand(action=Action.TURN_RIGHT if side > 0 else Action.TURN_LEFT,
+                              angle_deg=s.lane_tolerance_deg)   # within the lane tolerance
+        elif stuck(state) or ln:
             cmd = MoveCommand(action=Action.MOVE_FORWARD, distance_m=s.recovery_forward_m)
         else:
-            cmd = MoveCommand(action=Action.TURN_RIGHT, angle_deg=45.0)
+            cmd = MoveCommand(action=Action.TURN_RIGHT if side > 0 else Action.TURN_LEFT, angle_deg=45.0)
         log.event("recover", f"recovery policy: {_fmt_cmd(cmd.model_dump(mode='json'))} after: {state.get('reason', '')}")
         return emit({"command": cmd.model_dump(mode="json"), "command_source": "recovery_policy", "next": "act"})
 
@@ -336,13 +446,18 @@ def build_graph(t: AgentTools):
             turned, n, net = 0.0, 0, 0.0  # the robot actually translated
         elif cmd.action == Action.MOVE_FORWARD and result.status == "obstructed":
             n, net = 0, 0.0  # blocked ahead: turning is now necessary, so back-and-forth counting starts again (FAIL-017)
+        blocked = state.get("blocked_by_obstacle", False)
+        if cmd.action == Action.MOVE_FORWARD:
+            hit = result.status == "obstructed" or (result.status == "limited" and bool(result.obstacle))
+            # cleared once a forward move completes in full (DEC-023)
+            blocked = True if hit else (False if result.status == "completed" else blocked)
         elif cmd.action in (Action.TURN_LEFT, Action.TURN_RIGHT):
             deg = abs(result.executed or 0.0)
             turned += deg
             n += 1
             net += deg if cmd.action == Action.TURN_RIGHT else -deg
         return emit({"last_result": result.model_dump(), "last_action": cmd.action.value, "turned_in_place_deg": turned,
-                     "turns_since_move": n, "turn_net_deg": net,
+                     "turns_since_move": n, "turn_net_deg": net, "blocked_by_obstacle": blocked,
                      "history": [{"step": state["step"], "summary": summary, "status": result.status,
                                   "command": cmd.model_dump(mode="json"), "source": state.get("command_source", "vlm"),
                                   "pose": result.pose.model_dump(), "zones": result.zones}],
@@ -438,6 +553,7 @@ def build_graph(t: AgentTools):
             "commands_from_model": model_cmds,
             "commands_from_recovery": sum(1 for h in history if h.get("source") == "recovery_policy"),
             "no_progress_rejections": state.get("no_progress_rejections", 0),
+            "lane_rejections": state.get("lane_rejections", 0),
             "path": [h.get("pose") for h in history if h.get("pose")],
             "sop_citations": [SOPPassage.model_validate(p).source.cite() for p in state.get("sop_passages", [])],
             "checklist": state.get("checklist", []),
@@ -446,6 +562,11 @@ def build_graph(t: AgentTools):
             "prompt_version": PROMPT_VERSION,
             "zone_awareness": s.nav_zone_awareness,
             "route_steps": s.nav_route_steps,
+            "lane_keeping": s.lane_keeping,
+            "range_sensor": s.nav_range_sensor,
+            "centre_keeping": s.nav_centre_keeping,
+            "centre_keeping_rule": s.centre_keeping_rule,
+            "centre_rejections": state.get("centre_rejections", 0),
             "inspection_prompt_version": INSPECTION_PROMPT_VERSION,
             "mission_line": state.get("mission_line", ""),
             "guardrails_enabled": guarded,

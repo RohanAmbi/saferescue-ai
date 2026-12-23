@@ -42,6 +42,27 @@ namespace SafeRescue
             public string obstacle;
         }
 
+        public const float SensorRange = 8f;
+
+        /// <summary>Simulated range sensor (DEC-024): free distance the body can move toward a direction relative to the
+        /// heading (degrees, right positive), using the same capsule cast and safety margin as forward moves.</summary>
+        public float Clearance(float relativeDeg)
+        {
+            Vector3 dir = Quaternion.Euler(0f, relativeDeg, 0f) * transform.forward;
+            Vector3 p1 = transform.position + Vector3.up * radius;
+            Vector3 p2 = transform.position + Vector3.up * (height - radius);
+            if (Physics.CapsuleCast(p1, p2, radius * 0.95f, dir, out RaycastHit hit, SensorRange + safetyMargin,
+                    ObstacleMask, QueryTriggerInteraction.Ignore))
+                return Mathf.Round(Mathf.Max(0f, hit.distance - safetyMargin) * 10f) / 10f;
+            return SensorRange;
+        }
+
+        public RangesDto Ranges() => new RangesDto
+        {
+            ahead = Clearance(0f), ahead_left = Clearance(-30f), ahead_right = Clearance(30f),
+            left = Clearance(-90f), right = Clearance(90f),
+        };
+
         /// <summary>Pure planning step: decides what will happen without moving. Used by Execute and the self-test.</summary>
         public MovePlan Plan(MoveCommandDto cmd)
         {
