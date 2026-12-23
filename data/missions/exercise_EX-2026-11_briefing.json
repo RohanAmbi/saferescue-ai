@@ -21,7 +21,21 @@
       ],
       "location": "room_b",
       "inspection_point": "ip_first_aid_b",
-      "navigation_hint": "Room B is the second door on the RIGHT side of the main corridor, past both rubble piles. The temporary station is a white cabinet with a red cross on the far (east) wall."
+      "navigation_hint": "Room B is the second door on the RIGHT side of the main corridor, past both rubble piles. The temporary station is a white cabinet with a red cross on the far (east) wall.",
+      "route_steps": [
+        {
+          "zone": "lobby",
+          "instruction": "Leave the lobby through the wide opening in its far wall, straight ahead from where you started (heading about 0), and drive into the main corridor. Do not turn toward the lobby's side walls."
+        },
+        {
+          "zone": "corridor",
+          "instruction": "Drive along the main corridor (heading about 0), keeping clear of rubble. Room B is the second door on your right, on the east wall near the far end. When that doorway is directly to your right, turn right to face it (heading about 90) and drive through it."
+        },
+        {
+          "zone": "room_b",
+          "instruction": "You are inside Room B. The temporary first-aid station is a white cabinet with a red cross on the far (east) wall, ahead of you when you face heading about 90. Drive straight to it."
+        }
+      ]
     }
   ],
   "cordoned_zones": [

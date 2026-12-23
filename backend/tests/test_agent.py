@@ -29,7 +29,7 @@ def test_successful_mission_driven_by_model_output():
     assert rep["destination"]["location"] == "room_b"
     assert rep["commands_from_model"] == 2 and rep["commands_from_recovery"] == 0
     assert [c.action.value for c in robot.commands] == ["move_forward", "move_forward"]
-    assert "Room B" in vlm.calls[0] and "ROUTE HINT" in vlm.calls[0]
+    assert "Room B" in vlm.calls[0] and "ROUTE NOW" in vlm.calls[0]   # nav-v7: zone step replaces the route hint
 
 
 def test_feedback_reaches_next_prompt():
@@ -312,3 +312,52 @@ def test_location_line_marks_wrong_and_target_rooms():
     assert location_line(["room_a", "ip_first_aid_a"], d) == "YOU ARE IN: Room A (NOT the target room; the target is in Room B)."
     assert location_line(["room_b"], d) == "YOU ARE IN: Room B (this IS the target room: find the target inside it)."
     assert location_line([], d) == ""
+
+
+# ---------------------------------------------------------------- route steps (DEC-020, EVAL-030/031)
+def _dest_with_steps():
+    from saferescue.rag.mission_docs import resolve_destination
+    return resolve_destination("first_aid_station", DOCS, "EX-2026-11", date(2026, 11, 23))
+
+
+def test_route_steps_come_from_the_briefing():
+    d = _dest_with_steps()
+    assert [s.zone for s in d.route_steps] == ["lobby", "corridor", "room_b"]
+
+
+def test_route_step_is_chosen_by_zone_deterministically():
+    from saferescue.prompts import route_step_line
+    d = _dest_with_steps()
+    assert route_step_line(["lobby"], d).startswith("ROUTE NOW (you are in the lobby): Leave the lobby")
+    assert "(you are in the main corridor)" in route_step_line(["corridor", "lobby"], d)      # boundary: furthest step
+    assert "(you are in Room B)" in route_step_line(["corridor", "room_b"], d)
+    assert route_step_line(["room_a", "ip_first_aid_a"], d) == \
+        "ROUTE NOW: you are off the route (in Room A). Go back to the main corridor."
+    assert route_step_line(["lobby"], d) == route_step_line(["lobby"], d)                      # same zone, same text
+    assert route_step_line([], d) == ""
+
+
+def test_prompt_shows_current_step_instead_of_whole_route_hint():
+    vlm = ScriptedVLM([decision("move_forward", 2.0)] * 2)
+    rep = run(FakeRobot(metres_to_goal=4.0), vlm)
+    assert "ROUTE NOW (you are in the lobby)" in vlm.calls[0] and "ROUTE HINT" not in vlm.calls[0]
+    assert "ROUTE NOW (you are in the main corridor)" in vlm.calls[1]
+    assert rep["route_steps"] is True
+
+
+def test_route_steps_off_falls_back_to_route_hint():
+    off = Settings(_env_file=None, nav_route_steps=False)
+    vlm = ScriptedVLM([decision("move_forward", 2.0)] * 2)
+    t = AgentTools(robot=FakeRobot(metres_to_goal=4.0), vlm=vlm, mission_docs=DOCS, settings=off,
+                   logger=RunLogger(off.runs_dir, "test", enabled=False), today=date(2026, 11, 23))
+    rep = run_mission(t, "test", "Inspect the first-aid station", "EX-2026-11", 20)
+    assert "ROUTE HINT (from site directory)" in vlm.calls[0] and "ROUTE NOW" not in vlm.calls[0]
+    assert "YOU ARE IN: the lobby" in vlm.calls[0]          # zone awareness is independent of route steps
+    assert rep["route_steps"] is False
+
+
+def test_destination_without_route_steps_uses_route_hint():
+    # no exercise: the site directory's Room A entry has no route steps
+    vlm = ScriptedVLM([decision("move_forward", 2.0)] * 2)
+    run(FakeRobot(goal_zone="ip_first_aid_a", metres_to_goal=4.0), vlm, exercise=None)
+    assert "ROUTE NOW" not in vlm.calls[0]

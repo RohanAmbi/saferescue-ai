@@ -21,7 +21,7 @@ from pathlib import Path
 
 from pydantic import BaseModel, Field
 
-from ..schemas import DestinationResolution, SourceRef
+from ..schemas import DestinationResolution, RouteStep, SourceRef
 
 AUTHORITY = {"exercise_briefing": 3, "mission_assignment": 2, "site_directory": 1}
 
@@ -32,6 +32,7 @@ class DocEntry(BaseModel):
     location: str
     inspection_point: str
     navigation_hint: str = ""
+    route_steps: list[RouteStep] = Field(default_factory=list)   # optional zone-by-zone directions (DEC-020)
 
 
 class Cordon(BaseModel):
@@ -147,7 +148,7 @@ def resolve_destination(
         rationale += "; ignored " + "; ".join(filtered_out)
     return DestinationResolution(
         status="resolved", entity=entity, location=entry.location,
-        inspection_point=entry.inspection_point, navigation_hint=entry.navigation_hint,
+        inspection_point=entry.inspection_point, navigation_hint=entry.navigation_hint, route_steps=entry.route_steps,
         chosen_source=doc.ref(), overridden=overridden, rationale=rationale,
     )
 

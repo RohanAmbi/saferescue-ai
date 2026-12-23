@@ -44,10 +44,11 @@ What changed and when is in `PROJECT_LOG.md`; scope and requirements are in `PRO
 | DEC-016 | Prompt nav-v5: superseded target locations named as "not the target" | Implemented |
 | DEC-017 | Zone awareness: the model is told which zone it is in (prompt nav-v6) | Implemented |
 | DEC-018 | Easy scene layout alongside the original ("hard") layout | Implemented and self-tested |
-| DEC-019 | Newer model option: Qwen3-VL-8B-Instruct; notebook robustness fixes | Implemented (not yet run) |
+| DEC-019 | Newer model option: Qwen3-VL-8B-Instruct; notebook robustness fixes | Implemented; run on Colab L4 (EVAL-030, EVAL-031) |
+| DEC-020 | Zone-based route steps and a "drive to a visible target" rule | Implemented (not yet run live) |
 | FAIL-001 … FAIL-019 | see section B | 15 Resolved, 2 Resolved by workaround, 1 Investigating (FAIL-015), 1 Open (FAIL-018) |
 | FIX-001 … FIX-017 | see section C | FIX-014, FIX-015 Partially Resolved; FIX-017 not yet verified |
-| EVAL-001 … EVAL-029 | see section D | |
+| EVAL-001 … EVAL-031 | see section D | |
 
 ---
 
@@ -785,8 +786,8 @@ unchanged. `-layout easy` selects it for building, self-test and `PlayModeHarnes
 
 ## DEC-019 — Newer model option: Qwen3-VL-8B-Instruct; notebook robustness fixes
 - **Timestamp (IST):** 22-12-2026 17:57:52 IST
-- **Status:** Implemented (notebook updated; not yet run on Colab)
-- **Related Project Entry:** PROJ-039
+- **Status:** Implemented; verified on a Colab L4 on 22-12-2026 (event time unknown, before 19:52 IST): Qwen3VLForConditionalGeneration, bf16, 17.5 GB, image limits accepted, 300 visual tokens per 640×480 frame (patch 16, merge 2)
+- **Related Project Entry:** PROJ-039, PROJ-041
 
 **1. Problem / Context.** Qwen2.5-VL-7B's perception and obstacle handling limit navigation (FAIL-015). The owner chose
 to try a newer open model.
@@ -817,6 +818,50 @@ same scenario set.
 **9. Known Limitations.** Not yet run; model card gives no benchmark against Qwen2.5-VL.
 
 **10. References.** `colab/qwen_vl_server.ipynb`, https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct, FAIL-018, FIX-017.
+
+## DEC-020 — Zone-based route steps ("turn-by-turn" directions) and a "drive to a visible target" rule
+- **Timestamp (IST):** 22-12-2026 20:53:38 IST
+- **Status:** Implemented (accepted by the owner on 23-12-2026: "a mix of AI and helping instructions is not bad"; implemented 23-12-2026 09:46:13 IST; unit-tested, not yet run live)
+- **Related Project Entry:** PROJ-041, PROJ-042
+
+**1. Problem / Context.** Both Qwen models misuse the single route-hint sentence: at the start they "turn right now"
+(EVAL-030, and the 7B runs), and at Room B's doorway the 8B saw the station straight ahead and turned away "to align with
+the route hint" (EVAL-031, step 90).
+
+**2. Selected Approach.** Optional `route_steps` (zone, instruction) per destination entry in the mission documents;
+the EX-2026-11 briefing gives three for the first-aid station: lobby ("leave the lobby through the wide opening in its far
+wall, straight ahead from where you started (heading about 0)…"), corridor ("…Room B is the second door on your right… turn
+right to face it (heading about 90) and drive through it"), room_b ("…a white cabinet with a red cross on the far (east)
+wall… drive straight to it"). Selection is deterministic (`route_step_line`): the step furthest along the route among the
+zones the robot is in; in a zone off the route, "you are off the route… go back to <the zone before the target room>"; no
+steps, or the switch off, falls back to the single route hint. The ROUTE NOW line replaces the ROUTE HINT line. New system
+rule: if the target itself is in view, face it and drive toward it rather than following the route instructions.
+`Settings.nav_route_steps` (default on) and the mission report's `route_steps` field. Prompt `nav-v7`.
+
+**3. Alternatives Considered.** Larger step budget (rejected by the owner: the robot was turning in place, not short of
+steps); a larger model (deferred: both 7B and 8B fail the same way); a scripted approach to the target (would take
+navigation away from the model, against R1).
+
+**4. Decision Rationale.** Targets the two observed failures; data-driven, like a responder's briefing.
+
+**5. Trade-offs.** Makes the task easier: the route interpretation moves from the model to the documents; results must
+say "with zone-based directions". The headings in the instructions are like compass directions in a briefing; the model
+still perceives openings, obstacles, doorways and the target, and chooses every move. Documents must be written per site.
+
+**6. Lower-Complexity Alternative.** Only the "drive to a visible target" rule, keeping the single route hint.
+
+**7. Higher-Complexity Alternative.** A topological map (rooms, doors, connections) from which steps are generated for any
+destination; or a planner choosing among model-proposed directions. Justified for many destinations or buildings.
+
+**8. Validation Strategy.** 5 tests (steps loaded from the briefing; deterministic choice per zone incl. boundary and off
+route; ROUTE NOW replaces the hint; switch off falls back; destination without steps); live runs on the easy and hard layouts.
+
+**9. Known Limitations.** Zone-level only: inside the corridor the same instruction applies from the entrance to the door.
+The instructions are written for this building (the briefing still says "past both rubble piles" for the hard layout).
+
+**10. References.** `data/missions/exercise_EX-2026-11_briefing.json`, `backend/saferescue/schemas.py` (`RouteStep`),
+`backend/saferescue/rag/mission_docs.py`, `backend/saferescue/prompts.py` (`route_step_line`), `backend/saferescue/agent/graph.py`,
+`backend/saferescue/config.py`, `backend/tests/test_agent.py`, EVAL-030, EVAL-031.
 
 ---
 
@@ -1069,6 +1114,11 @@ same scenario set.
    modal dialog in the editor window, or the previous instance not fully released.
 7. **Evidence.** `eval/live_runs/m-02362e23/summary.json`; local Unity logs (scratchpad, not committed).
 8. **Resolution Reference.** FIX-015.
+9. **Update 22-12-2026 20:53:38 IST.** A third stall at 20:21:26 IST, six minutes into mission m-f11e0d20 (not at start-up).
+   At that moment the laptop had **0.69 GB of 7.65 GB RAM free** (Firefox 1.76 GB, Memory Compression 0.5 GB), and Unity's
+   working set had been paged down to about 0.25 GB. Hypothesis, now with supporting evidence: memory pressure makes
+   Unity freeze for longer than the 5 s heartbeat. After the owner closed browser tabs (free RAM about 1.4 GB once Unity
+   restarted), the next run (m-41ef97f3, 17 minutes) had no stall.
 
 ## FAIL-017 — Deadlock between the dithering rule and the obstruction rule
 - **Timestamp of Failure (IST):** 22-12-2026 15:57:19 – 15:58:45 IST (mission m-8575575a, steps 35–39)
@@ -1322,8 +1372,9 @@ same scenario set.
    and skips loading when it matches; a different loaded model is deleted and GPU memory freed first.
 3. **Alternative Fixes Considered.** A longer fixed wait (slower in the common case).
 4. **Why This Fix Was Chosen.** Handles both failure modes seen today with small changes.
-5. **Verification.** All code cells parse; not yet run on Colab.
-6. **Results.** —
+5. **Verification.** Colab L4, 22-12-2026 evening: the 8B loaded once in 71 s; cell 4 printed the processor settings;
+   cell 5 printed 300 visual tokens per frame. The cell 8 retry and skip-if-loaded paths were not exercised in that session.
+6. **Results.** No out-of-memory or DNS failure in that session.
 7. **Remaining Risks.** (b) Colab stopping the session is outside the notebook's control.
 8. **References.** `colab/qwen_vl_server.ipynb`, DEC-019.
 
@@ -1735,3 +1786,35 @@ The second rubble pile remains impassable for this model.
 8. **Interpretation.** DEC-018 works as designed; the two layouts differ only in the intended objects.
 9. **Limitations and Next Steps.** No live mission on the easy layout yet.
 10. **Evidence.** `logs/unity_selftest_easy.txt`, `logs/unity_selftest.txt` and `logs/selftest_easy_*.jpg` (local, `logs/` not committed).
+
+## EVAL-030 — Qwen3-VL-8B, easy layout, lobby start (full mission)
+- **Timestamp (IST):** 22-12-2026 19:52:45 – 20:08:16 IST · **Type:** Functional · **Related Entries:** PROJ-041, DEC-017, DEC-018, DEC-019
+1. **Objective.** First comparison cell: newer model, easy layout, full mission. 2. **Test Environment.** Colab NVIDIA L4,
+Qwen3-VL-8B-Instruct (bf16, greedy, 300 visual tokens per frame); prompt `nav-v6` with zone awareness; easy layout; robot
+at (0, 2), 0°; `max_steps` 100; 60 s Unity warm-up.
+3. **Methodology.** Standard mission "Inspect the first-aid station", EX-2026-11. 4. **Expected Result.** Reach Room B.
+5. **Actual Result.** `stopped` at the step budget; never left the lobby (furthest z 6.44; end (−5.11, 6.20)). Step 1,
+facing the corridor: "I must head right to reach Room B, which is the second door…", turn right 90°. It then described
+the lobby as "a corridor with walls on both sides" although the prompt said "YOU ARE IN: the lobby".
+6. **Metrics.** 100 decisions; forward moves 58 (sizes 0.25–1.0 m; 26 of 1.0 m); turns 42; no obstructions; no-progress
+rejections 0; premature stops 0; false "target visible" 0; latency 7.3 s.
+7. **Outcome.** Fail. 8. **Interpretation.** Same step-1 route-hint error as the 7B; better step sizes and no dithering,
+but zone awareness did not correct its belief about where it was. 9. **Limitations.** One run. 10. **Evidence.** `eval/live_runs/m-fd44e7d7/`.
+
+## EVAL-031 — Qwen3-VL-8B, easy layout, corridor start
+- **Timestamp (IST):** 22-12-2026 20:15:28 – 20:21:26 IST (run A, m-f11e0d20) and 20:28:43 – 20:45:57 IST (run B, m-41ef97f3) · **Type:** Functional · **Related Entries:** PROJ-041, DEC-014, DEC-017, DEC-018, FAIL-016
+1. **Objective.** Can the 8B do the final leg (corridor, Room B door, station, inspection)? Owner chose this instead of
+the hard-layout lobby run after EVAL-030. 2. **Test Environment.** As EVAL-030; setup moves to (0, 9), 0° (as DEC-014).
+3. **Methodology.** Standard mission from the corridor start. 4. **Expected Result.** Reach `ip_first_aid_b` and inspect.
+5. **Actual Result.** Run A: heading for Room B's door ("doorway to Room B visible on the right"; "Room A is not the
+target") when Unity froze at step 31 (z 13.8): `failed` with a bridge failure (FAIL-016, low RAM). Run B (after the owner
+freed memory): reached z ≥ 15 at step 33 and **Room B's doorway (z ≥ 19) at step 67**, the furthest of any run; at step
+90 the frame shows the "FIRST AID STATION (TEMPORARY)" cabinet straight ahead through the doorway, but the model turned
+away "to align with the route hint", and alternated 45° turns at the door until the 100-step budget ran out at (1.79,
+19.05). Inspection `not_reached`.
+6. **Metrics.** Run B: 100 decisions; forward moves 38; obstructed 3, limited 2; no-progress rejections 0; premature stops
+0; false "target visible" 0 (1 decision claimed the target visible, at the doorway, where it was); latency 7.8 s.
+7. **Outcome.** Fail (budget), with the best progress so far.
+8. **Interpretation.** The 8B with zone awareness and the easy layout can travel the corridor and find the door; the
+remaining failure is fixation on the route-hint sentence when the target is in view. Led to the DEC-020 proposal.
+9. **Limitations.** One complete run. 10. **Evidence.** `eval/live_runs/m-41ef97f3/` (frame `step_090.jpg` shows the station), `eval/live_runs/m-f11e0d20/`.

@@ -34,6 +34,26 @@ def location_line(zones: list[str], destination: DestinationResolution) -> str:
     return f"YOU ARE IN: {' / '.join(_zone_name(z) for z in rooms)} ({note})."
 
 
+def route_step_line(zones: list[str], destination: DestinationResolution) -> str:
+    """The route instruction for where the robot is now (DEC-020), chosen deterministically from its zones:
+    the step furthest along the route among the zones it is in; outside the route, an instruction to go back.
+    Returns "" when the destination has no route steps (the caller then uses the single route hint)."""
+    steps = destination.route_steps
+    if not steps:
+        return ""
+    order = [s.zone for s in steps]
+    on_route = [z for z in zones if z in order]
+    if on_route:
+        i = max(order.index(z) for z in on_route)
+        return f"ROUTE NOW (you are in {_zone_name(order[i])}): {steps[i].instruction}"
+    rooms = [z for z in zones if not z.startswith("ip_")]
+    if rooms:
+        back = order[-2] if len(order) >= 2 else order[0]
+        return (f"ROUTE NOW: you are off the route (in {' / '.join(_zone_name(z) for z in rooms)}). "
+                f"Go back to {_zone_name(back)}.")
+    return ""
+
+
 def not_the_target_lines(destination: DestinationResolution) -> list[str]:
     """Superseded locations for the target, from the resolver's `overridden` record (DEC-005), as prompt lines."""
     seen, lines = set(), []
@@ -56,7 +76,10 @@ def not_the_target_lines(destination: DestinationResolution) -> list[str]:
 #     overrode, are named as NOT the target (the model went to the superseded Room A station).
 # v6 (DEC-017, after EVAL-028): zone awareness: the zone the robot is in (from the simulation's localisation) and
 #     whether it is the target room (the model mistook Room A for Room B). Settings.nav_zone_awareness switches it off.
-PROMPT_VERSION = "nav-v6"
+# v7 (DEC-020, after EVAL-030/031): zone-based route steps from the mission documents replace the single route hint
+#     (the model followed "second door on the RIGHT" at the start and again at the door); a rule to drive toward the
+#     target once it is in view. Settings.nav_route_steps switches the steps off (the route hint is used instead).
+PROMPT_VERSION = "nav-v7"
 
 SYSTEM_PROMPT = """You are the navigation module of a ground rescue robot inspecting an earthquake-damaged building (a simulation).
 You see ONE image from the robot's forward-facing camera. Choose exactly ONE next action.
@@ -79,6 +102,8 @@ Rules:
 - If you cannot see where to go, turn to look around (about 45 degrees). Once you have looked all the way around,
   do not keep turning: drive forward toward the most open path. Do not turn back and forth between left and right:
   pick the more open side and move.
+- If you can see the target itself ahead of you, turn to face it and drive toward it: once the target is in view,
+  follow it rather than the route instructions.
 - "target_visible" is true only if you can see the target itself (for example the red-cross cabinet), not just a
   sign or a label naming its room.
 - Report honestly how confident you are (0.0 to 1.0).
@@ -100,16 +125,21 @@ def build_nav_prompt(
     max_excerpts: int = 0,
     dithering: bool = False,
     zones: list[str] | None = None,
+    show_location: bool = True,
+    use_route_steps: bool = True,
 ) -> str:
     lines = [
         f"MISSION: {objective}",
         f"TARGET: {destination.entity.replace('_', ' ')}"
         + (f" in {destination.location.replace('_', ' ').title()}" if destination.location else ""),
     ]
-    if destination.navigation_hint:
+    step = route_step_line(zones, destination) if (use_route_steps and zones is not None) else ""
+    if step:
+        lines.append(step)
+    elif destination.navigation_hint:
         lines.append(f"ROUTE HINT (from site directory): {destination.navigation_hint}")
     lines.extend(not_the_target_lines(destination))
-    if zones is not None:
+    if zones is not None and show_location:
         lines.append(location_line(zones, destination))
     if heading_deg is not None:
         state = f"ROBOT STATE: heading {heading_deg % 360:.0f} deg (0 = the direction you faced at the start)"

@@ -206,7 +206,7 @@ If E2 overruns past 01-01-2027, E3 is cut to its simplest version rather than mo
   - Unity headless batch mode is unavailable on the Personal licence (FAIL-019); builds and self-tests run in the editor window.
   - FAIL-015: the 7B model cannot pass the second rubble pile and does not know which room it is in (addressed by DEC-017/018/019, untested).
   - Colab sessions can stop mid-run (FAIL-018); notebook fixes (FIX-017) not yet verified.
-- **Next actions:** easy layout built and self-tested (EVAL-029); next the live comparison
+- **Next actions:** Qwen3-VL-8B reached Room B's doorway from the corridor start on the easy layout (EVAL-031) but did not finish; zone-based route steps implemented (DEC-020, accepted 23-12-2026; not yet run live); next: Qwen3-VL-8B full missions on the easy and hard layouts; the 7B comparison is pending. Keep laptop RAM free during live runs (FAIL-016).
   ({Qwen2.5-VL-7B, Qwen3-VL-8B} × {easy, hard}, zone awareness on).
 
-Charter changes are recorded in `PROJECT_LOG.md` (latest: PROJ-040).
+Charter changes are recorded in `PROJECT_LOG.md` (latest: PROJ-042).

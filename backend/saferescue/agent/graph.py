@@ -249,7 +249,8 @@ def build_graph(t: AgentTools):
             heading_deg=(state["observation"].get("pose") or {}).get("heading_deg"),
             turned_in_place_deg=state.get("turned_in_place_deg", 0.0), max_excerpts=s.nav_sop_excerpts,
             dithering=bool(stuck(state) and stuck(state)[0] == "dithering"),
-            zones=state["observation"].get("zones", []) if s.nav_zone_awareness else None,
+            zones=state["observation"].get("zones", []),
+            show_location=s.nav_zone_awareness, use_route_steps=s.nav_route_steps,
         )
         attempts = state.get("vlm_attempts", 0) + 1
         try:
@@ -444,6 +445,7 @@ def build_graph(t: AgentTools):
             "last_observation": (state.get("decision") or {}).get("observation", ""),
             "prompt_version": PROMPT_VERSION,
             "zone_awareness": s.nav_zone_awareness,
+            "route_steps": s.nav_route_steps,
             "inspection_prompt_version": INSPECTION_PROMPT_VERSION,
             "mission_line": state.get("mission_line", ""),
             "guardrails_enabled": guarded,

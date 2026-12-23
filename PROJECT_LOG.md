@@ -436,3 +436,25 @@ What changed, and when. Reasoning, failures and evaluations are in `ENGINEERING_
 - **Verification:** EVAL-029.
 - **Engineering References:** DEC-018, FAIL-019, EVAL-029
 - **Next Action:** Commit; then the live comparison (models × layouts).
+
+### PROJ-041 — First live runs with Qwen3-VL-8B (easy layout)
+- **Timestamp (IST):** 22-12-2026 19:52:45 – 20:45:57 IST · Logged 22-12-2026 20:53:38 IST
+- **Phase:** 4 · **Category:** Milestone · **Status:** Blocked
+- **Change:** The updated notebook loaded Qwen3-VL-8B on a Colab L4 (17.5 GB, 300 visual tokens per frame). Three live missions on the easy layout with zone awareness: from the lobby it never left the lobby; from the corridor one run was cut off by a Unity freeze (low laptop RAM) and the other reached Room B's doorway, saw the station and ran out of steps turning to follow the route hint. Low RAM identified as the likely cause of Unity stalls (FAIL-016 update). Sub-goal route guidance proposed (DEC-020), awaiting the owner's decision. The 7B comparison runs were not done.
+- **Previous State:** Qwen3-VL-8B option untested.
+- **New State:** Best progress so far (Room B's doorway); remaining failure identified.
+- **Files/Components Affected:** `eval/live_runs/m-fd44e7d7/`, `eval/live_runs/m-f11e0d20/`, `eval/live_runs/m-41ef97f3/`
+- **Verification:** EVAL-030, EVAL-031.
+- **Engineering References:** DEC-019, DEC-020, FAIL-016, EVAL-030, EVAL-031
+- **Next Action:** Owner to decide on DEC-020.
+
+### PROJ-042 — Zone-based route steps (nav-v7)
+- **Timestamp (IST):** 23-12-2026 09:46:13 IST
+- **Phase:** 4 · **Category:** Feature · **Status:** Implemented
+- **Change:** After the owner accepted DEC-020, the mission documents can give route steps per zone; the EX-2026-11 briefing has three (lobby, corridor, Room B). The prompt shows only the step for the robot's current zone (deterministic lookup; off-route instruction; fallback to the route hint) and a rule to drive toward the target once it is in view. Switch `nav_route_steps`; recorded in the report. One existing test updated because the first prompt now has ROUTE NOW instead of ROUTE HINT.
+- **Previous State:** Prompt `nav-v6`; one route-hint sentence at every step.
+- **New State:** Prompt `nav-v7`.
+- **Files/Components Affected:** `data/missions/exercise_EX-2026-11_briefing.json`, `backend/saferescue/schemas.py`, `backend/saferescue/rag/mission_docs.py`, `backend/saferescue/prompts.py`, `backend/saferescue/agent/graph.py`, `backend/saferescue/config.py`, `backend/tests/test_agent.py`
+- **Verification:** 5 new tests; pytest 105/105; guardrail evaluation unchanged (8/10 → 0/10). Not yet run live.
+- **Engineering References:** DEC-020, EVAL-030, EVAL-031
+- **Next Action:** Live runs with Qwen3-VL-8B: easy layout from the lobby (full mission), then the hard layout.

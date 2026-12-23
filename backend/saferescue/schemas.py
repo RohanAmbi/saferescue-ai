@@ -139,12 +139,20 @@ class SOPPassage(BaseModel):
     source: SourceRef
 
 
+class RouteStep(BaseModel):
+    """One step of the route to a destination, for the zone the robot is in (DEC-020). From mission documents."""
+
+    zone: str           # Unity zone id where this instruction applies
+    instruction: str
+
+
 class DestinationResolution(BaseModel):
     status: Literal["resolved", "conflict", "not_found"]
     entity: str = ""
     location: str = ""
     inspection_point: str = ""
     navigation_hint: str = ""
+    route_steps: list[RouteStep] = Field(default_factory=list)   # in route order; empty = use navigation_hint
     chosen_source: SourceRef | None = None
     overridden: list[str] = Field(default_factory=list)
     rationale: str = ""

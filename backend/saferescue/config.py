@@ -45,6 +45,9 @@ class Settings(BaseSettings):
     # Zone awareness (DEC-017): tell the model which zone it is in (the simulation's localisation). Off reproduces
     # nav-v5 behaviour, for comparison.
     nav_zone_awareness: bool = True
+    # Zone-based route steps (DEC-020): show only the mission documents' instruction for the robot's current zone
+    # instead of the whole route hint. Off uses the route hint, for comparison.
+    nav_route_steps: bool = True
     # Guardrail layer (saferescue/guardrails). Off only for the adversarial evaluation's baseline run.
     guardrails_enabled: bool = True
 
