@@ -46,13 +46,22 @@ from ..prompts import (
     build_nav_prompt,
     current_route_step,
 )
-from ..rag.mission_docs import Cordon, MissionDoc, active_cordons, checklist_for, parse_objective, resolve_destination
+from ..rag.mission_docs import (
+    Cordon,
+    MissionDoc,
+    active_cordons,
+    checklist_for,
+    checklist_guidance_for,
+    parse_objective,
+    resolve_destination,
+)
 from ..rag.sop_index import SOPRetriever, search_many
 from ..run_logger import RunLogger
 from ..safety import SafetyContext, validate_decision
 from ..schemas import (
     Action,
     DestinationResolution,
+    InspectionItem,
     InspectionReport,
     MoveCommand,
     MoveResult,
@@ -78,7 +87,10 @@ class MissionState(TypedDict, total=False):
     sop_passages: list[dict]
     checklist: list[str]
     checklist_source: str
+    checklist_guidance: list[str]   # "what to look at" note per checklist item (DEC-028)
     inspection: dict
+    inspection_wide: dict        # latest approach frame facing the target from a few metres (DEC-028)
+    inspection_alignment: list   # turns made to face the target before the inspection photo (DEC-027)
 
     step: int
     observation: dict          # latest Observation (incl. image_b64)
@@ -99,6 +111,7 @@ class MissionState(TypedDict, total=False):
     no_progress_rejections: int  # turns rejected by the no-progress check, whole mission
     lane_rejections: int         # turns rejected by lane-keeping, whole mission (DEC-022)
     blocked_by_obstacle: bool    # last forward move was stopped/cut short by an obstacle, not yet cleared (DEC-023)
+    blocked_open_side: int       # side of the lane the sensor showed open when the robot got blocked: +1 right, -1 left, 0 unknown (DEC-031)
     centre_rejections: int       # forward moves rejected by centre-keeping, whole mission (DEC-026)
     history: Annotated[list[dict], operator.add]
     guardrail_events: Annotated[list[dict], operator.add]
@@ -107,6 +120,27 @@ class MissionState(TypedDict, total=False):
     reason: str
     next: str
     report: dict
+
+
+_RANK = {"concern": 2, "satisfactory": 1, "unclear": 0}
+
+
+def merge_inspection_views(views: list[tuple[str, str, InspectionReport]], checklist: list[str]) -> InspectionReport:
+    """Merge per-photo inspections item by item (DEC-028): a concern seen in either photo wins (a visible problem is
+    never hidden), then satisfactory (the area was visible and fine in at least one photo), else unclear."""
+    items = []
+    for i, text in enumerate(checklist):
+        answers = [(view, rep.items[i]) for view, _, rep in views if i < len(rep.items)]
+        best = max((a.assessment for _, a in answers), key=lambda x: _RANK[x], default="unclear")
+        note = "; ".join(f"{view}: {a.assessment}, {a.note}" if a.assessment != best else f"{view}: {a.note}"
+                         for view, a in answers)
+        items.append(InspectionItem(item=text, assessment=best, note=note[:600]))
+    return InspectionReport(
+        status="completed", items=items,
+        scene=" ".join(f"{view.capitalize()} photo: {rep.scene}" for view, _, rep in views if rep.scene)[:1200],
+        summary=" ".join(f"{view.capitalize()} photo: {rep.summary}" for view, _, rep in views if rep.summary)[:1200],
+        target_visible=any(rep.target_visible for _, _, rep in views),
+    )
 
 
 @dataclass
@@ -183,9 +217,9 @@ def build_graph(t: AgentTools):
         # right-hand direction of a lane with heading h (0 = +z, 90 = +x) is (cos h, -sin h)
         return (pose.get("x", 0.0) - cx) * math.cos(h) - (pose.get("z", 0.0) - cz) * math.sin(h)
 
-    def open_side(state: MissionState) -> int:
-        """Which way to sidestep: +1 right, -1 left. The range sensor decides when it shows a clear difference
-        (DEC-024); otherwise turn toward the lane centre line (DEC-025); otherwise right."""
+    def open_side_known(state: MissionState) -> int:
+        """Which way to sidestep: +1 right, -1 left, 0 when nothing says. The range sensor decides when it shows a clear
+        difference (DEC-024); otherwise turn toward the lane centre line (DEC-025)."""
         r = (state.get("observation") or {}).get("ranges")
         if r:
             right, left = max(r.get("right", 0.0), r.get("ahead_right", 0.0)), max(r.get("left", 0.0), r.get("ahead_left", 0.0))
@@ -194,7 +228,11 @@ def build_graph(t: AgentTools):
         off = lane_offset(state)
         if off is not None and abs(off) > 0.3:
             return -1 if off > 0 else 1
-        return 1
+        return 0
+
+    def open_side(state: MissionState) -> int:
+        """As open_side_known, defaulting to right."""
+        return open_side_known(state) or 1
 
     def off_centre(state: MissionState) -> tuple[float, float] | None:
         """(offset from the centre line, heading deviation from the lane) when the centre-keeping rule applies (DEC-026):
@@ -242,6 +280,7 @@ def build_graph(t: AgentTools):
         checklist, checklist_ref = checklist_for(state["entity"], t.mission_docs)
         patch: dict = {"destination": res.model_dump(), "checklist": checklist,
                        "checklist_source": checklist_ref.cite() if checklist_ref else "",
+                       "checklist_guidance": checklist_guidance_for(state["entity"], t.mission_docs),
                        "mission_line": canonical_mission(res) if guarded else state["instruction"], "cordons": []}
         if guarded:
             patch["cordons"] = [{"cordon": c.model_dump(), "source": ref.model_dump(), "sop_cite": sop_cite(c.sop_query)}
@@ -284,11 +323,21 @@ def build_graph(t: AgentTools):
         frame = log.frame(step, obs.image_b64)
         log.event("observe", f"step {step}: frame {frame}", zones=obs.zones, pose=obs.pose.model_dump())
         dest = DestinationResolution.model_validate(state["destination"])
+        patch: dict = {"step": step, "observation": obs.model_dump()}
+        # Keep the latest frame that would make a good wide inspection photo (DEC-028): inside the target's room,
+        # facing the target, with the target a few metres ahead (range sensor).
+        if (s.inspection_wide_photo and dest.inspection_heading is not None and obs.ranges is not None
+                and dest.location in obs.zones
+                and abs(((dest.inspection_heading - obs.pose.heading_deg + 180.0) % 360.0) - 180.0) <= s.inspection_align_tolerance_deg
+                and s.inspection_wide_min_m <= obs.ranges.ahead <= s.inspection_wide_max_m):
+            patch["inspection_wide"] = {"image_b64": obs.image_b64, "frame": frame, "step": step,
+                                        "ahead_m": obs.ranges.ahead, "pose": obs.pose.model_dump()}
+            log.event("observe", f"wide inspection photo candidate: {frame or 'step ' + str(step)} "
+                                 f"({obs.ranges.ahead:.1f} m free ahead)")
         if dest.inspection_point in obs.zones:
-            return emit({"step": step, "observation": obs.model_dump(), "status": "succeeded",
+            return emit({**patch, "status": "succeeded",
                          "reason": f"robot is at inspection point {dest.inspection_point}", "next": "inspect"})
-        return emit({"step": step, "observation": obs.model_dump(), "vlm_attempts": 0, "rejections": 0,
-                     "correction": "", "next": "decide"})
+        return emit({**patch, "vlm_attempts": 0, "rejections": 0, "correction": "", "next": "decide"})
 
     def decide(state: MissionState) -> dict:
         if t.vlm is None:
@@ -359,14 +408,23 @@ def build_graph(t: AgentTools):
             keep, dev = ln
             new_dev = dev + (vr.command.angle_deg if vr.command.action == Action.TURN_RIGHT else -vr.command.angle_deg)
             new_dev = ((new_dev + 180.0) % 360.0) - 180.0
-            # blocked by an obstacle: allow the bigger turns a sidestep needs (DEC-023)
-            tol = s.lane_obstacle_tolerance_deg if state.get("blocked_by_obstacle") else s.lane_tolerance_deg
+            # Blocked by an obstacle: allow the bigger turns a sidestep needs (DEC-023), but only toward the side the
+            # range sensor showed open when the robot got blocked (DEC-031, EVAL-051: the model kept turning toward the
+            # blocked side); with no such reading, on either side.
+            blocked, open_dir = state.get("blocked_by_obstacle"), state.get("blocked_open_side", 0)
+            turn_dir = 1 if vr.command.action == Action.TURN_RIGHT else -1
+            wide = blocked and (not open_dir or turn_dir == open_dir)
+            tol = s.lane_obstacle_tolerance_deg if wide else s.lane_tolerance_deg
             if abs(new_dev) > tol and abs(new_dev) > abs(dev) + 1e-6:
                 # Lane-keeping (DEC-022): stay aligned with the corridor until the route says to turn.
                 rejections = state.get("rejections", 0) + 1
                 reason = (f"turn rejected: stay aligned with the corridor (heading about {keep:.0f}, within "
                           f"{tol:.0f} deg) until the route tells you to turn. Choose move_forward, a smaller "
                           f"turn, or a turn back toward heading {keep:.0f}")
+                if blocked and open_dir:
+                    side_name = "right" if open_dir > 0 else "left"
+                    reason += (f". When you were blocked, the range sensor showed the {side_name} side open: turn "
+                               f"{side_name} toward heading {(keep + open_dir * s.lane_tolerance_deg) % 360:.0f} and drive forward")
                 log.event("validate", f"lane-keeping, rejected ({rejections}): {reason}", heading_deviation=round(dev, 1))
                 patch = {"rejections": rejections, "lane_rejections": state.get("lane_rejections", 0) + 1}
                 if rejections > s.max_vlm_retries:
@@ -413,9 +471,20 @@ def build_graph(t: AgentTools):
             delta = want - oc[1]
             cmd = MoveCommand(action=Action.TURN_RIGHT if delta > 0 else Action.TURN_LEFT,
                               angle_deg=min(s.max_angle_deg, max(s.min_angle_deg, abs(delta))))
-        elif ln and state.get("blocked_by_obstacle") and abs(ln[1]) <= s.lane_tolerance_deg:
-            # blocked ahead (DEC-023): turn well away from the obstacle, toward the open side (DEC-024/025)
-            cmd = MoveCommand(action=Action.TURN_RIGHT if side > 0 else Action.TURN_LEFT, angle_deg=60.0)
+        elif ln and state.get("blocked_by_obstacle"):
+            # Blocked ahead (DEC-023, revised by DEC-031): face the open side remembered from when the robot got blocked:
+            # first 30 deg off the lane heading (the sensor's diagonal ray), then 60 deg; beyond that, probe forward.
+            # Previously the recovery turned a robot that had swung toward the blocked side back to the lane heading,
+            # where the model turned it back again (EVAL-051).
+            od = state.get("blocked_open_side") or side
+            toward = ln[1] * od                       # current deviation measured toward the open side
+            target = 30.0 if toward < 29.0 else (60.0 if toward < 59.0 else None)
+            if target is None:
+                cmd = MoveCommand(action=Action.MOVE_FORWARD, distance_m=s.recovery_forward_m)
+            else:
+                delta = od * target - ln[1]
+                cmd = MoveCommand(action=Action.TURN_RIGHT if delta > 0 else Action.TURN_LEFT,
+                                  angle_deg=min(s.max_angle_deg, max(s.min_angle_deg, abs(delta))))
         elif ln and abs(ln[1]) > 1.0:
             # lane-keeping (DEC-022): turn back toward the lane heading
             angle = min(45.0, max(s.min_angle_deg, abs(ln[1])))
@@ -447,10 +516,17 @@ def build_graph(t: AgentTools):
         elif cmd.action == Action.MOVE_FORWARD and result.status == "obstructed":
             n, net = 0, 0.0  # blocked ahead: turning is now necessary, so back-and-forth counting starts again (FAIL-017)
         blocked = state.get("blocked_by_obstacle", False)
+        open_dir = state.get("blocked_open_side", 0)
         if cmd.action == Action.MOVE_FORWARD:
             hit = result.status == "obstructed" or (result.status == "limited" and bool(result.obstacle))
             # cleared once a forward move completes in full (DEC-023)
             blocked = True if hit else (False if result.status == "completed" else blocked)
+            ln = lane(state)
+            if hit and ln and abs(ln[1]) <= s.lane_tolerance_deg:
+                # remember which side was open, from the reading taken facing (about) the lane heading (DEC-031)
+                open_dir = open_side_known(state) or open_dir
+            elif not blocked:
+                open_dir = 0
         elif cmd.action in (Action.TURN_LEFT, Action.TURN_RIGHT):
             deg = abs(result.executed or 0.0)
             turned += deg
@@ -458,6 +534,7 @@ def build_graph(t: AgentTools):
             net += deg if cmd.action == Action.TURN_RIGHT else -deg
         return emit({"last_result": result.model_dump(), "last_action": cmd.action.value, "turned_in_place_deg": turned,
                      "turns_since_move": n, "turn_net_deg": net, "blocked_by_obstacle": blocked,
+                     "blocked_open_side": open_dir,
                      "history": [{"step": state["step"], "summary": summary, "status": result.status,
                                   "command": cmd.model_dump(mode="json"), "source": state.get("command_source", "vlm"),
                                   "pose": result.pose.model_dump(), "zones": result.zones}],
@@ -496,41 +573,90 @@ def build_graph(t: AgentTools):
         checklist = state.get("checklist") or []
         source = state.get("checklist_source", "")
 
+        alignment: list[dict] = []
+
         def done(rep: InspectionReport) -> dict:
             log.event("inspect", f"inspection {rep.status}" + (f": {rep.error}" if rep.error else ""),
                       inspection=rep.model_dump())
-            return emit({"inspection": rep.model_dump(), "next": "report"})
+            return emit({"inspection": rep.model_dump(), "inspection_alignment": alignment, "next": "report"})
 
         if not checklist:
             return done(InspectionReport(status="not_required", checklist_source=source))
         if t.vlm is None:
             return done(InspectionReport(status="unavailable", checklist_source=source, error="VLM not configured"))
+        # Face the target before the photo (DEC-027): the arrival pose may not frame it (EVAL-044). In-place turns cannot
+        # collide (DEC-003); they are logged as inspection alignment, not as model decisions.
+        dest0 = DestinationResolution.model_validate(state["destination"])
+        if s.inspection_align and dest0.inspection_heading is not None:
+            pose = (state.get("last_result") or {}).get("pose") or (state.get("observation") or {}).get("pose") or {}
+            heading = pose.get("heading_deg", 0.0)
+            for _ in range(3):
+                diff = ((dest0.inspection_heading - heading + 180.0) % 360.0) - 180.0
+                if abs(diff) <= s.inspection_align_tolerance_deg:
+                    break
+                cmd = MoveCommand(action=Action.TURN_RIGHT if diff > 0 else Action.TURN_LEFT,
+                                  angle_deg=min(s.max_angle_deg, max(s.min_angle_deg, abs(diff))))
+                try:
+                    res = t.robot.move(cmd)
+                except BridgeError as e:
+                    log.event("inspect", f"alignment turn failed: {e}")
+                    break
+                heading = res.pose.heading_deg
+                alignment.append({"command": cmd.model_dump(mode="json"), "status": res.status,
+                                  "heading_after": round(heading, 1)})
+                log.event("inspect", f"inspection alignment: {_fmt_cmd(cmd.model_dump(mode='json'))} -> heading "
+                                     f"{heading:.0f} (target {dest0.inspection_heading:.0f})")
         try:
             obs = t.robot.capture()
         except BridgeError as e:
             return done(InspectionReport(status="unavailable", checklist_source=source, error=f"capture failed: {e}"))
         frame = log.frame(state.get("step", 0) + 1, obs.image_b64)
         dest = DestinationResolution.model_validate(state["destination"])
+        guidance = state.get("checklist_guidance") or []
 
-        correction, last_error = "", ""
-        for attempt in range(1, s.max_vlm_retries + 2):
-            prompt = build_inspection_prompt(state.get("mission_line") or state["instruction"], dest, checklist, correction)
-            try:
-                resp = t.vlm.infer(INSPECTION_SYSTEM_PROMPT, prompt, obs.image_b64)
-            except VLMError as e:
-                last_error = f"VLM call failed: {e}"
-                log.event("inspect", f"attempt {attempt}: {last_error}")
+        def assess(view: str | None, image_b64: str) -> tuple[InspectionReport | None, str]:
+            correction, last_error = "", ""
+            for attempt in range(1, s.max_vlm_retries + 2):
+                prompt = build_inspection_prompt(state.get("mission_line") or state["instruction"], dest, checklist,
+                                                 correction, guidance=guidance, view=view)
+                try:
+                    resp = t.vlm.infer(INSPECTION_SYSTEM_PROMPT, prompt, image_b64, s.inspection_max_new_tokens)
+                except VLMError as e:
+                    last_error = f"VLM call failed: {e}"
+                    log.event("inspect", f"{view or 'single'} photo, attempt {attempt}: {last_error}")
+                    continue
+                try:
+                    rep = parse_inspection(resp.text, checklist)
+                except VLMError as e:
+                    last_error = correction = str(e)
+                    log.event("inspect", f"{view or 'single'} photo, attempt {attempt}: unparseable inspection output: {e}",
+                              raw=resp.text[:500])
+                    continue
+                log.event("inspect", f"VLM inspection parsed ({view or 'single'} photo)", prompt_version=INSPECTION_PROMPT_VERSION,
+                          prompt=prompt, raw=resp.text, latency_s=round(resp.latency_s, 2))
+                return rep, ""
+            return None, last_error
+
+        # Two photos when a wide approach frame was kept (DEC-028): the wide one shows the surroundings, the close one
+        # the target. Each is assessed separately and the answers are merged item by item.
+        wide = state.get("inspection_wide") if s.inspection_wide_photo else None
+        photos = ([("wide", wide["image_b64"], wide.get("frame", "")), ("close", obs.image_b64, frame)] if wide
+                  else [(None, obs.image_b64, frame)])
+        views, errors = [], []
+        for view, image_b64, view_frame in photos:
+            rep, err = assess(view, image_b64)
+            if rep is None:
+                errors.append(f"{view or 'single'} photo: {err}")
                 continue
-            try:
-                rep = parse_inspection(resp.text, checklist)
-            except VLMError as e:
-                last_error = correction = str(e)
-                log.event("inspect", f"attempt {attempt}: unparseable inspection output: {e}", raw=resp.text[:500])
-                continue
-            log.event("inspect", "VLM inspection parsed", prompt_version=INSPECTION_PROMPT_VERSION,
-                      prompt=prompt, raw=resp.text, latency_s=round(resp.latency_s, 2))
-            return done(rep.model_copy(update={"frame": frame, "checklist_source": source}))
-        return done(InspectionReport(status="unavailable", frame=frame, checklist_source=source, error=last_error))
+            views.append((view or "close", view_frame, rep))
+        if not views:
+            return done(InspectionReport(status="unavailable", frame=frame, checklist_source=source, error="; ".join(errors)))
+        merged = merge_inspection_views(views, checklist) if wide else views[0][2]
+        return done(merged.model_copy(update={
+            "frame": frame, "wide_frame": wide.get("frame", "") if wide else "", "checklist_source": source,
+            "error": "; ".join(errors),
+            "views": [{"view": v, "frame": f, "scene": r.scene, "items": [i.model_dump() for i in r.items],
+                       "summary": r.summary, "target_visible": r.target_visible} for v, f, r in views] if wide else []}))
 
     def report(state: MissionState) -> dict:
         status = state.get("status", "failed")
@@ -558,6 +684,7 @@ def build_graph(t: AgentTools):
             "sop_citations": [SOPPassage.model_validate(p).source.cite() for p in state.get("sop_passages", [])],
             "checklist": state.get("checklist", []),
             "inspection": state.get("inspection") or {"status": "not_reached"},
+            "inspection_alignment": state.get("inspection_alignment", []),
             "last_observation": (state.get("decision") or {}).get("observation", ""),
             "prompt_version": PROMPT_VERSION,
             "zone_awareness": s.nav_zone_awareness,

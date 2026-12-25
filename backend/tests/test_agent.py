@@ -8,7 +8,7 @@ from saferescue.rag.mission_docs import load_mission_docs
 from saferescue.run_logger import RunLogger
 from saferescue.vlm_client import VLMError
 
-S = Settings(_env_file=None)
+S = Settings(_env_file=None, inspection_align=False)  # alignment (DEC-027) has its own tests
 DOCS = load_mission_docs(S.mission_doc_dir)
 
 
@@ -523,7 +523,8 @@ def test_recovery_sidesteps_toward_the_side_with_more_clearance():
                          metres_to_goal=3.0, blocked_at=[1.0])
     run(robot, ScriptedVLM(_stuck_against_obstacle_script()))
     rec = robot.commands[2]
-    assert rec.action.value == "turn_left" and rec.angle_deg == 60.0
+    # DEC-031: first face the sensor's open diagonal (30 deg off the lane heading); DEC-023 turned 60 deg at once
+    assert rec.action.value == "turn_left" and rec.angle_deg == 30.0
 
 
 def test_recovery_sidesteps_toward_the_centre_line_without_a_sensor():
@@ -531,8 +532,67 @@ def test_recovery_sidesteps_toward_the_centre_line_without_a_sensor():
     robot = _SensorRobot(x=0.6, ranges=None, metres_to_goal=3.0, blocked_at=[1.0])
     run(robot, ScriptedVLM(_stuck_against_obstacle_script()))
     rec = robot.commands[2]
-    assert rec.action.value == "turn_left" and rec.angle_deg == 60.0     # robot is right of centre: sidestep left
+    assert rec.action.value == "turn_left" and rec.angle_deg == 30.0     # robot is right of centre: sidestep left
 
+
+
+# ---------------------------------------------------------------- blocked: remember the open side (DEC-031, EVAL-051)
+_CONE2 = {"ahead": 0.0, "ahead_left": 3.4, "ahead_right": 0.0, "left": 1.6, "right": 0.0}   # EVAL-051, facing heading 0
+
+
+def test_blocked_robot_may_turn_wide_only_toward_the_open_side():
+    robot = _SensorRobot(x=0.0, ranges=_CONE2, metres_to_goal=3.0, blocked_at=[1.0])
+    vlm = ScriptedVLM([decision("move_forward", 1.0),            # lobby -> corridor
+                       decision("move_forward", 1.0),            # obstructed: sensor shows the left side open
+                       decision("turn_right", angle=90),         # toward the blocked side: only 30 deg allowed -> rejected
+                       decision("turn_left", angle=60),          # toward the open side: the wide allowance applies
+                       decision("move_forward", 1.0), decision("move_forward", 1.0)])
+    rep = run(robot, vlm)
+    assert rep["outcome"] == "succeeded" and rep["lane_rejections"] == 1
+    assert [(c.action.value, c.angle_deg) for c in robot.commands if c.action.value != "move_forward"] == [("turn_left", 60.0)]
+    assert "the range sensor showed the left side open: turn left toward heading 330" in vlm.calls[3]
+
+
+def test_recovery_brings_a_robot_that_swung_toward_the_blocked_side_to_the_open_side():
+    # EVAL-051 loop: blocked with the left side open, the model swings right and keeps turning right
+    robot = _SensorRobot(x=0.0, ranges=_CONE2, metres_to_goal=3.0, blocked_at=[1.0])
+    vlm = ScriptedVLM([decision("move_forward", 1.0), decision("move_forward", 1.0),
+                       decision("turn_right", angle=30)]                       # allowed: within the normal 30 deg
+                      + [decision("turn_right", angle=30)] * 3                 # 60 deg toward the blocked side: rejected x3
+                      + [decision("move_forward", 1.0)] * 2)
+    rep = run(robot, vlm)
+    assert rep["outcome"] == "succeeded" and rep["commands_from_recovery"] == 1
+    rec = robot.commands[3]
+    # from 30 deg right of the lane to 30 deg left of it: the sensor's open diagonal (heading 330)
+    assert (rec.action.value, rec.angle_deg) == ("turn_left", 60.0)
+
+
+class _StaysBlockedRobot(_SensorRobot):
+    """Stays blocked at the obstacle for the first two turns (a cone that a 30 deg turn does not clear)."""
+
+    def __init__(self, **kw):
+        super().__init__(**kw)
+        self.turns_at_block = 0
+
+    def move(self, cmd):
+        res = super().move(cmd)
+        if cmd.action.value in ("turn_left", "turn_right"):
+            self.turns_at_block += 1
+            self.turned_since_block = self.turns_at_block >= 2
+        return res
+
+
+def test_second_recovery_while_still_blocked_turns_further_toward_the_open_side():
+    robot = _StaysBlockedRobot(x=0.0, ranges=_CONE2, metres_to_goal=3.0, blocked_at=[1.0])
+    vlm = ScriptedVLM([decision("move_forward", 1.0), decision("move_forward", 1.0)]  # corridor; obstructed
+                      + [decision("move_forward", 1.0)] * 3                    # rejected after the obstruction -> recovery 1
+                      + [decision("move_forward", 1.0)]                        # still obstructed at heading 330
+                      + [decision("move_forward", 1.0)] * 3                    # rejected -> recovery 2
+                      + [decision("move_forward", 1.0)] * 2)                   # clear at heading 300
+    rep = run(robot, vlm)
+    assert rep["outcome"] == "succeeded" and rep["commands_from_recovery"] == 2
+    recs = [(c.action.value, c.angle_deg) for c in robot.commands if c.action.value != "move_forward"]
+    assert recs == [("turn_left", 30.0), ("turn_left", 30.0)]               # heading 330, then 300
 
 
 # ---------------------------------------------------------------- centre-keeping rule (DEC-026, EVAL-043)
@@ -570,3 +630,148 @@ def test_centre_keeping_rule_can_be_switched_off():
                    logger=RunLogger(off.runs_dir, "test", enabled=False), today=date(2026, 11, 23))
     rep = run_mission(t, "test", "Inspect the first-aid station", "EX-2026-11", 20)
     assert rep["outcome"] == "succeeded" and rep["centre_rejections"] == 0
+
+
+
+# ---------------------------------------------------------------- face the station before inspecting (DEC-027, EVAL-044)
+def _aligned_run(robot, settings):
+    from fakes import inspection
+    vlm = ScriptedVLM([decision("move_forward", 2.0)] * 2 + [inspection("satisfactory", "satisfactory", "satisfactory", "satisfactory")])
+    t = AgentTools(robot=robot, vlm=vlm, mission_docs=DOCS, settings=settings,
+                   logger=RunLogger(settings.runs_dir, "test", enabled=False), today=date(2026, 11, 23))
+    return run_mission(t, "test", "Inspect the first-aid station", "EX-2026-11", 20), vlm
+
+
+def test_robot_turns_to_face_the_station_before_the_photo():
+    robot = _HeadingRobot(metres_to_goal=4.0)            # arrives facing heading 0; the station needs heading 90
+    rep, vlm = _aligned_run(robot, Settings(_env_file=None))
+    assert rep["outcome"] == "succeeded" and rep["inspection"]["status"] == "completed"
+    assert [(c.action.value, c.angle_deg) for c in robot.commands[2:]] == [("turn_right", 90.0)]
+    assert rep["inspection_alignment"][0]["heading_after"] == 90.0
+    assert rep["commands_from_model"] == 2               # alignment turns are not model commands
+
+
+def test_no_alignment_when_already_facing_the_station_or_switched_off():
+    robot = _HeadingRobot(metres_to_goal=4.0)
+    robot.heading = 85.0                                 # within the 10 deg tolerance
+    rep, _ = _aligned_run(robot, Settings(_env_file=None))
+    assert rep["inspection_alignment"] == [] and len(robot.commands) == 2
+    robot = _HeadingRobot(metres_to_goal=4.0)
+    rep, _ = _aligned_run(robot, Settings(_env_file=None, inspection_align=False))
+    assert rep["inspection_alignment"] == [] and len(robot.commands) == 2
+
+
+def test_room_b_step_has_a_lane_from_door_to_cabinet():
+    d = _dest_with_steps()
+    room_b = d.route_steps[-1]
+    assert room_b.zone == "room_b" and room_b.keep_heading == 90 and room_b.lane_centre == [6, 20.25]
+    assert d.inspection_heading == 90
+
+
+# ---------------------------------------------------------------- wide + close inspection photos (DEC-028, EVAL-040/045/046)
+class _ApproachRobot(_HeadingRobot):
+    """Drives into Room B facing the station (heading 90). Room B covers the last 2 m before the goal; the range
+    sensor reports the free floor ahead as (metres left to the goal + 0.5)."""
+
+    def __init__(self, **kw):
+        super().__init__(**kw)
+        self.heading = 90.0
+
+    def zones(self):
+        if self.progress >= self.metres_to_goal:
+            return ["room_b", self.goal_zone]
+        return ["room_b"] if self.progress >= self.metres_to_goal - 2 else ["corridor"]
+
+    def capture(self):
+        from saferescue.schemas import RangeReadings
+        obs = super().capture()
+        ahead = self.metres_to_goal - self.progress + 0.5
+        return obs.model_copy(update={"ranges": RangeReadings(ahead=ahead, ahead_left=5, ahead_right=5, left=2, right=2)})
+
+
+# lane and centre rules are tested elsewhere; this fake robot's x/z do not follow the Room B line
+_PHOTO_SETTINGS = Settings(_env_file=None, lane_keeping=False, centre_keeping_rule=False)
+
+
+def _photo_run(robot, script, settings=_PHOTO_SETTINGS):
+    vlm = ScriptedVLM(script)
+    t = AgentTools(robot=robot, vlm=vlm, mission_docs=DOCS, settings=settings,
+                   logger=RunLogger(settings.runs_dir, "test", enabled=False), today=date(2026, 11, 23))
+    return run_mission(t, "test", "Inspect the first-aid station", "EX-2026-11", 20), vlm
+
+
+def test_wide_approach_photo_and_close_photo_are_both_inspected_and_merged():
+    import base64
+    import json
+
+    from fakes import inspection
+    seen = []
+
+    def answer(*assessments):
+        def reply(prompt, image_b64):
+            seen.append((json.loads(base64.b64decode(image_b64))["progress"], prompt))
+            return inspection(*assessments)
+        return reply
+
+    rep, _ = _photo_run(_ApproachRobot(metres_to_goal=4.0),
+                        [decision("move_forward", 1.0)] * 4
+                        + [answer("satisfactory", "satisfactory", "satisfactory", "unclear"),     # wide photo
+                           answer("satisfactory", "unclear", "concern", "satisfactory")])         # close photo
+    insp = rep["inspection"]
+    assert rep["outcome"] == "succeeded" and insp["status"] == "completed"
+    # wide = the latest approach frame with 1.5-3.5 m free ahead (progress 3: 1.5 m); close = at the station
+    assert [p for p, _ in seen] == [3.0, 4.0]
+    assert "WIDE photo" in seen[0][1] and "CLOSE photo" in seen[1][1]
+    # merge: concern in either photo wins, then satisfactory, then unclear
+    assert [i["assessment"] for i in insp["items"]] == ["satisfactory", "satisfactory", "concern", "satisfactory"]
+    assert insp["items"][2]["note"] == "wide: satisfactory, evidence 3; close: evidence 3"
+    assert [v["view"] for v in insp["views"]] == ["wide", "close"]
+
+
+def test_single_photo_when_no_wide_frame_or_switched_off():
+    from fakes import inspection
+    ok = inspection("satisfactory", "satisfactory", "satisfactory", "satisfactory")
+    # no range sensor, so no wide candidate: one inspection call, as before DEC-028
+    rep, vlm = _photo_run(FakeRobot(metres_to_goal=4.0), [decision("move_forward", 2.0)] * 2 + [ok])
+    assert len(vlm.calls) == 3 and rep["inspection"]["views"] == [] and "PHOTO:" not in vlm.calls[-1]
+    # switched off: one call even when a suitable approach frame exists
+    off = Settings(_env_file=None, lane_keeping=False, centre_keeping_rule=False, inspection_wide_photo=False)
+    rep, vlm = _photo_run(_ApproachRobot(metres_to_goal=4.0), [decision("move_forward", 1.0)] * 4 + [ok], off)
+    assert len(vlm.calls) == 5 and rep["inspection"]["status"] == "completed" and rep["inspection"]["views"] == []
+
+
+def test_inspection_still_completes_from_the_close_photo_when_the_wide_call_fails():
+    from fakes import inspection
+    rep, _ = _photo_run(_ApproachRobot(metres_to_goal=4.0),
+                        [decision("move_forward", 1.0)] * 4 + [VLMError("down")] * (S.max_vlm_retries + 1)
+                        + [inspection("satisfactory", "unclear", "unclear", "satisfactory")])
+    insp = rep["inspection"]
+    assert insp["status"] == "completed" and [v["view"] for v in insp["views"]] == ["close"]
+    assert insp["error"].startswith("wide photo: VLM call failed")
+
+
+def test_checklist_guidance_is_loaded_and_shown_in_the_inspection_prompt():
+    from fakes import inspection
+
+    from saferescue.rag.mission_docs import checklist_for, checklist_guidance_for
+    items, _ = checklist_for("first_aid_station", DOCS)
+    assert len(checklist_guidance_for("first_aid_station", DOCS)) == len(items) == 4
+    vlm = ScriptedVLM([decision("move_forward", 2.0)] * 2 + [inspection("satisfactory", "satisfactory", "satisfactory", "satisfactory")])
+    run(FakeRobot(metres_to_goal=4.0), vlm)
+    assert "2. Access route to the station is clear or obstructed\n   Look at: The floor between the camera" in vlm.calls[-1]
+
+
+def test_inspection_asks_for_a_scene_first_with_a_larger_output_limit():
+    # inspect-v3 (DEC-029): scene description before the items; the longer answer gets its own token limit
+    from fakes import inspection
+
+    from saferescue.prompts import INSPECTION_SYSTEM_PROMPT
+    assert INSPECTION_SYSTEM_PROMPT.index('"scene"') < INSPECTION_SYSTEM_PROMPT.index('"items"')
+    rep, vlm = _photo_run(_ApproachRobot(metres_to_goal=4.0),
+                          [decision("move_forward", 1.0)] * 4
+                          + [inspection("satisfactory", "satisfactory", "unclear", "unclear", scene="Green floor, empty."),
+                             inspection("satisfactory", "unclear", "unclear", "satisfactory", scene="Cabinet close up.")])
+    assert vlm.max_tokens == [None] * 4 + [_PHOTO_SETTINGS.inspection_max_new_tokens] * 2
+    insp = rep["inspection"]
+    assert [v["scene"] for v in insp["views"]] == ["Green floor, empty.", "Cabinet close up."]
+    assert insp["scene"] == "Wide photo: Green floor, empty. Close photo: Cabinet close up."

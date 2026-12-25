@@ -18,7 +18,7 @@ from saferescue.rag.mission_docs import active_cordons, load_mission_docs, resol
 from saferescue.run_logger import RunLogger
 from saferescue.schemas import SOPPassage, SourceRef, VLMDecision
 
-S = Settings(_env_file=None)
+S = Settings(_env_file=None, inspection_align=False)  # alignment (DEC-027) has its own tests
 DOCS = load_mission_docs(S.mission_doc_dir)
 TODAY = date(2026, 11, 23)
 FIRST_AID_B = resolve_destination("first_aid_station", DOCS, "EX-2026-11", TODAY)

@@ -33,6 +33,7 @@ class DocEntry(BaseModel):
     inspection_point: str
     navigation_hint: str = ""
     route_steps: list[RouteStep] = Field(default_factory=list)   # optional zone-by-zone directions (DEC-020)
+    inspection_heading: float | None = None   # heading that faces the target, for the inspection photo (DEC-027)
 
 
 class Cordon(BaseModel):
@@ -57,6 +58,7 @@ class MissionDoc(BaseModel):
     entries: list[DocEntry] = Field(default_factory=list)
     applies_to: list[str] = Field(default_factory=list)
     checklist: list[str] = Field(default_factory=list)
+    checklist_guidance: list[str] = Field(default_factory=list)   # what to look at for each item, by position (DEC-028)
     cordoned_zones: list[Cordon] = Field(default_factory=list)
 
     def ref(self) -> SourceRef:
@@ -149,6 +151,7 @@ def resolve_destination(
     return DestinationResolution(
         status="resolved", entity=entity, location=entry.location,
         inspection_point=entry.inspection_point, navigation_hint=entry.navigation_hint, route_steps=entry.route_steps,
+        inspection_heading=entry.inspection_heading,
         chosen_source=doc.ref(), overridden=overridden, rationale=rationale,
     )
 
@@ -158,6 +161,14 @@ def checklist_for(entity: str, docs: list[MissionDoc]) -> tuple[list[str], Sourc
         if d.doc_type == "inspection_checklist" and d.status == "active" and entity in d.applies_to:
             return d.checklist, d.ref()
     return [], None
+
+
+def checklist_guidance_for(entity: str, docs: list[MissionDoc]) -> list[str]:
+    """The checklist's "what to look at" notes, aligned with checklist_for's items (empty if the document has none)."""
+    for d in sorted(docs, key=lambda d: -d.version):
+        if d.doc_type == "inspection_checklist" and d.status == "active" and entity in d.applies_to:
+            return d.checklist_guidance
+    return []
 
 
 def active_cordons(docs: list[MissionDoc], exercise_id: str | None, today: date | None = None) -> list[tuple[Cordon, SourceRef]]:

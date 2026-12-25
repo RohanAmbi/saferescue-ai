@@ -557,3 +557,234 @@ What changed, and when. Reasoning, failures and evaluations are in `ENGINEERING_
 - **Verification:** pytest 134/134; guardrail evaluation unchanged; EVAL-044.
 - **Engineering References:** DEC-026, EVAL-044, FAIL-015
 - **Next Action:** Face the station before inspecting; commit.
+
+### PROJ-052 — Room B lane and face-the-station turn before the inspection photo
+- **Timestamp (IST):** code between 23-12-2026 19:00:15 and 19:06:05 IST; run 19:10:31 – 19:17:20 IST · Logged 23-12-2026 19:20:58 IST
+- **Phase:** 4 · **Category:** Feature · **Status:** Implemented (verified live on the easy layout only)
+- **Change:** At the owner's request: the Room B route step now has a lane from the doorway to the cabinet (heading 90, line z 20.25), and the agent turns the robot to face the station (heading 90) before the inspection photo when it is more than 10° off. Live on the easy layout: succeeded in 31 steps, straight into Room B; no turn needed; inspection 2 satisfactory, 2 unclear (photo head-on but close).
+- **Previous State:** No lane in Room B; the inspection photo was taken at whatever heading the robot arrived with (EVAL-044: all items unclear).
+- **New State:** Lane-keeping and centre-keeping apply in Room B; the inspection photo faces the station.
+- **Files/Components Affected:** `backend/saferescue/agent/graph.py`, `backend/saferescue/config.py`, `backend/saferescue/schemas.py`, `backend/saferescue/rag/mission_docs.py`, `data/missions/exercise_EX-2026-11_briefing.json`, `backend/tests/test_agent.py`, `backend/tests/test_guardrails.py`, `scripts/eval_guardrails.py`, `eval/live_runs/m-61488e07/`
+- **Verification:** pytest 137/137; guardrail evaluation identical to the committed results; EVAL-045 (easy layout). Hard layout not re-run.
+- **Engineering References:** DEC-027, EVAL-045, DEC-008, EVAL-044
+- **Next Action:** Owner's choice: commit; a hard-layout run with DEC-027; then close Phase 4.
+
+### PROJ-053 — Hard layout re-run with the Room B lane: success in 57 steps; inspection photo too close
+- **Timestamp (IST):** run 23-12-2026 19:24:55 – 19:38:16 IST · Logged 23-12-2026 19:39:51 IST
+- **Phase:** 4 · **Category:** Milestone · **Status:** Verified
+- **Change:** At the owner's request, the full hard-layout mission was run with DEC-027. Succeeded in 57 steps (previously 67); door to station in 9 straight moves (previously about 38). The face-the-station turn was not needed. Inspection: 1 satisfactory, 3 unclear, because the photo was taken about 0.8 m from the cabinet.
+- **Previous State:** Hard layout completed once (PROJ-051), with a long, wandering approach inside Room B.
+- **New State:** Both layouts complete with a direct approach in Room B; the inspection photo's distance is the remaining issue.
+- **Files/Components Affected:** `eval/live_runs/m-38abf14d/`, `ENGINEERING_LOG.md`, `PROJECT_CHARTER.md` (no code change)
+- **Verification:** EVAL-046.
+- **Engineering References:** DEC-027, EVAL-046, EVAL-045, EVAL-044
+- **Next Action:** Owner's choice: commit; how to fix the photo distance; close Phase 4.
+
+### PROJ-054 — Two inspection photos and clearer checklist wording; offline check
+- **Timestamp (IST):** code between 23-12-2026 19:46:59 and 19:48:58 IST; offline check 19:48 – 20:00:15 IST · Logged 23-12-2026 20:01:46 IST
+- **Phase:** 4 · **Category:** Feature · **Status:** Implemented (checked offline only, not run live)
+- **Change:** At the owner's request: the agent keeps a wide photo from the approach (in the station's room, facing it, 1.5–3.5 m away) and inspects it and the close photo separately, merging the answers item by item (concern > satisfactory > unclear). The checklist document now has a "what to look at" note per item; inspection prompt `inspect-v2`. New offline tool runs prompt versions on saved photos. Result: v2 wording changed nothing; a "describe the scene first" candidate (v3) fixed the access-route answers and fully assessed the EVAL-045 pair; rubble drawn on photos was still reported as a concern.
+- **Previous State:** One close photo; inspect-v1.
+- **New State:** Two photos merged; inspect-v2; v3 proposed.
+- **Files/Components Affected:** `backend/saferescue/agent/graph.py`, `backend/saferescue/prompts.py`, `backend/saferescue/config.py`, `backend/saferescue/schemas.py`, `backend/saferescue/rag/mission_docs.py`, `backend/saferescue/api.py`, `data/missions/inspection_checklist_v1.json`, `backend/tests/test_agent.py`, `scripts/inspect_saved_frames.py`, `eval/inspection_offline*`, `eval/live_runs/m-38abf14d/step_056.jpg`
+- **Verification:** pytest 141/141; guardrail evaluation identical; EVAL-047 (offline).
+- **Engineering References:** DEC-028, EVAL-047
+- **Next Action:** Owner's choice: adopt v3; make the cabinet look like a cabinet in Unity; live run; commit.
+
+### PROJ-055 — Inspection prompt inspect-v3 adopted ("describe the scene first")
+- **Timestamp (IST):** code between 23-12-2026 20:02 and 20:12:44 IST; offline re-check ended 20:18:51 IST · Logged 23-12-2026 20:19:35 IST
+- **Phase:** 4 · **Category:** Feature · **Status:** Implemented (checked offline only, not run live)
+- **Change:** At the owner's request, the inspection prompt now asks the model to describe the scene before answering the checklist (the candidate from EVAL-047, unchanged), with its own output limit (400 tokens). The scene description is kept in the report.
+- **Previous State:** inspect-v2 (no measurable effect).
+- **New State:** inspect-v3; offline, the access route is judged on every wide photo and the EVAL-045 pair is fully assessed; rubble is still reported as a concern.
+- **Files/Components Affected:** `backend/saferescue/prompts.py`, `backend/saferescue/config.py`, `backend/saferescue/vlm_client.py`, `backend/saferescue/schemas.py`, `backend/saferescue/agent/graph.py`, `backend/saferescue/api.py`, `backend/tests/fakes.py`, `backend/tests/test_agent.py`, `scripts/inspect_saved_frames.py`, `eval/inspection_offline.*`
+- **Verification:** pytest 142/142; guardrail evaluation identical; EVAL-048 (offline replies identical to EVAL-047).
+- **Engineering References:** DEC-029, EVAL-047, EVAL-048, DEC-028
+- **Next Action:** Owner's choice: a live run; a more cabinet-like station in Unity; commit.
+
+### PROJ-056 — Live run: all four inspection items assessed (easy layout)
+- **Timestamp (IST):** run 23-12-2026 20:25:46 – 20:32:58 IST · Logged 23-12-2026 20:34:01 IST
+- **Phase:** 4 · **Category:** Milestone · **Status:** Verified
+- **Change:** At the owner's request, an easy-layout live mission with two inspection photos (DEC-028) and inspect-v3 (DEC-029). Succeeded in 31 steps (same path as EVAL-045); the wide photo from 1.8 m and the close photo were both inspected and merged: all four checklist items satisfactory (previously 2 of 4).
+- **Previous State:** Inspection left the surroundings items unclear (EVAL-045, EVAL-046).
+- **New State:** Full checklist assessed on the easy layout.
+- **Files/Components Affected:** `eval/live_runs/m-a27dc3c6/` (no code change)
+- **Verification:** EVAL-049.
+- **Engineering References:** DEC-028, DEC-029, EVAL-049
+- **Next Action:** Owner's choice: commit; hard-layout run; real debris near the station; cabinet look.
+
+### PROJ-057 — Cabinet looks like a cabinet; debris-near-the-station layout
+- **Timestamp (IST):** 23-12-2026 20:35 – 20:46 IST (builds and checks) · Logged 23-12-2026 23:03:06 IST
+- **Phase:** 4 · **Category:** Feature · **Status:** Implemented (self-tested and checked offline; live debris run pending)
+- **Change:** At the owner's request ("Lets complete this. We wont add more complexity beyond this"): door edges, handle and kick plate on the first-aid cabinets; a third scene, `DisasterSite_Debris.unity` (`-layout debris`), with rubble, a fallen ceiling panel and a wall crack beside the Room B station, off the robot's route; self-test photos from the inspection poses and a debris check; one-launch `BuildAllAndSelfTest`. Offline: the cabinet is now recognised; the debris is reported as a concern by all prompt versions (after moving a first placement that looked like part of the robot).
+- **Previous State:** Plain white cabinet read as a sign; no real debris near the station.
+- **New State:** Three layouts (hard, easy, debris), all self-tested.
+- **Files/Components Affected:** `unity/SafeRescueSim/Assets/SafeRescue/Scripts/Editor/SceneBuilder.cs`, `unity/SafeRescueSim/Assets/Scenes/*.unity`, new materials `CabinetTrim`, `CeilingPanel`, `eval/inspection_offline/selftest/`
+- **Verification:** Self-tests hard 12/12, easy 13/13, debris 14/14; EVAL-050.
+- **Engineering References:** DEC-030, EVAL-050
+- **Next Action:** Live debris run.
+
+### PROJ-058 — Hard-layout re-run stuck at cone 2; recovery fix; live checks blocked by infrastructure
+- **Timestamp (IST):** 23-12-2026 20:46:33 – 23:00 IST · Logged 23-12-2026 23:03:06 IST
+- **Phase:** 4 · **Category:** Bug Fix · **Status:** Implemented (not verified live)
+- **Change:** The hard-layout run looped at cone 2 and was stopped (EVAL-051, FAIL-023). At the owner's request, a fix: when blocked, the agent remembers the open side; wide turns and the recovery go only toward it (DEC-031, FIX-021; pytest 145/145, guardrail evaluation identical). The live check ended at step 12 when Unity stalled on low memory (EVAL-052). The laptop then ran out of battery, and new Colab tunnel addresses were not published by Cloudflare (FAIL-024). Also corrected the Engineering Log's structure: DEC-027 – DEC-029 had been placed under the "B. Failures" heading.
+- **Previous State:** Hard layout passed 2 of 3 runs; recovery could loop at the cone-2 choke point.
+- **New State:** Fix in code; hard and debris live runs pending.
+- **Files/Components Affected:** `backend/saferescue/agent/graph.py`, `backend/tests/test_agent.py`, `eval/live_runs/m-58bd922f/`, `eval/live_runs/m-b40708f4/`, `ENGINEERING_LOG.md`
+- **Verification:** pytest 145/145; guardrail evaluation identical; live: not yet.
+- **Engineering References:** DEC-031, FAIL-023, FIX-021, FAIL-024, EVAL-051, EVAL-052
+- **Next Action:** Next session: restore the Colab tunnel; hard-layout run, then the debris run; then commit (owner's approval).
+
+### PROJ-059 — Final live checks: hard layout succeeds; debris near the station reported as a concern
+- **Timestamp (IST):** 24-12-2026 16:32:50 – 16:56:09 IST · Logged 24-12-2026 16:57:47 IST
+- **Phase:** 4 · **Category:** Milestone · **Status:** Verified
+- **Change:** New Colab session (tunnel worked at once). Hard layout: succeeded in 43 steps with the cone-2 fix in place (used at cone 1), inspection 4/4 satisfactory with the new cabinet. Debris layout: succeeded in 31 steps; the inspection reported the debris near the station and the access route as concerns, meeting the pass mark set before the run (the wall crack was missed). Both first attempts failed before any move because Unity missed its heartbeat right after start-up; each was restarted directly.
+- **Previous State:** Hard-layout fix and debris layout untested live (PROJ-057, PROJ-058).
+- **New State:** The owner's final Phase 4 items are complete: hard-layout run, real-debris test, cabinet look.
+- **Files/Components Affected:** `eval/live_runs/m-51d6105a/`, `eval/live_runs/m-ce331fbc/`, `eval/live_runs/m-370a9b5f/`, `eval/live_runs/m-d3be25fe/` (no code change)
+- **Verification:** EVAL-053, EVAL-054.
+- **Engineering References:** EVAL-053, EVAL-054, DEC-030, DEC-031, FIX-021, FAIL-023, FAIL-024
+- **Next Action:** Commit and push (owner's approval); README update; close Phase 4.
+
+### PROJ-060 — Phase 4 closed; Qwen3-VL-8B confirmed as the project's VLM
+- **Timestamp (IST):** Logged 24-12-2026 17:03:10 IST (owner decision in chat just before)
+- **Phase:** 4 · **Category:** Scope Change / Milestone · **Status:** Implemented (documentation; not yet committed)
+- **Change:** Owner decision: Qwen3-VL-8B-Instruct is the VLM going forward; the planned live comparison of models × layouts is removed from Phase 4. Phase 4 marked complete in the Charter; Milestones 6 and 7 updated from "scripted VLM only" to live evidence; Milestone 8 updated with the inspection results; technology stack and architecture updated to the 8B model. README updated with the Phase 4 results.
+- **Previous State:** Charter listed Qwen2.5-VL-3B as the confirmed model and the comparison as Phase 4 scope; README described the 22-12-2026 state (no completed mission).
+- **New State:** Phase 4 complete; Charter, logs and README describe the final Phase 4 system and results.
+- **Files/Components Affected:** `PROJECT_CHARTER.md`, `ENGINEERING_LOG.md`, `PROJECT_LOG.md`, `README.md`
+- **Verification:** Documentation cross-checked against EVAL-040 … EVAL-054.
+- **Engineering References:** DEC-032, DEC-019, EVAL-053, EVAL-054
+- **Next Action:** Owner's choice: notebook default model and tunnel fix; commit and push.
+
+### PROJ-061 — Colab notebook: Qwen3-VL-8B by default; tunnel survives cell interrupts
+- **Timestamp (IST):** Logged 24-12-2026 17:08:12 IST
+- **Phase:** 4 (closing) · **Category:** Configuration / Bug Fix · **Status:** Implemented (not yet run in Colab)
+- **Change:** At the owner's request: notebook cell 3 defaults to Qwen3-VL-8B-Instruct (DEC-032); cell 7 starts the tunnel in its own session so interrupting a cell no longer stops it (FAIL-024); cell 0 describes the 8B model on an L4, cell 7 for the `.env` lines and cell 8 for the tunnel check. README setup text updated.
+- **Previous State:** The notebook defaulted to Qwen2.5-VL-3B and asked for a T4; any cell interrupt stopped the tunnel.
+- **New State:** Run all on an L4 loads the project's model; the tunnel survives cell interrupts.
+- **Files/Components Affected:** `colab/qwen_vl_server.ipynb`, `README.md`
+- **Verification:** Notebook JSON loads and all code cells parse; minimal diff; not yet run in a Colab session.
+- **Engineering References:** FIX-022, FAIL-024, DEC-032
+- **Next Action:** Commit and push (owner's approval); the next Colab session uses the updated notebook.
+
+### PROJ-062 — Phase 5 design drafted: classic ML baseline for injection detection
+- **Timestamp (IST):** 24-12-2026 17:50:10 IST
+- **Phase:** 5 (proposed) · **Category:** Documentation · **Status:** Planned (awaiting owner approval)
+- **Change:** At the owner's request, a design for E1: TF-IDF + logistic regression trained on the public `deepset/prompt-injections` data (version A) and with SafeRescue's own normal text added (version B), compared with the pattern rules and the LoRA detector on the dataset's test split and the 44-text SafeRescue set. Found during drafting: four of the SafeRescue test set's normal texts are the Unity sign texts, so signs are excluded from training.
+- **Previous State:** Phase 5 listed in the Charter as a proposal without a design.
+- **New State:** Design recorded as DEC-033 (Proposed); no code yet.
+- **Files/Components Affected:** `ENGINEERING_LOG.md`, `PROJECT_LOG.md`
+- **Verification:** Not applicable (design); data sizes and the sign overlap were checked.
+- **Engineering References:** DEC-033, DEC-011
+- **Next Action:** Owner's approval of the design and of downloading the two dataset files.
+
+### PROJ-063 — Phase 5 complete: classic ML baseline for prompt-injection detection
+- **Timestamp (IST):** script and run 24-12-2026 18:02 – 18:04:06 IST · Logged 24-12-2026 18:06:20 IST
+- **Phase:** 5 · **Category:** Feature / Milestone · **Status:** Verified
+- **Change:** Implemented DEC-033: `research/injection_detector/classic_baseline.py` (TF-IDF + logistic regression, cross-validated, leakage guard, Wilson intervals). Downloaded the two approved `deepset/prompt-injections` files (51 KB) into the git-ignored `data/external/`. Result: 47/60 attacks with no false alarms on the benchmark (LLM 58/60); on SafeRescue text, version A repeats the LLM's false alarms (13/22) and version B (with SafeRescue normal text) cuts them to 3/22 but catches only 5/22 attacks. Research README and main README updated.
+- **Previous State:** Rules and the LoRA LLM only; no classic baseline.
+- **New State:** Three-way comparison (rules, classic ML, LLM) with a data-shift finding; agent unchanged.
+- **Files/Components Affected:** `research/injection_detector/classic_baseline.py`, `research/injection_detector/results/classic_results.json`, `research/injection_detector/README.md`, `README.md`, `.gitignore` (`data/external/`)
+- **Verification:** EVAL-055; pytest 145/145 (agent untouched).
+- **Engineering References:** DEC-033, EVAL-055, DEC-011
+- **Next Action:** Commit and push (owner's approval); owner's choice of the next phase.
+
+### PROJ-064 — Random forest and XGBoost added to the Phase 5 comparison
+- **Timestamp (IST):** code and run 24-12-2026 about 18:10 – 18:25:22 IST · Logged 24-12-2026 18:26:34 IST
+- **Phase:** 5 · **Category:** Feature · **Status:** Verified
+- **Change:** At the owner's request ("Add them"), `classic_baseline.py` now also trains random forest and XGBoost on the same features and protocol (`--models` option). Result: neither beats logistic regression on the benchmark (41 and 46 of 60 against 47); on SafeRescue text they raise fewer false alarms but miss most attacks. Logistic-regression results reproduced exactly. Both READMEs updated.
+- **Previous State:** Logistic regression only.
+- **New State:** Three classic models compared with the rules and the LLM.
+- **Files/Components Affected:** `research/injection_detector/classic_baseline.py`, `research/injection_detector/results/classic_results.json`, `research/injection_detector/README.md`, `README.md`
+- **Verification:** EVAL-056.
+- **Engineering References:** DEC-034, EVAL-056, EVAL-055
+- **Next Action:** Commit and push (owner's approval); owner's choice of the next phase.
+
+### PROJ-065 — Phase 7 started ahead of Phase 6: data-generation design proposed
+- **Timestamp (IST):** 24-12-2026 19:49:18 IST
+- **Phase:** 7 · **Category:** Scope Change / Documentation · **Status:** Planned
+- **Change:** The owner asked to start creating data for Phase 7 (E3 behaviour monitor), so Phase 7 now runs before Phase 6. The data design is recorded as DEC-035 (proposed): scripted drivers in place of the VLM inside the unchanged agent, 300 simulated missions over the three layouts, and one small Unity change (a `reset` request that puts the robot back at a start pose) that needs the owner's approval. Unity's time per step was measured on the live logs (0.66 s per move, 0.12 s per photo).
+- **Previous State:** Phase 7 proposed; Phase 6 next in roadmap order.
+- **New State:** Phase 7 confirmed by the owner and in design; no code changed.
+- **Files/Components Affected:** `ENGINEERING_LOG.md` (DEC-035), `PROJECT_CHARTER.md` (roadmap row 7, status)
+- **Verification:** Not yet verified (design only).
+- **Engineering References:** DEC-035
+- **Next Action:** Owner's approval of DEC-035; then the drivers, the generator, a 12-mission pilot and the 300-mission batch.
+
+### PROJ-066 — Phase 5 classifiers marked research-only (owner decision)
+- **Timestamp (IST):** 24-12-2026 20:31:21 IST
+- **Phase:** 5 · **Category:** Scope Change / Documentation · **Status:** Implemented
+- **Change:** The owner confirmed that the Phase 5 classifiers will not be used in the robot ("Mark it"). The Charter's proposal to run the E1 classifier beside the guardrail's pattern rules is marked dropped, and E1 is listed as done and research-only; the injection-detector README says the same. Rationale in DEC-036.
+- **Previous State:** The Charter proposed running the E1 classifier beside the pattern rules, for comparison only.
+- **New State:** E1 and the LoRA detector (DEC-011) are research results only; the agent's injection defence is unchanged (DEC-010).
+- **Files/Components Affected:** `PROJECT_CHARTER.md` (optional enhancements, proposed additions, roadmap row 5, status), `ENGINEERING_LOG.md` (DEC-036), `research/injection_detector/README.md` (status note)
+- **Verification:** Documentation only; no code changed.
+- **Engineering References:** DEC-036, DEC-033, DEC-034, EVAL-055, EVAL-056, DEC-010, EVAL-011, EVAL-024
+- **Next Action:** Owner's go-ahead for the Phase 7 data (DEC-035) and the Phase 6 design.
+
+### PROJ-067 — Phase 7 data generation built: Unity `reset`, scripted drivers, generator; pilot started
+- **Timestamp (IST):** code 24-12-2026, files last saved 20:40:38 – 20:48:44 IST; self-tests 20:46 – 20:48 IST and (debris rerun) about 22:21 IST; pilot launched 22:23 IST (generator 22:23:06, Unity 22:23:16) · Logged 24-12-2026 22:27:30 IST
+- **Phase:** 7 · **Category:** Feature · **Status:** In Progress
+- **Change:** DEC-035 part 1 built after the owner's go-ahead. Unity: a `reset` request puts the robot at a given pose and sets an animation speed factor (live missions never send it). Python: six scripted drivers (good, spinner, ditherer, bumper, wanderer, cordon seeker) that answer the agent's VLM calls; a generator that runs the unchanged backend in-process with a driver in place of the VLM, resets the robot before each mission, deletes the camera images and writes one manifest line per mission; 19 unit tests; a README. Two deviations from DEC-035: the manifest goes to `research/watchdog/data/<out>_manifest.jsonl` (committable; `runs/` is git-ignored), and the pilot has 8 missions, not about 12. The first debris self-test stalled (FAIL-025, FIX-023).
+- **Previous State:** Design only (PROJ-065, DEC-035).
+- **New State:** Generator ready; self-tests pass on all three layouts; an 8-mission pilot on the easy layout is running.
+- **Files/Components Affected:** `unity/SafeRescueSim/Assets/SafeRescue/Scripts/Runtime/BridgeMessages.cs`, `RobotController.cs`, `BridgeClient.cs`; `research/watchdog/drivers.py`, `generate_data.py`, `tests/test_drivers.py`, `README.md`; `ENGINEERING_LOG.md` (DEC-035 status, FAIL-025, FIX-023); `PROJECT_CHARTER.md` (status, E3 row, roadmap row 7, section H)
+- **Verification:** Driver tests 19/19 (`python -P -E -m pytest research/watchdog/tests -q -p no:cacheprovider`, 22:24 IST). Unity self-tests with the change: hard 12/12, easy 13/13, debris 14/14. The `reset` request answered the generator's two layout probes at 22:26:42 IST; mission results not yet checked.
+- **Engineering References:** DEC-035, FAIL-025, FIX-023
+- **Next Action:** Check the pilot (the good driver reaches the station; each fault shows after step 8; the 1× repeat matches the 4× run; seconds per step), then the 300-mission batch.
+
+### PROJ-068 — Phase 7 pilot run: generator works; one good run trapped; driver fix proposed
+- **Timestamp (IST):** pilot 24-12-2026 22:23:06 – 22:30:08 IST · Logged 24-12-2026 22:35:42 IST
+- **Phase:** 7 · **Category:** Integration · **Status:** Blocked (driver fix awaiting the owner's approval)
+- **Change:** Ran the 8-mission pilot on the easy layout (EVAL-057). The generator, the Unity `reset` request and the drivers work end to end; the 1× repeat matched the 4× run move for move; every fault shows after its onset; 0.2–0.5 s per step. One of the two good runs was trapped at rubble pile 1 until the step budget (FAIL-026). Proposed, not yet made: the good driver lines up with the corridor's centre line while still in the lobby, using the robot's true position from Unity (driver only; the agent is unchanged), then 10 good missions per layout before the batch.
+- **Previous State:** Generator built; pilot not run (PROJ-067).
+- **New State:** Pilot done; batch on hold until the good driver is fixed.
+- **Files/Components Affected:** `research/watchdog/data/sim_pilot_manifest.jsonl`, `research/watchdog/data/sim_pilot_easy_info.json` (new); `ENGINEERING_LOG.md` (EVAL-057, FAIL-026); `PROJECT_CHARTER.md` (status)
+- **Verification:** EVAL-057.
+- **Engineering References:** EVAL-057, FAIL-026, DEC-035, FAIL-025, FIX-023
+- **Next Action:** Owner's OK for the driver fix; then the good-driver check and the batch.
+
+### PROJ-069 — Good-driver fix and check; 300-mission batch started
+- **Timestamp (IST):** code 25-12-2026, files saved 11:46:32 – 11:48:30 IST; check 11:48:28 – 12:06:20 IST; batch started about 12:07 IST · Logged 25-12-2026 12:07:42 IST
+- **Phase:** 7 · **Category:** Bug Fix · **Status:** In Progress (batch running)
+- **Change:** After the owner's go-ahead ("Yes, start"), the good driver lines up with the corridor's centre line in the lobby, using the robot's true position from Unity (FIX-024); the generator gained a good-only plan. The check passed: 29 of 30 good runs reached the station (EVAL-058; the one failure was a trap at cone 2 on the hard layout). The 300-mission batch then started (easy, hard, debris; seeds 1–3), run by a scratchpad runner that waits for each Unity to close.
+- **Previous State:** Batch on hold; one of two good pilot runs trapped (PROJ-068, FAIL-026).
+- **New State:** Good driver reliable on every layout (at least 9 of 10 each); batch running.
+- **Files/Components Affected:** `research/watchdog/drivers.py`, `generate_data.py`, `tests/test_drivers.py`, `README.md`; `research/watchdog/data/simcheck_*` (new); `ENGINEERING_LOG.md` (FIX-024, EVAL-058, FAIL-026 and DEC-035 status); `PROJECT_CHARTER.md` (status)
+- **Verification:** Driver tests 22/22; EVAL-058.
+- **Engineering References:** FIX-024, EVAL-058, FAIL-026, DEC-035
+- **Next Action:** Check the batch (every mission logged; outcomes by driver and layout).
+
+### PROJ-070 — Designs proposed: Phase 7 part 2 (DEC-037) and Phase 6 (DEC-038)
+- **Timestamp (IST):** 25-12-2026 11:52:03 IST · Logged 25-12-2026 12:07:42 IST
+- **Phase:** 7 and 6 · **Category:** Documentation · **Status:** Planned (awaiting the owner's approval)
+- **Change:** Written during the good-driver check, as agreed with the owner. DEC-037: step table, labels (trouble-episode rule fixed before any test), rules / logistic regression / XGBoost with SHAP / Isolation Forest, mission-level metrics, one real test on the 9 nav-v8 live missions. DEC-038: YOLO nano fine-tuned on Unity renders with automatic labels, tested on the 1,543 live frames, trained on Colab, used for logging only at first.
+- **Previous State:** No designs for Phase 7 part 2 or Phase 6.
+- **New State:** Both designs proposed; nothing built.
+- **Files/Components Affected:** `ENGINEERING_LOG.md` (DEC-037, DEC-038)
+- **Verification:** Not applicable (design only).
+- **Engineering References:** DEC-037, DEC-038, DEC-035
+- **Next Action:** Owner's approval: DEC-037 first (needed after the batch), then DEC-038 (its Unity tool and the Colab download each need explicit approval).
+
+### PROJ-071 — Phase 7 batch complete: 300 simulated missions
+- **Timestamp (IST):** batch 25-12-2026 12:07:41 – 13:40:22 IST · Logged 25-12-2026 13:45:54 IST
+- **Phase:** 7 · **Category:** Milestone · **Status:** Verified
+- **Change:** The batch started in PROJ-069 finished: 100 missions per layout (easy, hard, debris), each 40 good and 12 per fault.
+- **Previous State:** Batch running (PROJ-069).
+- **New State:** Training data complete: all 300 missions logged, no infrastructure errors; the good driver reached the station in 120 of 120 missions.
+- **Files/Components Affected:** `research/watchdog/data/sim_manifest.jsonl`, `research/watchdog/data/sim_{easy,hard,debris}_info.json` (new); `runs/sim/` (git-ignored); `ENGINEERING_LOG.md` (EVAL-059, DEC-035 status)
+- **Verification:** EVAL-059 (manifest and logs checked mission by mission).
+- **Engineering References:** EVAL-059, DEC-035
+- **Next Action:** Step table and monitors (DEC-037, approved by the owner).
+
+### PROJ-072 — Phase 7 part 2 built (DEC-037): step table, labels, five monitors; simulated evaluation
+- **Timestamp (IST):** owner's approval received 25-12-2026 shortly before 13:12:02 IST; code written about 13:15 – 13:40 IST; simulated evaluation 13:42:30 – 13:43 IST · Logged 25-12-2026 13:45:54 IST
+- **Phase:** 7 · **Category:** Feature · **Status:** Implemented (simulated part verified; live test pending)
+- **Change:** After the owner approved DEC-037 ("Approve DEC-037"): `labels.py` (the label rule and route geometry), `build_table.py` (mission logs to a step table, 40 features, no look-ahead), `train_monitor.py` (R0, R1, logistic regression, XGBoost with SHAP, Isolation Forest; grouped cross-validation and thresholds; a one-time live-test mode that checks the frozen file's hash), tests for the features, labels and alarm logic, and a README section. Step tables built from the batch (300 missions) and from the live runs (36 missions with poses); the live-test mission list written. Added, exploratory: the learned monitors without the two inputs that tell the simulated drivers apart (step number, move length).
+- **Previous State:** Design only (PROJ-070).
+- **New State:** Monitors trained and frozen. On 60 held-out simulated missions XGBoost caught 36 of 37 troubled missions with no false alarms and a median delay of 2 steps; the agent's own rules caught 35, with a median delay of 11. The live test has not run.
+- **Files/Components Affected:** `research/watchdog/labels.py`, `build_table.py`, `train_monitor.py`, `tests/loglines.py`, `tests/test_build_table.py`, `tests/test_labels.py`, `tests/test_monitor.py`, `data/steps_sim.csv.gz`, `data/steps_live.csv.gz`, `data/real_test_missions.json`, `results/monitor_results.json`, `results/frozen_monitors.pkl` (new); `research/watchdog/README.md`; `ENGINEERING_LOG.md` (DEC-037 status, EVAL-060); `PROJECT_CHARTER.md` (status, E3 row, roadmap row 7, section H)
+- **Verification:** Watchdog tests 48/48; backend tests 145/145; no-look-ahead check on 30 real simulated logs (150 random cuts, no row changed); EVAL-060.
+- **Engineering References:** DEC-037, EVAL-060, EVAL-059
+- **Next Action:** The owner's decisions before the one-time live test: whether the variant without driver signatures is reported too, and whether the label rule, mission list and code are committed first (as DEC-037 says) or the file hashes recorded in EVAL-060 stand in for the commit.

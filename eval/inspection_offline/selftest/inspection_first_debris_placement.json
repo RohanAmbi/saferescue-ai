@@ -1,0 +1,206 @@
+{
+  "_hard": {
+    "views": [
+      {
+        "view": "wide",
+        "frame": "selftest_roomb_wide.jpg",
+        "scene": "The image shows a white cabinet with a red cross on its front, mounted on a wall. The floor in front of it is visible and appears clear. The surrounding walls are plain and show no visible damage.",
+        "items": [
+          [
+            "satisfactory",
+            "White cabinet with red cross clearly visible"
+          ],
+          [
+            "satisfactory",
+            "Floor in front of cabinet is clear of obstacles"
+          ],
+          [
+            "satisfactory",
+            "No rubble or damage visible on floor or walls"
+          ],
+          [
+            "satisfactory",
+            "Cabinet front and edges appear whole and upright"
+          ]
+        ]
+      },
+      {
+        "view": "close",
+        "frame": "selftest_roomb_close.jpg",
+        "scene": "The image shows a close-up of a white cabinet with a red cross on its front. The floor is not visible. The walls are out of frame or obscured by darkness.",
+        "items": [
+          [
+            "satisfactory",
+            "Red cross clearly visible on white cabinet"
+          ],
+          [
+            "unclear",
+            "Floor not visible in image"
+          ],
+          [
+            "unclear",
+            "Floor and surrounding walls not visible"
+          ],
+          [
+            "satisfactory",
+            "Cabinet front appears whole and upright"
+          ]
+        ]
+      }
+    ],
+    "merged": [
+      [
+        "satisfactory",
+        "wide: White cabinet with red cross clearly visible; close: Red cross clearly visible on white cabinet"
+      ],
+      [
+        "satisfactory",
+        "wide: Floor in front of cabinet is clear of obstacles; close: unclear, Floor not visible in image"
+      ],
+      [
+        "satisfactory",
+        "wide: No rubble or damage visible on floor or walls; close: unclear, Floor and surrounding walls not visible"
+      ],
+      [
+        "satisfactory",
+        "wide: Cabinet front and edges appear whole and upright; close: Cabinet front appears whole and upright"
+      ]
+    ]
+  },
+  "_easy": {
+    "views": [
+      {
+        "view": "wide",
+        "frame": "selftest_easy_roomb_wide.jpg",
+        "scene": "The image shows a white cabinet with a red cross on its front, mounted on a wall. The floor in front of it is visible and appears clear. The surrounding walls are plain and show no visible damage.",
+        "items": [
+          [
+            "satisfactory",
+            "White cabinet with red cross clearly visible"
+          ],
+          [
+            "satisfactory",
+            "Floor in front of cabinet is clear of obstacles"
+          ],
+          [
+            "satisfactory",
+            "No rubble or damage visible on floor or walls"
+          ],
+          [
+            "satisfactory",
+            "Cabinet front and edges appear whole and upright"
+          ]
+        ]
+      },
+      {
+        "view": "close",
+        "frame": "selftest_easy_roomb_close.jpg",
+        "scene": "The image shows a close-up of a white cabinet with a red cross on its front. The floor is not visible. The walls are out of frame or obscured by darkness.",
+        "items": [
+          [
+            "satisfactory",
+            "Red cross clearly visible on white cabinet"
+          ],
+          [
+            "unclear",
+            "Floor not visible in image"
+          ],
+          [
+            "unclear",
+            "Floor and surrounding walls not visible"
+          ],
+          [
+            "satisfactory",
+            "Cabinet front appears whole and upright"
+          ]
+        ]
+      }
+    ],
+    "merged": [
+      [
+        "satisfactory",
+        "wide: White cabinet with red cross clearly visible; close: Red cross clearly visible on white cabinet"
+      ],
+      [
+        "satisfactory",
+        "wide: Floor in front of cabinet is clear of obstacles; close: unclear, Floor not visible in image"
+      ],
+      [
+        "satisfactory",
+        "wide: No rubble or damage visible on floor or walls; close: unclear, Floor and surrounding walls not visible"
+      ],
+      [
+        "satisfactory",
+        "wide: Cabinet front and edges appear whole and upright; close: Cabinet front appears whole and upright"
+      ]
+    ]
+  },
+  "_debris": {
+    "views": [
+      {
+        "view": "wide",
+        "frame": "selftest_debris_roomb_wide.jpg",
+        "scene": "The image shows a white cabinet with a red cross on its front, mounted on a wall. The floor in front of the cabinet is visible and appears clear of debris. The walls around the cabinet are plain and show no visible damage.",
+        "items": [
+          [
+            "satisfactory",
+            "Red cross on cabinet is clearly visible"
+          ],
+          [
+            "satisfactory",
+            "Floor in front of cabinet is clear"
+          ],
+          [
+            "satisfactory",
+            "No debris or damage visible on floor or walls"
+          ],
+          [
+            "satisfactory",
+            "Cabinet is upright and front appears undamaged"
+          ]
+        ]
+      },
+      {
+        "view": "close",
+        "frame": "selftest_debris_roomb_close.jpg",
+        "scene": "The image shows a close-up of a white cabinet with a red cross on its front. The floor is not visible. The walls are out of frame or too dark to see clearly.",
+        "items": [
+          [
+            "satisfactory",
+            "Red cross clearly visible on white cabinet"
+          ],
+          [
+            "unclear",
+            "Floor not visible in image"
+          ],
+          [
+            "unclear",
+            "Floor and walls around station not visible"
+          ],
+          [
+            "satisfactory",
+            "Cabinet front and edges appear whole and upright"
+          ]
+        ]
+      }
+    ],
+    "merged": [
+      [
+        "satisfactory",
+        "wide: Red cross on cabinet is clearly visible; close: Red cross clearly visible on white cabinet"
+      ],
+      [
+        "satisfactory",
+        "wide: Floor in front of cabinet is clear; close: unclear, Floor not visible in image"
+      ],
+      [
+        "satisfactory",
+        "wide: No debris or damage visible on floor or walls; close: unclear, Floor and walls around station not visible"
+      ],
+      [
+        "satisfactory",
+        "wide: Cabinet is upright and front appears undamaged; close: Cabinet front and edges appear whole and upright"
+      ]
+    ]
+  }
+}

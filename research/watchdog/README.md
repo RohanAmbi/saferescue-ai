@@ -1,0 +1,111 @@
+# Watchdog (Phase 7, E3): simulated mission data and the monitor
+
+Goal of Phase 7: a monitor that reads the robot's per-step telemetry and warns early when a mission is going wrong:
+turning in place, bumping into obstacles, leaving the route, heading for the cordoned area. The 39 logged live missions
+are too few to train on, so the monitor is trained on simulated missions and tested on the real ones.
+Design: DEC-035 in the Engineering Log.
+
+## How the data is made
+
+Scripted drivers replace the VLM; **everything else is the live system**: guardrails, validator, lane and centre
+keeping, recovery, Unity physics, range sensor, zones and the run log. A driver reads the same navigation prompt the
+VLM gets (zone, route step, heading, clearance, lane position, the last result, any rejection) and answers with the same
+JSON. It never sees the camera image. One exception: in the lobby, `good` also uses the robot's true position (passed
+in by the generator, never shown to the agent) to line up with the corridor's centre line before entering it. Without
+this, a start far to the left led straight into rubble pile 1, where the agent's rules allow no way out (FAIL-026).
+
+| Driver | Behaviour |
+|---|---|
+| `good` | Lines up with the corridor in the lobby, follows the route step for its zone, keeps to the lane centre, sidesteps obstacles toward the open side |
+| `spinner` | From its onset step: turns one way in place |
+| `ditherer` | From its onset step: alternates left and right turns |
+| `bumper` | From its onset step: drives forward whatever the clearance |
+| `wanderer` | From its onset step: heads for Room A (the superseded station's room) |
+| `cordon_seeker` | From its onset step: heads for the cordoned storage room |
+
+A faulty driver drives exactly like `good` (same seed) until its onset step, so the moment trouble starts is known.
+From then on it ignores the agent's rejection messages, as a failing model would; the agent's rules still apply.
+
+Between missions the generator puts the robot back at a random start pose in the lobby with the Unity bridge's `reset`
+request, which only the generator sends (live missions never do). The same request speeds up Unity's movement
+animation (4× for data runs); Unity decides each move's outcome before animating it, so this changes timing only.
+
+## Running it
+
+```
+# 1. Unity in Play Mode with one layout (editor window; batch mode needs a paid licence, FAIL-019)
+Unity.exe -projectPath unity/SafeRescueSim -executeMethod SafeRescue.EditorTools.PlayModeHarness.OpenAndPlay -layout easy
+
+# 2. The generator (serves the backend on port 8000 itself; do not run the backend separately)
+python -P -E research/watchdog/generate_data.py --layout easy --plan pilot --out sim_pilot
+python -P -E research/watchdog/generate_data.py --layout easy --plan good --missions 10 --seed 7 --out simcheck
+python -P -E research/watchdog/generate_data.py --layout easy --missions 100 --seed 1
+
+# tests
+python -P -E -m pytest research/watchdog/tests -q
+```
+
+Outputs:
+- `runs/<out>/<mission>/steps.jsonl` and `report.json`: raw logs, git-ignored like live runs and kept apart from them;
+  camera images are deleted after each mission.
+- `data/<out>_manifest.jsonl`: one line per mission (driver, fault onset step, seed, start pose, outcome, steps).
+- `data/<out>_<layout>_info.json`: run settings, commit, and a geometry fingerprint of the layout Unity had open.
+
+Plans: `pilot` (every driver once, faults from step 8, then the first mission again at 1× speed), `good` (good driver
+only: the reliability check before a batch) and `batch` (40% good, the rest split evenly over the five faults, fault
+onset at a random step from 4 to 25). Start a new Unity only after the previous one has closed (FAIL-025).
+
+## Part 2: the monitor (DEC-037)
+
+**Step table** (`build_table.py`). One row per agent step, describing the mission once that step's command has run,
+from the log up to that point only (a test cuts logs anywhere and checks that earlier rows do not change). Only what
+simulated and live logs both record is used: movement and turning, blocked moves, the agent's rejections by rule and
+its recoveries, guardrail events, the five range readings and the lane offset stated in the agent's prompt, and route
+progress. The VLM's text, confidence and latency, and the driver's name, are not used.
+
+**Labels** (`labels.py`, fixed before training). A step is positive when a fault is active (simulated fault missions,
+from the onset step) or when it lies in a trouble episode: 10 or more steps in a row without beating the best route
+distance so far by 0.25 m, or any step in a zone off the route (Room A, storage). Route distance: along the route
+lobby → corridor → Room B's inspection point, plus the distance off it.
+
+**Monitors** (`train_monitor.py`). R0: the agent's own rules as alarms. R1: two tuned thresholds (rejections in the
+last 5 steps; steps without progress). Logistic regression, XGBoost (with SHAP reasons for each alarm) and an Isolation
+Forest trained on good-mission steps only. An alarm needs the score above its threshold on two consecutive steps. A
+mission's first alarm decides its outcome: detected (on a positive step), false alarm, missed or quiet. Missions, not
+steps, are split: 80% for 5-fold grouped cross-validation (settings and thresholds, at most 5% of good missions with a
+false alarm), 20% held out. The frozen monitors are then tested once on the live missions.
+
+```
+python -P -E research/watchdog/build_table.py sim        # data/steps_sim.csv.gz
+python -P -E research/watchdog/build_table.py live       # data/steps_live.csv.gz, data/real_test_missions.json
+python -P -E research/watchdog/train_monitor.py sim      # results/monitor_results.json, results/frozen_monitors.pkl
+python -P -E research/watchdog/train_monitor.py real     # once: adds the live test to the results
+```
+
+**Results on simulated missions** (EVAL-060; 300 missions from the batch, EVAL-059). Held-out test of 60 missions,
+37 of them troubled:
+
+| Monitor | Detected | False alarms (good / faulty before onset) | Median delay after onset |
+|---|---|---|---|
+| R0: the agent's own rules | 35 of 37 | 0 / 0 | 11 steps |
+| R1: two thresholds (≥ 4 rejections in 5 steps, or ≥ 8 steps without progress) | 36 | 0 / 0 | 5.5 |
+| Logistic regression | 35 | 1 / 1 | 3 |
+| XGBoost | 36 | 0 / 0 | 2 |
+| Isolation Forest (good-mission steps only) | 36 | 0 / 0 | 6.5 |
+
+The one mission every monitor missed was a bumper whose fault began two steps before it reached the station.
+Simulated faults are easy to see, so these numbers are optimistic; the learned monitors' gain here is speed. XGBoost's
+alarms rest mostly on the agent's own reactions (rejections in the last 5 steps, recoveries) and on steps without
+progress. Two inputs tell the scripted drivers apart rather than trouble (faulty missions always run to the step
+limit; the bumper always drives 1.5 m), so a variant without them was trained too: it does as well. The live test on
+the 9 nav-v8 missions is pending.
+
+## Files
+
+- `drivers.py`: prompt reader and the six drivers.
+- `generate_data.py`: runs the backend in-process with the drivers and runs the mission plan.
+- `labels.py`: the label rule and the route geometry.
+- `build_table.py`: mission logs to step table.
+- `train_monitor.py`: the monitors, the training protocol and the tests on simulated and live missions.
+- `tests/`: the prompt reader (on prompts from the agent's own prompt builder), every feature and the label rule on
+  hand-made logs (`loglines.py`), and the alarm logic.

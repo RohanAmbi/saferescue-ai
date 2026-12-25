@@ -18,8 +18,12 @@ namespace SafeRescue
     public class BridgeRequest
     {
         public string request_id = "";
-        public string type = "none";    // none | capture | move
+        public string type = "none";    // none | capture | move | reset
         public MoveCommandDto command = new MoveCommandDto();
+        // reset only (DEC-035, Phase 7 data generation; live missions never send it): the robot's new start pose, and an
+        // animation speed factor (0 keeps the current one).
+        public PoseDto pose = new PoseDto();
+        public float speed_scale;
     }
 
     [Serializable]

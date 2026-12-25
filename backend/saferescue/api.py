@@ -19,7 +19,7 @@ from .agent.graph import AgentTools, run_mission
 from .bridge import BridgeError, UnityBridge
 from .config import Settings, get_settings
 from .prompts import INSPECTION_SYSTEM_PROMPT, SYSTEM_PROMPT, build_inspection_prompt, build_nav_prompt
-from .rag.mission_docs import checklist_for, known_exercises, load_mission_docs
+from .rag.mission_docs import checklist_for, checklist_guidance_for, known_exercises, load_mission_docs
 from .run_logger import RunLogger
 from .safety import SafetyContext, validate_decision
 from .schemas import Action, DestinationResolution, MissionRequest, MissionStatus, VLMDecision
@@ -247,9 +247,10 @@ def create_app(
         except BridgeError as e:
             raise HTTPException(503, str(e)) from e
         dest = DestinationResolution(status="resolved", entity=entity, location="", inspection_point="")
-        prompt = build_inspection_prompt(f"Inspect the {entity.replace('_', ' ')}", dest, checklist)
+        prompt = build_inspection_prompt(f"Inspect the {entity.replace('_', ' ')}", dest, checklist,
+                                         guidance=checklist_guidance_for(entity, state["docs"]))
         try:
-            resp = state["vlm"].infer(INSPECTION_SYSTEM_PROMPT, prompt, obs.image_b64)
+            resp = state["vlm"].infer(INSPECTION_SYSTEM_PROMPT, prompt, obs.image_b64, s.inspection_max_new_tokens)
         except VLMError as e:
             raise HTTPException(502, str(e)) from e
         out: dict[str, Any] = {"raw_vlm": resp.text, "latency_s": resp.latency_s, "zones": obs.zones,

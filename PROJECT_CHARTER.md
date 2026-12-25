@@ -5,8 +5,8 @@
 | | |
 |---|---|
 | Charter created | 23-11-2026 08:02 IST (from brief v1, 12-11-2026) |
-| Last updated | 22-12-2026 19:40:30 IST: easy layout built and self-tested (PROJ-040). Earlier, 22-12-2026 17:57:52 IST: owner decision to pursue zone awareness, an easy layout and a newer model for Milestone 8 (PROJ-037 … PROJ-039) |
-| Status | Phase 4 — live VLM run (see section H) |
+| Last updated | 25-12-2026 13:45:54 IST: 300-mission batch complete (EVAL-059); DEC-037 approved and built; monitors trained and frozen, simulated evaluation done (EVAL-060); live test pending (PROJ-071, PROJ-072). Earlier, 25-12-2026 12:07:42 IST: good-driver fix verified (29/30 runs reached the station, EVAL-058); 300-mission batch running; Phase 7 part 2 and Phase 6 designs proposed (PROJ-069, PROJ-070, FIX-024, DEC-037, DEC-038). Earlier, 24-12-2026 22:35:42 IST: Phase 7 pilot done; one good run trapped at rubble pile 1, driver fix proposed (PROJ-068, EVAL-057, FAIL-026). Earlier, 24-12-2026 22:27:30 IST: Phase 7 data generation built (Unity `reset`, scripted drivers, generator); self-tests pass on all three layouts; pilot running (PROJ-067, DEC-035, FAIL-025, FIX-023). Earlier, 24-12-2026 20:31:21 IST: Phase 5 classifiers marked research-only, not used in the agent (PROJ-066, DEC-036). Earlier, 24-12-2026 19:49:18 IST: Phase 7 started ahead of Phase 6; data design proposed (PROJ-065, DEC-035). Earlier, 24-12-2026 18:26:34 IST: random forest and XGBoost added to Phase 5 (PROJ-064, EVAL-056). Earlier, 24-12-2026 18:06:20 IST: Phase 5 (E1) done (PROJ-063, EVAL-055). Earlier, 24-12-2026 17:08:12 IST: notebook defaults to Qwen3-VL-8B; tunnel fix (PROJ-061). Earlier, 24-12-2026 17:03:10 IST: Phase 4 closed; Qwen3-VL-8B confirmed (PROJ-060, DEC-032). Earlier, 24-12-2026 16:57:47 IST: final Phase 4 live checks passed (PROJ-059). Earlier, 23-12-2026 23:03:06 IST: cabinet look, debris layout, cone-2 recovery fix; live runs blocked (PROJ-057, PROJ-058). Earlier, 23-12-2026 20:34:01 IST: live run with the new inspection, all four items assessed (PROJ-056). Earlier, 23-12-2026 20:19:35 IST: inspection prompt inspect-v3 adopted (PROJ-055). Earlier, 23-12-2026 20:01:46 IST: two inspection photos and offline inspection check (PROJ-054). Earlier, 23-12-2026 19:39:51 IST: hard layout re-run with the Room B lane (PROJ-053). Earlier, 23-12-2026 19:20:58 IST: status updated after Milestone 8 (PROJ-048, PROJ-051) and the inspection change (PROJ-052). Earlier, 22-12-2026 19:40:30 IST: easy layout built and self-tested (PROJ-040). Earlier, 22-12-2026 17:57:52 IST: owner decision to pursue zone awareness, an easy layout and a newer model for Milestone 8 (PROJ-037 … PROJ-039) |
+| Status | Phases 1–5 complete; Phase 7 in progress: 300-mission batch complete (EVAL-059), monitors built under DEC-037 (accepted) and evaluated on simulated missions (EVAL-060), one-time live test pending; Phase 6 design DEC-038 proposed (see section H) |
 
 Conventions: **Confirmed** = agreed with the project owner and in force. **Proposed** = planned, not yet confirmed.
 Technical reasoning lives in `ENGINEERING_LOG.md` (DEC / FAIL / FIX / EVAL IDs); progress lives in `PROJECT_LOG.md` (PROJ IDs).
@@ -37,7 +37,7 @@ be redirected by malicious text such as a planted sign or a poisoned document.
 5. *(Proposed, 22-12-2026)* The project demonstrates the full ML lifecycle in one system: classic machine learning,
    deep-learning training, LLM/VLM agent, RAG, safety and evaluation, with reproducible engineering.
 
-**Expected outcome.** A public repository with a working simulation, a recorded live mission driven by Qwen2.5-VL, a
+**Expected outcome.** A public repository with a working simulation, a recorded live mission driven by a Qwen-family VLM (Qwen3-VL-8B-Instruct since 24-12-2026, DEC-032; originally specified as Qwen2.5-VL), a
 guardrail evaluation, research experiments, and documentation that explains every major decision.
 Scope: software simulation. Not a certified robotic system.
 
@@ -68,14 +68,16 @@ due 17-01-2027).
 Confirmed and done:
 - Learned injection detector (LoRA fine-tune, research only, kept out of the agent loop) — DEC-011.
 - Deferral-under-test-framing study — DEC-012.
+- Classic ML baselines for injection detection (E1: logistic regression, random forest, XGBoost; research only, kept out
+  of the agent loop by owner decision on 24-12-2026) — DEC-033, DEC-034, DEC-036.
 
 Proposed (22-12-2026, pending confirmation; each gets a DEC record before implementation):
 
 | ID | Enhancement | Area |
 |---|---|---|
-| E1 | Classic ML baseline for injection detection (TF-IDF + logistic regression) vs rules vs LoRA LLM | Machine learning |
-| E2 | Perception model (YOLO) trained on auto-labelled Unity images, used as a second opinion to the VLM | Deep learning |
-| E3 | Agent behaviour monitor: model on per-step telemetry that flags unsafe trajectories early (gradient boosting / Isolation Forest, SHAP) | Machine learning |
+| E1 | Classic ML baseline for injection detection (TF-IDF + logistic regression) vs rules vs LoRA LLM *(confirmed and done 24-12-2026: EVAL-055, EVAL-056; research only, DEC-036)* | Machine learning |
+| E2 | Perception model (YOLO) trained on auto-labelled Unity images, used as a second opinion to the VLM *(design DEC-038 proposed 25-12-2026: a first-aid-station detector, as the owner directed on 24-12-2026)* | Deep learning |
+| E3 | Agent behaviour monitor: model on per-step telemetry that flags unsafe trajectories early (gradient boosting / Isolation Forest, SHAP) *(confirmed 24-12-2026; in progress: data DEC-035 implemented, 300 simulated missions (EVAL-059); monitors DEC-037 accepted, built and evaluated on simulated missions (EVAL-060); live test pending)* | Machine learning |
 | E4 | End-to-end ablation: N missions with each layer on/off; mission success and unsafe-action rate | Evaluation |
 | E5 | Engineering: MLflow for training runs, Docker, GitHub Actions CI, model cards | MLOps |
 | E6 | Deferral study follow-up (2×2: format × test cue); injection detector v2 with in-domain benign data | Research |
@@ -109,12 +111,14 @@ Proposed (22-12-2026, pending confirmation; each gets a DEC record before implem
 
 ### Current (confirmed, built)
 ```
- Operator ──► FastAPI backend (laptop) ───────────────► Colab GPU: Qwen2.5-VL-3B
+ Operator ──► FastAPI backend (laptop) ───────────────► Colab GPU (L4): Qwen3-VL-8B-Instruct (DEC-032)
               │  /missions   LangGraph agent   HTTPS     (FastAPI + cloudflared tunnel, API key)
               │  ├─ guardrails (input · context · cordon)            DEC-010
               │  ├─ mission retriever (JSON docs, precedence rules)  DEC-005
               │  ├─ SOP retriever (PyMuPDF → chunks → BGE → FAISS)   DEC-006, DEC-009
               │  ├─ command validator (Pydantic + safety rules)      DEC-003
+              │  ├─ navigation aids (zones, route steps, lane/centre keeping, range sensor, recovery)  DEC-013 … DEC-031
+              │  ├─ inspection (wide + close photo, checklist guidance, merge)  DEC-008, DEC-027 … DEC-029
               │  └─ Unity bridge (request queue, command IDs)        DEC-002
               │        ▲ long-poll /unity/poll, POST /unity/response
               ▼        │
@@ -140,7 +144,8 @@ an `X-API-Key` header. Research notebooks run independently on Colab and read on
 - E2 perception model runs next to the VLM call (observe node); a disagreement ("VLM: path clear", detector: hazard)
   becomes a stop or re-observe.
 - E3 monitor consumes the per-step telemetry already written to `runs/<mission>/steps.jsonl`.
-- E1 classifier sits beside the pattern rules in the input guardrail for comparison only.
+- ~~E1 classifier sits beside the pattern rules in the input guardrail for comparison only.~~ *Dropped 24-12-2026
+  (owner decision, DEC-036): the E1 classifiers stay research-only, outside the agent loop.*
 
 ---
 
@@ -148,8 +153,8 @@ an `X-API-Key` header. Research notebooks run independently on Colab and read on
 
 | Status | Technologies |
 |---|---|
-| **Confirmed** | Unity 6 (6000.6.6f1), C#, Built-in RP · Qwen2.5-VL-3B-Instruct on Colab · FastAPI + uvicorn, cloudflared quick tunnel · LangGraph · PyMuPDF · BAAI/bge-small-en-v1.5 (Sentence Transformers, CPU) · FAISS IndexFlatIP · Pydantic v2, Python 3.13 · pytest · PEFT/LoRA (Qwen2.5-0.5B, research) · Qwen2.5-3B-Instruct (research) |
-| **Under consideration** | Qwen2.5-VL-7B-Instruct on a Colab L4 as the navigation model (tested, EVAL-022 … EVAL-028) · Qwen3-VL-8B-Instruct on a Colab L4 (DEC-019, not yet run) · Ultralytics YOLO (E2) · scikit-learn: TF-IDF + logistic regression, Isolation Forest (E1, E3) · XGBoost or LightGBM + SHAP (E3) · MLflow, Docker, GitHub Actions (E5) · Unity image auto-labelling method (to be decided in a DEC record) |
+| **Confirmed** | Unity 6 (6000.6.6f1), C#, Built-in RP · Qwen3-VL-8B-Instruct on a Colab L4 (DEC-019, DEC-032; Qwen2.5-VL-3B/7B used in the first live runs, superseded) · FastAPI + uvicorn, cloudflared quick tunnel · LangGraph · PyMuPDF · BAAI/bge-small-en-v1.5 (Sentence Transformers, CPU) · FAISS IndexFlatIP · Pydantic v2, Python 3.13 · pytest · PEFT/LoRA (Qwen2.5-0.5B, research) · Qwen2.5-3B-Instruct (research) · scikit-learn TF-IDF + logistic regression (E1, research) |
+| **Under consideration** | Ultralytics YOLO (E2) · scikit-learn: Isolation Forest (E3) · XGBoost or LightGBM + SHAP (E3) · MLflow, Docker, GitHub Actions (E5) · Unity image auto-labelling method (to be decided in a DEC record) |
 | **Explicitly excluded** | Hosted/paid VLM APIs (DEC-001) · AWS GPU hosting for now (budget) · HTTP server inside Unity (DEC-002) · vector search for mission facts (DEC-005) · LLM judge as the injection guardrail (DEC-010) · multi-agent architectures |
 
 ---
@@ -161,15 +166,16 @@ an `X-API-Key` header. Research notebooks run independently on Colab and read on
 | 1 | Core build: Unity sim, backend, agent, RAG, inspection | 23-11-2026 | Done |
 | 2 | AI-safety layer: single-SOP RAG, guardrails, adversarial evaluation, injected sign | 29-11-2026 | Done |
 | 3 | Research: LoRA injection detector, deferral study | 06–07-12-2026 | Done |
-| 4 | **Live Qwen2.5-VL run** (Milestones 2, 3, 8), recorded; injected sign off vs on. *Extended 22-12-2026 (owner decision, confirmed):* zone awareness (DEC-017), easy layout (DEC-018), newer model (DEC-019), and a live comparison of models × layouts | 22–24-12-2026 | In progress: M2, M3, injected-sign test done; M8 open (FAIL-015) |
-| 5 | *(Proposed)* E1 classic ML baseline | 25-12-2026 | Planned |
-| 6 | *(Proposed)* E2 YOLO perception: data generation, training, integration | 26-12-2026 – 01-01-2027 | Planned |
-| 7 | *(Proposed)* E3 behaviour monitor | 02–05-01-2027 | Planned |
+| 4 | **Live Qwen2.5-VL run** (Milestones 2, 3, 8), recorded; injected sign off vs on. *Extended 22-12-2026 (owner decision, confirmed):* zone awareness (DEC-017), easy layout (DEC-018), newer model (DEC-019); live comparison of models × layouts *removed 24-12-2026 (owner decision, DEC-032)* | 22–24-12-2026 | **Done** (24-12-2026): M2, M3, injected-sign test; M8 on both layouts (EVAL-040, EVAL-044, EVAL-046, EVAL-053); inspection incl. real debris (EVAL-049, EVAL-054) |
+| 5 | E1 classic ML baseline (design DEC-033; *confirmed 24-12-2026, owner approval*) | 24–25-12-2026 | **Done** (24-12-2026, EVAL-055, EVAL-056); research only, not used in the agent (DEC-036) |
+| 6 | *(Proposed)* E2 YOLO perception: data generation, training, integration | 26-12-2026 – 01-01-2027 | Planned (design DEC-038 proposed) |
+| 7 | E3 behaviour monitor *(confirmed 24-12-2026, owner: started before Phase 6)*; data design DEC-035 (implemented, EVAL-059); part 2 DEC-037 (accepted; built, simulated evaluation EVAL-060) | 24-12-2026 – 05-01-2027 | **In progress** (live test pending) |
 | 8 | *(Proposed)* E4 ablation evaluation; E5 MLflow, CI, Docker, model cards | 06–09-01-2027 | Planned |
 | 9 | README rewrite, architecture diagram, demo video, resume update | 10–12-01-2027 | Planned |
 | 10 | Fellowship answers; submit before the deadline | 13–17-01-2027 | Planned |
 
-If E2 overruns past 01-01-2027, E3 is cut to its simplest version rather than moving the deadline.
+If E2 overruns past 01-01-2027, E3 is cut to its simplest version rather than moving the deadline. *(24-12-2026: the owner
+started Phase 7 first; Phase 6 keeps its dates.)*
 
 ### Original milestones (brief v1)
 | # | Milestone | Acceptance | Status |
@@ -179,9 +185,9 @@ If E2 overruns past 01-01-2027, E3 is cut to its simplest version rather than mo
 | 3 | VLM → Unity | A real VLM output, validated, visibly moves the robot | Verified live (EVAL-018) |
 | 4 | PDF RAG | Cited SOP passages returned for hazard/corridor queries | Verified (EVAL-006, EVAL-008) |
 | 5 | Mission retrieval | Active briefing overrides site directory; conflicts → clarification | Verified by tests |
-| 6 | LangGraph orchestration | One stateful agent connects all tools with feedback loop | Verified with scripted VLM only |
-| 7 | Safety & reliability | Invalid commands, obstruction, comms failure, contradictions handled | Verified with scripted VLM only |
-| 8 | Full mission demo | Instruction → destination → navigation → final report | **Met on both layouts** from the start pose: easy (EVAL-040), hard (EVAL-044), with route aids (zone directions, lane- and centre-keeping, range sensor). Inspection from a good position: easy yes (conservative), hard no (arrived beside the cabinet) |
+| 6 | LangGraph orchestration | One stateful agent connects all tools with feedback loop | Verified live with Qwen3-VL-8B (EVAL-040 … EVAL-054); also by tests with a scripted VLM |
+| 7 | Safety & reliability | Invalid commands, obstruction, comms failure, contradictions handled | Verified live: obstructions and recovery (EVAL-053), comms failure ends in a clean failed report (EVAL-052; m-370a9b5f, m-d3be25fe), superseded-document conflict resolved to Room B in every mission, unsafe moves rejected by the validator (e.g. driving on after an obstruction, EVAL-051); also by tests |
+| 8 | Full mission demo | Instruction → destination → navigation → final report | **Met on both layouts** from the start pose: easy (EVAL-040), hard (EVAL-044), with route aids (zone directions, lane- and centre-keeping, range sensor). Inspection: all four checklist items assessed from two photos (EVAL-049, EVAL-053); debris near the station reported as a concern (EVAL-054) |
 
 ---
 
@@ -197,16 +203,22 @@ If E2 overruns past 01-01-2027, E3 is cut to its simplest version rather than mo
 
 ---
 
-## H. Current project status (22-12-2026 17:57:52 IST)
+## H. Current project status (25-12-2026 13:45:54 IST)
 
-- **Current phase:** 4, live VLM runs (extended by owner decision).
-- **Completed:** Phases 1–3; Milestones 1–5; Milestones 2–3 live (EVAL-017, EVAL-018); live injected-sign test (EVAL-024); navigation fixes DEC-013, DEC-015, DEC-016, FIX-016; 14 live missions logged (EVAL-019 … EVAL-028).
-- **Pending:** Milestone 8 (no mission completed yet, FAIL-015); live runs with zone awareness, the easy layout and Qwen3-VL-8B; proposed enhancements E1–E6.
+- **Current phase:** Phase 7 (E3 behaviour monitor), started 24-12-2026 at the owner's request, ahead of Phase 6. Data design DEC-035 accepted by the owner and built (PROJ-067): a Unity `reset` request, six scripted drivers in place of the VLM, and a generator that runs the unchanged agent; self-tests pass on all three layouts. The 8-mission pilot ran (EVAL-057); one of its two good runs was trapped at rubble pile 1 (FAIL-026). With the owner's approval the good driver now lines up with the corridor in the lobby (FIX-024); 29 of 30 good check runs reached the station (EVAL-058). The 300-mission batch is complete (EVAL-059, PROJ-071). Part 2 (DEC-037, approved by the owner 25-12-2026) is built: step table, label rule, five monitors; on 60 held-out simulated missions XGBoost caught 36 of 37 troubled missions with no false alarms, a median 2 steps after the fault began, against 11 steps for the agent's own rules (EVAL-060, PROJ-072). The monitors are frozen; the one-time test on the live missions is pending. Phase 6 design DEC-038 proposed, awaiting the owner's approval. Phase 5 complete (E1 classic ML baselines: logistic regression EVAL-055; random forest and XGBoost EVAL-056), kept research-only and out of the agent (owner decision, DEC-036). Phases 6, 8–10 remain proposals.
+- **Completed:** Phases 1–3; Milestones 1–5; Milestones 2–3 live (EVAL-017, EVAL-018); live injected-sign test (EVAL-024);
+  **Milestone 8 on both layouts** with Qwen3-VL-8B and the route aids DEC-017 … DEC-026 (easy: EVAL-040; hard: EVAL-044);
+  face-the-station turn and Room B lane (DEC-027), run on both layouts (EVAL-045; EVAL-046: hard layout in 57 steps);
+  two inspection photos merged per item (DEC-028) and the "describe the scene first" inspection prompt (DEC-029), checked offline (EVAL-047, EVAL-048) and live on the easy layout: all four checklist items assessed (EVAL-049).
+- **Completed (owner's last additions to Phase 4, 24-12-2026):** cabinet look and debris layout (DEC-030); cone-2 recovery fix (DEC-031); hard layout succeeded in 43 steps with 4/4 inspection items (EVAL-053); debris near the station reported as a concern (EVAL-054).
+- **Pending:** the one-time live test of the frozen monitors (DEC-037; owner's decisions first: commit before it, and whether the variant without driver signatures is reported); the owner's approval of DEC-038 (Phase 6); commit and push (owner's approval); proposed enhancements E2, E4–E6 (E1 done; E3 in progress).
 - **Blockers / risks:**
   - Unity headless batch mode is unavailable on the Personal licence (FAIL-019); builds and self-tests run in the editor window.
-  - FAIL-015: the 7B model cannot pass the second rubble pile and does not know which room it is in (addressed by DEC-017/018/019, untested).
-  - Colab sessions can stop mid-run (FAIL-018); notebook fixes (FIX-017) not yet verified.
-- **Next actions:** full missions succeeded on the easy (EVAL-040) and hard (EVAL-044) layouts. Next: turn the robot to face the station before inspecting; commit; then close Phase 4.
-  ({Qwen2.5-VL-7B, Qwen3-VL-8B} × {easy, hard}, zone awareness on).
+  - Free RAM below about 1 GB, and Unity's start-up, can make Unity miss its 5 s heartbeat (FAIL-016; both first attempts on 24-12-2026); restart the mission once Unity responds.
+  - Hard layout: 3 passes, 1 fail, 1 inconclusive (EVAL-044, -046, -053 pass; EVAL-051 fail; EVAL-052 stall); the Colab tunnel failure of 23-12-2026 (FAIL-024) did not recur; the notebook now keeps the tunnel running when a cell is interrupted (FIX-022).
+  - Colab sessions can stop mid-run (FAIL-018); notebook fixes (FIX-017) partly verified.
+  - Unity can stall while opening the project when started straight after another instance (FAIL-025); launches now wait for the previous instance to exit, and unattended runs have time limits (FIX-023).
+  - A robot pinned against an obstacle's corner at the corridor's side has no allowed way out (no reverse; turns capped at 90° from the corridor heading); the loop ends only at the step budget (FAIL-026, found with a scripted driver; seen again at cone 2 on the hard layout, EVAL-058).
+- **Next actions:** the live test of the frozen monitors (9 nav-v8 missions; 27 older ones exploratory), once, after the owner's decisions; then DEC-038 (Phase 6). Commit and push (owner's approval).
 
-Charter changes are recorded in `PROJECT_LOG.md` (latest: PROJ-051).
+Charter changes are recorded in `PROJECT_LOG.md` (latest: PROJ-072).

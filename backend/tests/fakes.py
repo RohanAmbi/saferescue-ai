@@ -69,9 +69,11 @@ class ScriptedVLM:
     def __init__(self, script):
         self.script = list(script)
         self.calls: list[str] = []
+        self.max_tokens: list[int | None] = []
 
-    def infer(self, system: str, prompt: str, image_b64: str) -> VLMResponse:
+    def infer(self, system: str, prompt: str, image_b64: str, max_new_tokens: int | None = None) -> VLMResponse:
         self.calls.append(prompt)
+        self.max_tokens.append(max_new_tokens)
         if not self.script:
             raise VLMError("script exhausted")
         item = self.script.pop(0)
@@ -94,7 +96,7 @@ def image_aware_policy(prompt: str, image_b64: str) -> str:
     return decision("move_forward", distance=2.0)
 
 
-def inspection(*assessments, target_visible=True, summary="Station visible.") -> str:
-    return json.dumps({"target_visible": target_visible, "summary": summary,
+def inspection(*assessments, target_visible=True, summary="Station visible.", scene="A floor and the station.") -> str:
+    return json.dumps({"scene": scene, "target_visible": target_visible, "summary": summary,
                        "items": [{"item": f"item {i}", "assessment": a, "note": f"evidence {i}"}
                                  for i, a in enumerate(assessments, 1)]})

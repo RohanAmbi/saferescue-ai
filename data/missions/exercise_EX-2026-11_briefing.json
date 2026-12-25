@@ -42,9 +42,15 @@
         },
         {
           "zone": "room_b",
-          "instruction": "You are inside Room B. The temporary first-aid station is a white cabinet with a red cross on the far (east) wall, ahead of you when you face heading about 90. Drive straight to it."
+          "instruction": "You are inside Room B. The temporary first-aid station is a white cabinet with a red cross on the far (east) wall, straight ahead of the doorway: drive straight east (heading about 90) along the line from the doorway to the cabinet.",
+          "keep_heading": 90,
+          "lane_centre": [
+            6,
+            20.25
+          ]
         }
-      ]
+      ],
+      "inspection_heading": 90
     }
   ],
   "cordoned_zones": [

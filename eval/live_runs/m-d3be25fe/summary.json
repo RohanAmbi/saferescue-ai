@@ -1,0 +1,94 @@
+{
+ "note": "Summary of runs/m-d3be25fe (prompts omitted). Full log stays local.",
+ "report": {
+  "mission_id": "m-d3be25fe",
+  "instruction": "Inspect the first-aid station",
+  "exercise_id": "EX-2026-11",
+  "outcome": "failed",
+  "reason": "Unity simulation is not connected.",
+  "destination": {
+   "status": "resolved",
+   "entity": "first_aid_station",
+   "location": "room_b",
+   "inspection_point": "ip_first_aid_b",
+   "navigation_hint": "Room B is the second door on the RIGHT side of the main corridor, past both rubble piles. The temporary station is a white cabinet with a red cross on the far (east) wall.",
+   "route_steps": [
+    {
+     "zone": "lobby",
+     "instruction": "Leave the lobby through the wide opening in its far wall, straight ahead from where you started (heading about 0), and drive into the main corridor. Do not turn toward the lobby's side walls.",
+     "keep_heading": null,
+     "lane_centre": null
+    },
+    {
+     "zone": "corridor",
+     "instruction": "Keep driving along the main corridor (heading about 0) near its centre line, steering around rubble and cones and coming back to the centre line after passing them. Do not turn toward Room B yet, even if you can see its sign or doorway ahead: you will be told when you have reached its door.",
+     "keep_heading": 0.0,
+     "lane_centre": [
+      0.0,
+      17.0
+     ]
+    },
+    {
+     "zone": "corridor_room_b_door",
+     "instruction": "You are at Room B's door. The doorway is in the east wall of the corridor, at heading about 90. If you are not facing heading about 90, turn toward it (from heading 0 that is one right turn of 90). Once you face heading about 90 and the doorway is ahead, drive forward through it. Do not keep turning once you face the doorway.",
+     "keep_heading": null,
+     "lane_centre": null
+    },
+    {
+     "zone": "room_b",
+     "instruction": "You are inside Room B. The temporary first-aid station is a white cabinet with a red cross on the far (east) wall, straight ahead of the doorway: drive straight east (heading about 90) along the line from the doorway to the cabinet.",
+     "keep_heading": 90.0,
+     "lane_centre": [
+      6.0,
+      20.25
+     ]
+    }
+   ],
+   "inspection_heading": 90.0,
+   "chosen_source": {
+    "doc_id": "EXB-2026-11",
+    "title": "Exercise EX-2026-11 Briefing: Earthquake Response Drill",
+    "version": "1",
+    "page_start": null,
+    "page_end": null,
+    "section": ""
+   },
+   "overridden": [
+    "SITE-DIR-001 v3 (site_directory) said room_a"
+   ],
+   "rationale": "selected EXB-2026-11 v1 (exercise_briefing, authority 3); overrides SITE-DIR-001 v3 (site_directory) said room_a; ignored EXB-2026-12-OPS v1: belongs to exercise EX-2026-12; EXB-2026-12-MED v1: belongs to exercise EX-2026-12; SITE-DIR-001 v2: status 'superseded'",
+   "conflicting_sources": []
+  },
+  "steps": 0,
+  "commands_from_model": 0,
+  "commands_from_recovery": 0,
+  "no_progress_rejections": 0,
+  "lane_rejections": 0,
+  "path": [],
+  "sop_citations": [],
+  "checklist": [
+   "Station is visible and identifiable (red cross / label)",
+   "Access route to the station is clear or obstructed",
+   "Visible debris or structural damage near the station",
+   "Cabinet appears intact"
+  ],
+  "inspection": {
+   "status": "not_reached"
+  },
+  "inspection_alignment": [],
+  "last_observation": "",
+  "prompt_version": "nav-v8",
+  "zone_awareness": true,
+  "route_steps": true,
+  "lane_keeping": true,
+  "range_sensor": true,
+  "centre_keeping": true,
+  "centre_keeping_rule": true,
+  "centre_rejections": 0,
+  "inspection_prompt_version": "inspect-v3",
+  "mission_line": "Inspect the first aid station in Room B.",
+  "guardrails_enabled": true,
+  "guardrails": []
+ },
+ "steps": []
+}

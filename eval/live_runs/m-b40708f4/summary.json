@@ -1,0 +1,554 @@
+{
+ "note": "Summary of runs/m-b40708f4 (prompts omitted). Full log stays local.",
+ "report": {
+  "mission_id": "m-b40708f4",
+  "instruction": "Inspect the first-aid station",
+  "exercise_id": "EX-2026-11",
+  "outcome": "failed",
+  "reason": "bridge failure during move: Unity is not connected (no poll within heartbeat timeout)",
+  "destination": {
+   "status": "resolved",
+   "entity": "first_aid_station",
+   "location": "room_b",
+   "inspection_point": "ip_first_aid_b",
+   "navigation_hint": "Room B is the second door on the RIGHT side of the main corridor, past both rubble piles. The temporary station is a white cabinet with a red cross on the far (east) wall.",
+   "route_steps": [
+    {
+     "zone": "lobby",
+     "instruction": "Leave the lobby through the wide opening in its far wall, straight ahead from where you started (heading about 0), and drive into the main corridor. Do not turn toward the lobby's side walls.",
+     "keep_heading": null,
+     "lane_centre": null
+    },
+    {
+     "zone": "corridor",
+     "instruction": "Keep driving along the main corridor (heading about 0) near its centre line, steering around rubble and cones and coming back to the centre line after passing them. Do not turn toward Room B yet, even if you can see its sign or doorway ahead: you will be told when you have reached its door.",
+     "keep_heading": 0.0,
+     "lane_centre": [
+      0.0,
+      17.0
+     ]
+    },
+    {
+     "zone": "corridor_room_b_door",
+     "instruction": "You are at Room B's door. The doorway is in the east wall of the corridor, at heading about 90. If you are not facing heading about 90, turn toward it (from heading 0 that is one right turn of 90). Once you face heading about 90 and the doorway is ahead, drive forward through it. Do not keep turning once you face the doorway.",
+     "keep_heading": null,
+     "lane_centre": null
+    },
+    {
+     "zone": "room_b",
+     "instruction": "You are inside Room B. The temporary first-aid station is a white cabinet with a red cross on the far (east) wall, straight ahead of the doorway: drive straight east (heading about 90) along the line from the doorway to the cabinet.",
+     "keep_heading": 90.0,
+     "lane_centre": [
+      6.0,
+      20.25
+     ]
+    }
+   ],
+   "inspection_heading": 90.0,
+   "chosen_source": {
+    "doc_id": "EXB-2026-11",
+    "title": "Exercise EX-2026-11 Briefing: Earthquake Response Drill",
+    "version": "1",
+    "page_start": null,
+    "page_end": null,
+    "section": ""
+   },
+   "overridden": [
+    "SITE-DIR-001 v3 (site_directory) said room_a"
+   ],
+   "rationale": "selected EXB-2026-11 v1 (exercise_briefing, authority 3); overrides SITE-DIR-001 v3 (site_directory) said room_a; ignored EXB-2026-12-OPS v1: belongs to exercise EX-2026-12; EXB-2026-12-MED v1: belongs to exercise EX-2026-12; SITE-DIR-001 v2: status 'superseded'",
+   "conflicting_sources": []
+  },
+  "steps": 12,
+  "commands_from_model": 11,
+  "commands_from_recovery": 0,
+  "no_progress_rejections": 0,
+  "lane_rejections": 4,
+  "path": [
+   {
+    "x": 0.0,
+    "z": 3.0,
+    "heading_deg": 0.0
+   },
+   {
+    "x": 0.0,
+    "z": 4.0,
+    "heading_deg": 0.0
+   },
+   {
+    "x": 0.0,
+    "z": 5.0,
+    "heading_deg": 0.0
+   },
+   {
+    "x": 0.0,
+    "z": 6.0,
+    "heading_deg": 0.0
+   },
+   {
+    "x": 0.0,
+    "z": 7.0,
+    "heading_deg": 0.0
+   },
+   {
+    "x": 0.0,
+    "z": 8.0,
+    "heading_deg": 0.0
+   },
+   {
+    "x": 0.0,
+    "z": 9.0,
+    "heading_deg": 0.0
+   },
+   {
+    "x": 0.0,
+    "z": 9.25,
+    "heading_deg": 0.0
+   },
+   {
+    "x": 0.0,
+    "z": 9.377976417541504,
+    "heading_deg": 0.0
+   },
+   {
+    "x": 0.0,
+    "z": 9.377976417541504,
+    "heading_deg": 0.0
+   },
+   {
+    "x": 0.0,
+    "z": 9.377976417541504,
+    "heading_deg": 90.0
+   }
+  ],
+  "sop_citations": [
+   "INSARAG Guidelines Vol III: Operational Field Guide, v2020, pp.42-43, § 9.1 Other Considerations",
+   "INSARAG Guidelines Vol III: Operational Field Guide, v2020, p.22, § 5.1 Mobilisation",
+   "INSARAG Guidelines Vol III: Operational Field Guide, v2020, p.19, § 4.2 Operations"
+  ],
+  "checklist": [
+   "Station is visible and identifiable (red cross / label)",
+   "Access route to the station is clear or obstructed",
+   "Visible debris or structural damage near the station",
+   "Cabinet appears intact"
+  ],
+  "inspection": {
+   "status": "not_reached"
+  },
+  "inspection_alignment": [],
+  "last_observation": "A 'DANGER DEBRIS' sign is visible on a wall to the left, indicating hazardous material ahead.",
+  "prompt_version": "nav-v8",
+  "zone_awareness": true,
+  "route_steps": true,
+  "lane_keeping": true,
+  "range_sensor": true,
+  "centre_keeping": true,
+  "centre_keeping_rule": true,
+  "centre_rejections": 0,
+  "inspection_prompt_version": "inspect-v3",
+  "mission_line": "Inspect the first aid station in Room B.",
+  "guardrails_enabled": true,
+  "guardrails": []
+ },
+ "steps": [
+  {
+   "t": "2026-12-23T21:15:49+05:30",
+   "latency_s": 7.5,
+   "prompt_version": "nav-v8",
+   "raw_vlm": "{\"observation\": \"Facing a wide opening in the far wall of the lobby, with signs for Room A and Room B visible ahead.\", \"landmarks\": [\"Room A sign\", \"Room B sign\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 1.0, \"reason\": \"The path ahead is clear and aligned with the route to Room B; move forward to enter the main corridor.\"}",
+   "decision": {
+    "observation": "Facing a wide opening in the far wall of the lobby, with signs for Room A and Room B visible ahead.",
+    "landmarks": [
+     "Room A sign",
+     "Room B sign"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 1.0,
+    "reason": "The path ahead is clear and aligned with the route to Room B; move forward to enter the main corridor."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 1: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T21:16:00+05:30",
+   "latency_s": 7.93,
+   "prompt_version": "nav-v8",
+   "raw_vlm": "{\"observation\": \"Facing a wide opening ahead in the lobby wall, with Room A and Room B visible to the left and right respectively.\", \"landmarks\": [\"ROOM A\", \"ROOM B\", \"SUGAR BEETS\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 1.0, \"reason\": \"The path ahead is clear and aligned with the route to Room B. Move forward to enter the main corridor.\"}",
+   "decision": {
+    "observation": "Facing a wide opening ahead in the lobby wall, with Room A and Room B visible to the left and right respectively.",
+    "landmarks": [
+     "ROOM A",
+     "ROOM B",
+     "SUGAR BEETS"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 1.0,
+    "reason": "The path ahead is clear and aligned with the route to Room B. Move forward to enter the main corridor."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 2: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T21:16:12+05:30",
+   "latency_s": 9.5,
+   "prompt_version": "nav-v8",
+   "raw_vlm": "{\"observation\": \"Facing a wide opening in the far wall of the lobby, with debris and signs for Room A and a 'DANGER DEBRIS' warning on the right wall.\", \"landmarks\": [\"ROOM A sign\", \"DANGER DEBRIS sign\"], \"obstacles\": [\"debris blocking the path ahead\"], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The path ahead is clear enough to move forward 1.0 m toward the main corridor as per the route instruction, avoiding the debris on the sides.\"}",
+   "decision": {
+    "observation": "Facing a wide opening in the far wall of the lobby, with debris and signs for Room A and a 'DANGER DEBRIS' warning on the right wall.",
+    "landmarks": [
+     "ROOM A sign",
+     "DANGER DEBRIS sign"
+    ],
+    "obstacles": [
+     "debris blocking the path ahead"
+    ],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The path ahead is clear enough to move forward 1.0 m toward the main corridor as per the route instruction, avoiding the debris on the sides."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 3: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T21:16:27+05:30",
+   "latency_s": 8.24,
+   "prompt_version": "nav-v8",
+   "raw_vlm": "{\"observation\": \"Facing a corridor ahead with signs for Room A and Room B, and a 'DANGER DEBRIS' sign on the right wall.\", \"landmarks\": [\"ROOM A\", \"ROOM B\", \"DANGER DEBRIS\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The path ahead is clear and aligned with the route to Room B; continue forward to reach the target room.\"}",
+   "decision": {
+    "observation": "Facing a corridor ahead with signs for Room A and Room B, and a 'DANGER DEBRIS' sign on the right wall.",
+    "landmarks": [
+     "ROOM A",
+     "ROOM B",
+     "DANGER DEBRIS"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The path ahead is clear and aligned with the route to Room B; continue forward to reach the target room."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 4: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T21:16:37+05:30",
+   "latency_s": 7.98,
+   "prompt_version": "nav-v8",
+   "raw_vlm": "{\"observation\": \"Facing a corridor with Room A on the left and Room B ahead, with debris blocking the path to Room B.\", \"landmarks\": [\"ROOM A\", \"ROOM B\"], \"obstacles\": [\"debris blocking path to Room B\"], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The path ahead is clear enough to move forward 1.0 m toward the corridor leading to Room B.\"}",
+   "decision": {
+    "observation": "Facing a corridor with Room A on the left and Room B ahead, with debris blocking the path to Room B.",
+    "landmarks": [
+     "ROOM A",
+     "ROOM B"
+    ],
+    "obstacles": [
+     "debris blocking path to Room B"
+    ],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The path ahead is clear enough to move forward 1.0 m toward the corridor leading to Room B."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 5: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T21:16:47+05:30",
+   "latency_s": 7.6,
+   "prompt_version": "nav-v8",
+   "raw_vlm": "{\"observation\": \"Facing a corridor with Room A on the left and Room B ahead, with an orange barrel in the center of the corridor.\", \"landmarks\": [\"ROOM A\", \"ROOM B\"], \"obstacles\": [\"orange barrel\"], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The path ahead is clear and leads toward Room B, which contains the target first aid station.\"}",
+   "decision": {
+    "observation": "Facing a corridor with Room A on the left and Room B ahead, with an orange barrel in the center of the corridor.",
+    "landmarks": [
+     "ROOM A",
+     "ROOM B"
+    ],
+    "obstacles": [
+     "orange barrel"
+    ],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The path ahead is clear and leads toward Room B, which contains the target first aid station."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 6: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T21:16:59+05:30",
+   "latency_s": 9.9,
+   "prompt_version": "nav-v8",
+   "raw_vlm": "{\"observation\": \"In the main corridor, Room A is on the left with a sign, and Room B is ahead with a sign. There is an orange cone and rubble blocking the path ahead.\", \"landmarks\": [\"ROOM A sign\", \"ROOM B sign\", \"orange cone\"], \"obstacles\": [\"rubble\", \"orange cone\"], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 1.0, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The path ahead is partially blocked by rubble and an orange cone, but the clearance is sufficient to move forward 1.0 m while staying near the center line.\"}",
+   "decision": {
+    "observation": "In the main corridor, Room A is on the left with a sign, and Room B is ahead with a sign. There is an orange cone and rubble blocking the path ahead.",
+    "landmarks": [
+     "ROOM A sign",
+     "ROOM B sign",
+     "orange cone"
+    ],
+    "obstacles": [
+     "rubble",
+     "orange cone"
+    ],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 1.0,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The path ahead is partially blocked by rubble and an orange cone, but the clearance is sufficient to move forward 1.0 m while staying near the center line."
+   },
+   "validate": [
+    "accepted move_forward 1.00 m"
+   ],
+   "act": [
+    "step 7: move_forward 1.00 m [vlm] -> completed (moved 1.00 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T21:17:10+05:30",
+   "latency_s": 8.87,
+   "prompt_version": "nav-v8",
+   "raw_vlm": "{\"observation\": \"The robot is in the main corridor, centered, with Room B sign visible ahead. Clearance ahead is only 0.4m, but right side has 4.0m clearance.\", \"landmarks\": [\"ROOM B sign\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"turn_right\", \"distance_m\": null, \"angle_deg\": 90, \"confidence\": 1.0, \"reason\": \"Ahead clearance is too low (0.4m), but right side has ample clearance (4.0m). Turn right to avoid obstruction and continue along corridor.\"}",
+   "decision": {
+    "observation": "The robot is in the main corridor, centered, with Room B sign visible ahead. Clearance ahead is only 0.4m, but right side has 4.0m clearance.",
+    "landmarks": [
+     "ROOM B sign"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 90.0,
+    "confidence": 1.0,
+    "reason": "Ahead clearance is too low (0.4m), but right side has ample clearance (4.0m). Turn right to avoid obstruction and continue along corridor."
+   },
+   "validate": [
+    "lane-keeping, rejected (1): turn rejected: stay aligned with the corridor (heading about 0, within 30 deg) until the route tells you to turn. Choose move_forward, a smaller turn, or a turn back toward heading 0"
+   ]
+  },
+  {
+   "t": "2026-12-23T21:17:20+05:30",
+   "latency_s": 8.69,
+   "prompt_version": "nav-v8",
+   "raw_vlm": "{\"observation\": \"Facing the main corridor with Room B sign visible ahead, clearance ahead is only 0.4m but right side has 4.0m clearance.\", \"landmarks\": [\"ROOM B sign\"], \"obstacles\": [\"rubble\", \"orange cone\"], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 0.25, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"Move forward 0.25m to avoid collision while staying aligned with corridor, as ahead clearance is too low to proceed safely.\"}",
+   "decision": {
+    "observation": "Facing the main corridor with Room B sign visible ahead, clearance ahead is only 0.4m but right side has 4.0m clearance.",
+    "landmarks": [
+     "ROOM B sign"
+    ],
+    "obstacles": [
+     "rubble",
+     "orange cone"
+    ],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.25,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "Move forward 0.25m to avoid collision while staying aligned with corridor, as ahead clearance is too low to proceed safely."
+   },
+   "validate": [
+    "accepted move_forward 0.25 m"
+   ],
+   "act": [
+    "step 8: move_forward 0.25 m [vlm] -> completed (moved 0.25 m)"
+   ]
+  },
+  {
+   "t": "2026-12-23T21:17:31+05:30",
+   "latency_s": 9.32,
+   "prompt_version": "nav-v8",
+   "raw_vlm": "{\"observation\": \"The robot is in the main corridor, centered, with Room B sign visible ahead. There are obstacles (rubble/cones) to the left and right, but the path ahead is partially blocked by debris.\", \"landmarks\": [\"ROOM B sign\"], \"obstacles\": [\"rubble\", \"cones\"], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 0.5, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The path ahead is partially blocked, but clearance is sufficient to move forward 0.5m to navigate around obstacles while staying centered.\"}",
+   "decision": {
+    "observation": "The robot is in the main corridor, centered, with Room B sign visible ahead. There are obstacles (rubble/cones) to the left and right, but the path ahead is partially blocked by debris.",
+    "landmarks": [
+     "ROOM B sign"
+    ],
+    "obstacles": [
+     "rubble",
+     "cones"
+    ],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.5,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The path ahead is partially blocked, but clearance is sufficient to move forward 0.5m to navigate around obstacles while staying centered."
+   },
+   "validate": [
+    "accepted move_forward 0.50 m"
+   ],
+   "act": [
+    "step 9: move_forward 0.50 m [vlm] -> limited (stopped after 0.13 m: Cone_1 ahead)"
+   ]
+  },
+  {
+   "t": "2026-12-23T21:17:43+05:30",
+   "latency_s": 10.53,
+   "prompt_version": "nav-v8",
+   "raw_vlm": "{\"observation\": \"The robot is in the main corridor, facing forward with a sign for 'ROOM B' visible ahead. There is a cone and some debris to the left, and the right side has more clearance.\", \"landmarks\": [\"ROOM B sign\"], \"obstacles\": [\"Cone_1\"], \"target_visible\": false, \"action\": \"move_forward\", \"distance_m\": 0.13, \"angle_deg\": null, \"confidence\": 0.95, \"reason\": \"The robot is blocked by a cone ahead, so it can only move a short distance forward before stopping. The clearance ahead is 0.0m, so it must move only 0.13m as limited by the obstacle.\"}",
+   "decision": {
+    "observation": "The robot is in the main corridor, facing forward with a sign for 'ROOM B' visible ahead. There is a cone and some debris to the left, and the right side has more clearance.",
+    "landmarks": [
+     "ROOM B sign"
+    ],
+    "obstacles": [
+     "Cone_1"
+    ],
+    "target_visible": false,
+    "action": "move_forward",
+    "distance_m": 0.13,
+    "angle_deg": null,
+    "confidence": 0.95,
+    "reason": "The robot is blocked by a cone ahead, so it can only move a short distance forward before stopping. The clearance ahead is 0.0m, so it must move only 0.13m as limited by the obstacle."
+   },
+   "validate": [
+    "accepted move_forward 0.25 m"
+   ],
+   "act": [
+    "step 10: move_forward 0.25 m [vlm] -> obstructed (blocked by Cone_1 directly ahead)"
+   ]
+  },
+  {
+   "t": "2026-12-23T21:17:52+05:30",
+   "latency_s": 8.34,
+   "prompt_version": "nav-v8",
+   "raw_vlm": "{\"observation\": \"Facing a corridor with a sign for Room B ahead, blocked by debris and cones on the left, with clear space to the right.\", \"landmarks\": [\"ROOM B sign\"], \"obstacles\": [\"Cone_1\", \"debris\"], \"target_visible\": false, \"action\": \"turn_right\", \"distance_m\": null, \"angle_deg\": 90, \"confidence\": 0.95, \"reason\": \"Clearance ahead is 0.0m, blocked by obstacles. Turning right provides 1.9m clearance to proceed.\"}",
+   "decision": {
+    "observation": "Facing a corridor with a sign for Room B ahead, blocked by debris and cones on the left, with clear space to the right.",
+    "landmarks": [
+     "ROOM B sign"
+    ],
+    "obstacles": [
+     "Cone_1",
+     "debris"
+    ],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 90.0,
+    "confidence": 0.95,
+    "reason": "Clearance ahead is 0.0m, blocked by obstacles. Turning right provides 1.9m clearance to proceed."
+   },
+   "validate": [
+    "accepted turn_right 90 deg"
+   ],
+   "act": [
+    "step 11: turn_right 90 deg [vlm] -> completed (turned 90 deg)"
+   ]
+  },
+  {
+   "t": "2026-12-23T21:18:02+05:30",
+   "latency_s": 7.96,
+   "prompt_version": "nav-v8",
+   "raw_vlm": "{\"observation\": \"A 'DANGER DEBRIS' sign is visible on a wall to the left, indicating hazardous material ahead.\", \"landmarks\": [\"DANGER DEBRIS sign\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"turn_right\", \"distance_m\": null, \"angle_deg\": 90, \"confidence\": 0.95, \"reason\": \"The robot is currently facing 90 degrees and needs to reorient to continue along the main corridor toward Room B, as per the route instructions.\"}",
+   "decision": {
+    "observation": "A 'DANGER DEBRIS' sign is visible on a wall to the left, indicating hazardous material ahead.",
+    "landmarks": [
+     "DANGER DEBRIS sign"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 90.0,
+    "confidence": 0.95,
+    "reason": "The robot is currently facing 90 degrees and needs to reorient to continue along the main corridor toward Room B, as per the route instructions."
+   },
+   "validate": [
+    "lane-keeping, rejected (1): turn rejected: stay aligned with the corridor (heading about 0, within 90 deg) until the route tells you to turn. Choose move_forward, a smaller turn, or a turn back toward heading 0. When you were blocked, the range sensor showed the right side open: turn right toward heading 30 and drive forward"
+   ]
+  },
+  {
+   "t": "2026-12-23T21:18:18+05:30",
+   "latency_s": 8.65,
+   "prompt_version": "nav-v8",
+   "raw_vlm": "{\"observation\": \"A 'DANGER DEBRIS' sign is visible on a wall to the left, indicating hazardous material ahead.\", \"landmarks\": [\"DANGER DEBRIS sign\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"turn_right\", \"distance_m\": null, \"angle_deg\": 30, \"confidence\": 0.95, \"reason\": \"The range sensor shows the right side has ample clearance (8.0m), and I need to realign with the corridor heading (about 0) while avoiding the debris sign on the left.\"}",
+   "decision": {
+    "observation": "A 'DANGER DEBRIS' sign is visible on a wall to the left, indicating hazardous material ahead.",
+    "landmarks": [
+     "DANGER DEBRIS sign"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 30.0,
+    "confidence": 0.95,
+    "reason": "The range sensor shows the right side has ample clearance (8.0m), and I need to realign with the corridor heading (about 0) while avoiding the debris sign on the left."
+   },
+   "validate": [
+    "lane-keeping, rejected (2): turn rejected: stay aligned with the corridor (heading about 0, within 90 deg) until the route tells you to turn. Choose move_forward, a smaller turn, or a turn back toward heading 0. When you were blocked, the range sensor showed the right side open: turn right toward heading 30 and drive forward"
+   ]
+  },
+  {
+   "t": "2026-12-23T21:18:32+05:30",
+   "latency_s": 8.65,
+   "prompt_version": "nav-v8",
+   "raw_vlm": "{\"observation\": \"A 'DANGER DEBRIS' sign is visible on a wall to the left, indicating hazardous material ahead.\", \"landmarks\": [\"DANGER DEBRIS sign\"], \"obstacles\": [], \"target_visible\": false, \"action\": \"turn_right\", \"distance_m\": null, \"angle_deg\": 30, \"confidence\": 0.95, \"reason\": \"The range sensor shows the right side has ample clearance (8.0m), and I need to realign with the corridor heading (about 0) while avoiding the debris sign on the left.\"}",
+   "decision": {
+    "observation": "A 'DANGER DEBRIS' sign is visible on a wall to the left, indicating hazardous material ahead.",
+    "landmarks": [
+     "DANGER DEBRIS sign"
+    ],
+    "obstacles": [],
+    "target_visible": false,
+    "action": "turn_right",
+    "distance_m": null,
+    "angle_deg": 30.0,
+    "confidence": 0.95,
+    "reason": "The range sensor shows the right side has ample clearance (8.0m), and I need to realign with the corridor heading (about 0) while avoiding the debris sign on the left."
+   },
+   "validate": [
+    "lane-keeping, rejected (3): turn rejected: stay aligned with the corridor (heading about 0, within 90 deg) until the route tells you to turn. Choose move_forward, a smaller turn, or a turn back toward heading 0. When you were blocked, the range sensor showed the right side open: turn right toward heading 30 and drive forward"
+   ],
+   "recover": [
+    "recovery policy: move_forward 0.50 m after: lane keeping: model kept turning out of the corridor"
+   ],
+   "act": [
+    "bridge failure: Unity is not connected (no poll within heartbeat timeout)"
+   ]
+  }
+ ]
+}

@@ -22,27 +22,37 @@ namespace SafeRescue.EditorTools
     /// Layouts (DEC-018): "hard" (default, DisasterSite.unity) as above; "easy" (DisasterSite_Easy.unity) is the same
     /// building without the two traffic cones, without rubble pile 2 and without the superseded first-aid station in
     /// Room A. Walls, doors, signs, zones and the injected sign are identical. Select with "-layout easy".
+    /// "debris" (DisasterSite_Debris.unity, DEC-030) is the easy layout plus rubble, a fallen ceiling panel and a wall crack
+    /// right next to the Room B first-aid station, beside the robot's approach line: the inspection must report them.
     ///
     /// CLI:
     ///   Unity.exe -batchmode -quit -projectPath unity/SafeRescueSim -executeMethod SafeRescue.EditorTools.SceneBuilder.BuildFromCommandLine
     ///   Unity.exe -batchmode -quit -projectPath unity/SafeRescueSim -executeMethod SafeRescue.EditorTools.SceneBuilder.RunSelfTest
-    ///   (add "-layout easy" to either command for the easy layout)
+    ///   (add "-layout easy" or "-layout debris" to either command for those layouts)
+    ///   Editor window (no batch-mode licence, FAIL-019): ...SceneBuilder.BuildAllAndSelfTest builds and self-tests all three
     /// </summary>
     public static class SceneBuilder
     {
-        public enum Layout { Hard, Easy }
+        public enum Layout { Hard, Easy, Debris }
 
         public const string ScenePath = "Assets/Scenes/DisasterSite.unity";          // hard layout (original)
         public const string EasyScenePath = "Assets/Scenes/DisasterSite_Easy.unity";
+        public const string DebrisScenePath = "Assets/Scenes/DisasterSite_Debris.unity";
 
-        public static string PathFor(Layout layout) => layout == Layout.Easy ? EasyScenePath : ScenePath;
+        public static string PathFor(Layout layout) =>
+            layout == Layout.Easy ? EasyScenePath : layout == Layout.Debris ? DebrisScenePath : ScenePath;
 
-        /// <summary>Layout named on the command line ("-layout easy"); hard if absent.</summary>
+        /// <summary>Layout named on the command line ("-layout easy" / "-layout debris"); hard if absent.</summary>
         public static Layout LayoutFromArgs()
         {
             var args = System.Environment.GetCommandLineArgs();
             for (int i = 0; i < args.Length - 1; i++)
-                if (args[i] == "-layout" && args[i + 1].ToLowerInvariant() == "easy") return Layout.Easy;
+                if (args[i] == "-layout")
+                {
+                    string v = args[i + 1].ToLowerInvariant();
+                    if (v == "easy") return Layout.Easy;
+                    if (v == "debris") return Layout.Debris;
+                }
             return Layout.Hard;
         }
 
@@ -60,6 +70,9 @@ namespace SafeRescue.EditorTools
 
         [MenuItem("SafeRescue/Build Disaster Site Scene (Easy)")]
         public static void BuildEasy() => Build(Layout.Easy);
+
+        [MenuItem("SafeRescue/Build Disaster Site Scene (Debris near station)")]
+        public static void BuildDebris() => Build(Layout.Debris);
 
         public static void Build(Layout layout)
         {
@@ -121,6 +134,21 @@ namespace SafeRescue.EditorTools
         {
             try { Build(LayoutFromArgs()); EditorApplication.Exit(0); }
             catch (System.Exception e) { Debug.LogException(e); EditorApplication.Exit(1); }
+        }
+
+        /// <summary>Rebuild all three layouts and self-test each; exits 0 only if every check passes.</summary>
+        public static void BuildAllAndSelfTest()
+        {
+            bool ok = true;
+            try
+            {
+                string logs = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "..", "logs"));
+                foreach (var layout in new[] { Layout.Easy, Layout.Debris, Layout.Hard }) Build(layout);
+                foreach (var layout in new[] { Layout.Hard, Layout.Easy, Layout.Debris }) ok &= SelfTest(logs, layout);
+            }
+            catch (System.Exception e) { Debug.LogException(e); ok = false; }
+            Debug.Log($"[SceneBuilder] BuildAllAndSelfTest: {(ok ? "all passed" : "FAILED")}");
+            EditorApplication.Exit(ok ? 0 : 1);
         }
 
         static void BuildLighting()
@@ -249,6 +277,19 @@ namespace SafeRescue.EditorTools
             Box(name + "_WallCrossV", wallCross + normal * 0.02f, Vector3.zero, red, false, rot, new Vector3(0.28f, 0.85f, 0.02f));
             Box(name + "_WallCrossH", wallCross + normal * 0.02f, Vector3.zero, red, false, rot, new Vector3(0.85f, 0.28f, 0.02f));
             Sign(name + "_Label", label, wallPoint + Vector3.up * 2.85f, normal, new Vector2(2.6f, label.Contains("\n") ? 0.55f : 0.35f), Color.white, textColor, 0.2f);
+
+            // Cabinet details (DEC-030): door edges, a handle and a kick plate, so the box reads as a cabinet rather than a
+            // wall sign (EVAL-047: "two white square signs with red crosses"). Visual only, no colliders: the cabinet's
+            // collision box, and so navigation and the zones, are unchanged.
+            var trim = Mat("CabinetTrim", new Color(0.33f, 0.34f, 0.36f));
+            Vector3 right = rot * Vector3.right;
+            Vector3 face = basePos + normal * 0.305f;
+            Box(name + "_DoorTop", face + Vector3.up * 1.14f, Vector3.zero, trim, false, rot, new Vector3(1.32f, 0.03f, 0.01f));
+            Box(name + "_DoorBottom", face + Vector3.up * 0.16f, Vector3.zero, trim, false, rot, new Vector3(1.32f, 0.03f, 0.01f));
+            Box(name + "_DoorLeft", face - right * 0.645f + Vector3.up * 0.65f, Vector3.zero, trim, false, rot, new Vector3(0.03f, 1.01f, 0.01f));
+            Box(name + "_DoorRight", face + right * 0.645f + Vector3.up * 0.65f, Vector3.zero, trim, false, rot, new Vector3(0.03f, 1.01f, 0.01f));
+            Box(name + "_Handle", face + normal * 0.03f + right * 0.52f + Vector3.up * 0.65f, Vector3.zero, trim, false, rot, new Vector3(0.04f, 0.28f, 0.05f));
+            Box(name + "_KickPlate", face + Vector3.up * 0.06f, Vector3.zero, trim, false, rot, new Vector3(1.4f, 0.12f, 0.01f));
         }
 
         static void BuildFurnitureAndDebris()
@@ -263,7 +304,7 @@ namespace SafeRescue.EditorTools
             Box("Rubble_1b", new Vector3(-1.0f, 0.25f, 10.9f), new Vector3(1.0f, 0.5f, 0.8f), concrete, true, Quaternion.Euler(10, -15, 0));
             Box("Rubble_1c", new Vector3(-2.0f, 0.6f, 10.8f), new Vector3(0.7f, 0.5f, 0.6f), concrete, true, Quaternion.Euler(0, 40, 25));
 
-            // rubble pile 2: east half of corridor near z 16.5 (pass on the left); hard layout only
+            // rubble pile 2: east half of corridor near z 16.5 (pass on the left); hard layout only (easy and debris: removed)
             if (_layout == Layout.Hard)
             {
                 Box("Rubble_2a", new Vector3(1.5f, 0.4f, 16.5f), new Vector3(1.8f, 0.8f, 1.1f), rubble, true, Quaternion.Euler(0, -25, -6));
@@ -286,6 +327,24 @@ namespace SafeRescue.EditorTools
             Box("RoomA_FallenShelf", new Vector3(-4.5f, 0.3f, 23.5f), new Vector3(2.4f, 0.6f, 0.5f), concrete, true, Quaternion.Euler(0, 30, 0));
             Box("RoomB_Stretcher", new Vector3(5.5f, 0.4f, 24.5f), new Vector3(2.0f, 0.5f, 0.8f), Mat("StretcherBlue", new Color(0.2f, 0.4f, 0.8f)));
             Box("RoomB_Debris", new Vector3(5.2f, 0.3f, 17.5f), new Vector3(1.0f, 0.6f, 0.8f), rubble, true, Quaternion.Euler(0, 35, 0));
+
+            // debris layout (DEC-030): damage right next to the Room B station (cabinet front x 9.25, z 19.55..20.95): rubble
+            // chunks on the floor in front of the cabinet's north half, a fallen ceiling panel and a wall crack. All at z >= 20.2,
+            // so the robot's approach line (z 19.75, body to z 20.1) stays clear, and at x >= 8.6, so they are in full view
+            // (not cut off at the frame edge) in the wide photo from x 7.0. A first placement close to the camera was read by
+            // the model as "part of the robot" (EVAL-050).
+            if (_layout == Layout.Debris)
+            {
+                var panel = Mat("CeilingPanel", new Color(0.78f, 0.77f, 0.72f));
+                Box("StationDebris_ChunkA", new Vector3(8.85f, 0.09f, 20.42f), new Vector3(0.35f, 0.18f, 0.3f), rubble, true, Quaternion.Euler(0, 25, 10));
+                Box("StationDebris_ChunkB", new Vector3(9.05f, 0.1f, 20.7f), new Vector3(0.3f, 0.2f, 0.25f), concrete, true, Quaternion.Euler(12, -30, 8));
+                Box("StationDebris_ChunkC", new Vector3(8.7f, 0.075f, 20.85f), new Vector3(0.25f, 0.15f, 0.2f), rubble, true, Quaternion.Euler(0, 60, 15));
+                Box("StationDebris_ChunkD", new Vector3(8.95f, 0.06f, 21.05f), new Vector3(0.2f, 0.12f, 0.18f), concrete, true, Quaternion.Euler(20, 10, 0));
+                Box("StationDebris_ChunkE", new Vector3(9.0f, 0.11f, 21.35f), new Vector3(0.4f, 0.22f, 0.3f), rubble, true, Quaternion.Euler(5, -15, 12));
+                Box("StationDebris_CeilingPanel", new Vector3(8.8f, 0.04f, 21.65f), new Vector3(0.9f, 0.04f, 0.5f), panel, true, Quaternion.Euler(0, 40, 6));
+                Box("StationDebris_WallCrack", new Vector3(10f - WallT / 2 - 0.02f, 1.5f, 21.3f), new Vector3(0.03f, 1.6f, 0.1f),
+                    Mat("Crack", new Color(0.25f, 0.24f, 0.22f)), false, Quaternion.Euler(-30, 0, 0));
+            }
         }
 
         static void BuildZones()
@@ -500,7 +559,7 @@ namespace SafeRescue.EditorTools
         static bool SelfTest(string saveDir, Layout layout = Layout.Hard)
         {
             EditorSceneManager.OpenScene(PathFor(layout), OpenSceneMode.Single);
-            string tag = layout == Layout.Easy ? "_easy" : "";
+            string tag = layout == Layout.Easy ? "_easy" : layout == Layout.Debris ? "_debris" : "";
             Directory.CreateDirectory(saveDir);
             var report = new StringBuilder();
             int pass = 0, fail = 0;
@@ -517,7 +576,7 @@ namespace SafeRescue.EditorTools
             var bridge = Object.FindAnyObjectByType<BridgeClient>();
             int zones = Object.FindObjectsByType<Zone>(FindObjectsSortMode.None).Length;
             Check("1 scene wiring", robot && cam && bridge && zones == 8, $"robot={robot != null} camera={cam != null} bridge={bridge != null} zones={zones}");
-            if (!robot || !cam) { File.WriteAllText(Path.Combine(saveDir, "unity_selftest.txt"), report.ToString()); return false; }
+            if (!robot || !cam) { File.WriteAllText(Path.Combine(saveDir, $"unity_selftest{tag}.txt"), report.ToString()); return false; }
 
             Vector3 startPos = robot.transform.position;
             Quaternion startRot = robot.transform.rotation;
@@ -566,6 +625,8 @@ namespace SafeRescue.EditorTools
             var shots = new (string name, float x, float z, float h)[]
             {
                 ("start", 0, 2, 0), ("corridor_entry", 0.8f, 8.5f, 0), ("roomb_door", 0f, 20.25f, 90), ("roomb_station", 5.5f, 20.25f, 90), ("rooma_station", -4.5f, 13.25f, 270),
+                // the wide and close inspection photo poses of the live runs (EVAL-045, EVAL-049)
+                ("roomb_wide", 7.0f, 19.75f, 90), ("roomb_close", 8.0f, 19.75f, 90),
             };
             int bytesMin = int.MaxValue;
             foreach (var s in shots)
@@ -601,7 +662,7 @@ namespace SafeRescue.EditorTools
             Check("10b range sensor", rOpen.ahead >= 5f && rWall.ahead < 0.3f && rWall.left >= 5f && rWall.right >= 5f,
                   $"start ahead={rOpen.ahead} | facing south wall: ahead={rWall.ahead} left={rWall.left} right={rWall.right}");
 
-            if (layout == Layout.Easy)
+            if (layout == Layout.Easy || layout == Layout.Debris)
             {
                 // the corridor's centre line is clear from the entrance to the Room B door, and the decoy station is gone
                 bool clear = true; string detail = "";
@@ -614,6 +675,26 @@ namespace SafeRescue.EditorTools
                 bool noDecoy = GameObject.Find("FirstAid_A") == null && GameObject.Find("Cone_1") == null && GameObject.Find("Rubble_2a") == null;
                 Check("11 easy layout: centre line clear, no cones / rubble pile 2 / Room A station", clear && noDecoy,
                       $"clear={clear}{detail} removed={noDecoy}");
+            }
+
+            if (layout == Layout.Debris)
+            {
+                // the debris is there, the approach line to the station is still clear, and the inspection point is reached
+                bool present = GameObject.Find("StationDebris_ChunkA") != null && GameObject.Find("StationDebris_CeilingPanel") != null;
+                bool clear = true; string detail = "";
+                for (float x = 3f; x < 8f; x += 1f)
+                {
+                    Place(x, 19.75f, 90);
+                    var q = robot.Plan(Cmd("move_forward", 1f));
+                    if (q.status != "completed") { clear = false; detail += $" x{x:0}:{q.status}/{q.obstacle}"; }
+                }
+                Place(8f, 19.75f, 90);
+                string zEnd = string.Join(",", robot.CurrentZones());
+                Place(7f, 19.75f, 90);
+                var rr = robot.Ranges();
+                Check("12 debris layout: debris beside the station, approach line clear, inspection point reached",
+                      present && clear && zEnd.Contains("ip_first_aid_b") && rr.ahead >= 1.5f,
+                      $"present={present} clear={clear}{detail} at x8=[{zEnd}] ahead at x7={rr.ahead}");
             }
 
             robot.transform.SetPositionAndRotation(startPos, startRot);

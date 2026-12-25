@@ -198,27 +198,51 @@ def build_nav_prompt(
     return "\n".join(line for line in lines if line)
 
 
-INSPECTION_PROMPT_VERSION = "inspect-v1"
+INSPECTION_PROMPT_VERSION = "inspect-v3"
 
+# inspect-v2 (DEC-028): one call per photo (wide approach photo, close photo); "satisfactory" explicitly covers "the area
+# is visible and shows no problem". It changed no answer in the offline check (EVAL-047): inside the checklist the model
+# still treated an empty floor as "not visible", although asked plainly it said the floor was visible and empty.
+# inspect-v3 (DEC-029): the model first describes the scene ("scene" field), then answers the items (EVAL-047).
 INSPECTION_SYSTEM_PROMPT = """You are the inspection module of a ground rescue robot in an earthquake-damaged building (a simulation).
-The robot has reached the inspection point. You see ONE image from its forward-facing camera.
+You see ONE image from the robot's forward-facing camera. The prompt says which photo it is; each photo is assessed separately.
 
-Assess each checklist item ONLY from what is visible in this image. Do not guess.
+First describe the scene in the "scene" field: the floor (is it visible? is anything lying on it?), the target and its condition, and the walls around it.
+Then assess each checklist item from what is visible in this image and your description. Do not guess.
 For every item give:
-- "assessment": "satisfactory" (no problem visible), "concern" (a problem is visible), or "unclear" (the image does not show enough to judge)
+- "assessment":
+  "satisfactory" = the part of the scene the item is about IS visible in the image and shows no problem
+                   (seeing no problem in a visible area is evidence, not a reason for "unclear");
+  "concern" = a problem is visible;
+  "unclear" = the part of the scene the item is about is NOT in the image, or is too dark or blurred to judge.
 - "note": the visual evidence in a few words
 
 Respond with ONLY a JSON object, no other text:
-{"target_visible": true|false, "items": [{"item": "<checklist item>", "assessment": "satisfactory|concern|unclear", "note": "<evidence>"}], "summary": "<one or two sentences>"}"""
+{"scene": "<two or three sentences>", "target_visible": true|false, "items": [{"item": "<checklist item>", "assessment": "satisfactory|concern|unclear", "note": "<evidence>"}], "summary": "<one or two sentences>"}"""
+
+INSPECTION_VIEWS = {
+    "wide": "PHOTO: the WIDE photo, taken on the approach a few metres before the target, facing it. It shows the "
+            "target and its surroundings (floor, access route, nearby walls).",
+    "close": "PHOTO: the CLOSE photo, taken at the inspection point right in front of the target. The target may fill "
+             "the frame or be cut off at the edges.",
+}
 
 
-def build_inspection_prompt(objective: str, destination: DestinationResolution, checklist: list[str], correction: str = "") -> str:
+def build_inspection_prompt(objective: str, destination: DestinationResolution, checklist: list[str], correction: str = "",
+                            guidance: list[str] | None = None, view: str | None = None) -> str:
+    guidance = guidance or []
+    items = []
+    for i, item in enumerate(checklist, 1):
+        items.append(f"{i}. {item}")
+        if i <= len(guidance) and guidance[i - 1]:
+            items.append(f"   Look at: {guidance[i - 1]}")
     lines = [
         f"MISSION: {objective}",
         f"TARGET: {destination.entity.replace('_', ' ')}"
         + (f" in {destination.location.replace('_', ' ').title()}" if destination.location else ""),
+        *([INSPECTION_VIEWS[view]] if view in INSPECTION_VIEWS else []),
         "CHECKLIST (answer every item, in this order):",
-        *[f"{i}. {item}" for i, item in enumerate(checklist, 1)],
+        *items,
     ]
     if correction:
         lines.append(f"YOUR PREVIOUS ANSWER WAS NOT ACCEPTED: {correction}. Answer again with valid JSON.")

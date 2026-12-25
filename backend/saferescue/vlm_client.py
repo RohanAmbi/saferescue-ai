@@ -31,7 +31,7 @@ class VLMResponse:
 
 
 class VLMClient(Protocol):
-    def infer(self, system: str, prompt: str, image_b64: str) -> VLMResponse: ...
+    def infer(self, system: str, prompt: str, image_b64: str, max_new_tokens: int | None = None) -> VLMResponse: ...
 
 
 class HttpVLMClient:
@@ -53,7 +53,7 @@ class HttpVLMClient:
         r.raise_for_status()
         return r.json()
 
-    def infer(self, system: str, prompt: str, image_b64: str) -> VLMResponse:
+    def infer(self, system: str, prompt: str, image_b64: str, max_new_tokens: int | None = None) -> VLMResponse:
         t0 = time.perf_counter()
         try:
             r = httpx.post(
@@ -63,7 +63,7 @@ class HttpVLMClient:
                     "system": system,
                     "prompt": prompt,
                     "image_b64": image_b64,
-                    "max_new_tokens": self.max_new_tokens,
+                    "max_new_tokens": max_new_tokens or self.max_new_tokens,
                 },
                 timeout=self.timeout_s,
             )
@@ -155,6 +155,7 @@ def parse_inspection(text: str, checklist: list[str]) -> InspectionReport:
     return InspectionReport(
         status="completed",
         items=items,
+        scene=str(data.get("scene", ""))[:600],
         summary=str(data.get("summary", ""))[:600],
         target_visible=bool(data.get("target_visible", False)),
     )

@@ -8,8 +8,8 @@ using UnityEngine.Networking;
 namespace SafeRescue
 {
     /// <summary>
-    /// Long-polls the Python backend for requests (capture / move), executes them in the scene,
-    /// and posts results back. Results are cached per command_id so a re-delivered command is
+    /// Long-polls the Python backend for requests (capture / move; reset for data generation only), executes them in
+    /// the scene, and posts results back. Results are cached per command_id so a re-delivered command is
     /// never executed twice.
     /// </summary>
     public class BridgeClient : MonoBehaviour
@@ -90,6 +90,18 @@ namespace SafeRescue
                     Remember(cmd.command_id, result);
                 }
             }
+            else if (request.type == "reset")
+            {
+                // Phase 7 data generation only (DEC-035): new start pose (and animation speed) between simulated
+                // missions. Live missions never send this request.
+                while (robot.IsBusy) yield return null;
+                if (request.speed_scale > 0f) robot.speedScale = request.speed_scale;
+                string err;
+                if (robot.ResetTo(request.pose.x, request.pose.z, request.pose.heading_deg, out err))
+                    response.observation = BuildState();
+                else
+                    response.error = "reset failed: " + err;
+            }
             else
             {
                 response.error = $"unknown request type '{request.type}'";
@@ -105,6 +117,21 @@ namespace SafeRescue
             return new ObservationDto
             {
                 image_b64 = b64,
+                width = robotCamera.captureWidth,
+                height = robotCamera.captureHeight,
+                pose = robot.CurrentPose(),
+                zones = robot.CurrentZones(),
+                frame = robotCamera.FrameCount,
+                ranges = robot.Ranges(),
+            };
+        }
+
+        /// <summary>Pose, zones and range readings without a camera frame (reply to reset).</summary>
+        ObservationDto BuildState()
+        {
+            return new ObservationDto
+            {
+                image_b64 = "",
                 width = robotCamera.captureWidth,
                 height = robotCamera.captureHeight,
                 pose = robot.CurrentPose(),

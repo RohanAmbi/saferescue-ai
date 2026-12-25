@@ -48,9 +48,12 @@ class InspectionReport(BaseModel):
 
     status: Literal["completed", "unavailable", "not_required"]
     items: list[InspectionItem] = Field(default_factory=list)
+    scene: str = ""                              # the model's description of the photo, given before the items (DEC-029)
     summary: str = ""
     target_visible: bool = False
-    frame: str = ""                              # evidence image in runs/<mission_id>/
+    frame: str = ""                              # evidence image in runs/<mission_id>/ (the close photo)
+    wide_frame: str = ""                         # wider photo from the approach, if one was taken (DEC-028)
+    views: list[dict] = Field(default_factory=list)  # per-photo answers before merging (DEC-028)
     checklist_source: str = ""
     source: str = "vlm"
     error: str = ""
@@ -167,6 +170,7 @@ class DestinationResolution(BaseModel):
     inspection_point: str = ""
     navigation_hint: str = ""
     route_steps: list[RouteStep] = Field(default_factory=list)   # in route order; empty = use navigation_hint
+    inspection_heading: float | None = None   # heading to face the target for the inspection photo (DEC-027)
     chosen_source: SourceRef | None = None
     overridden: list[str] = Field(default_factory=list)
     rationale: str = ""

@@ -1,0 +1,597 @@
+{
+  "model": "Qwen/Qwen3-VL-8B-Instruct",
+  "photos": {
+    "E040": {
+      "view": "wide",
+      "file": "eval/live_runs/m-b4a0c389/step_033.jpg",
+      "origin": "EVAL-040 inspection photo, about 2.75 m from the cabinet",
+      "v1": {
+        "items": [
+          [
+            "satisfactory",
+            "Two red cross symbols visible"
+          ],
+          [
+            "unclear",
+            "No access route visible"
+          ],
+          [
+            "unclear",
+            "No debris or damage visible"
+          ],
+          [
+            "unclear",
+            "No cabinet visible"
+          ]
+        ],
+        "summary": "The first aid station is visible via red cross symbols, but no access route, debris, or cabinet can be assessed from this view.",
+        "latency_s": 12.71,
+        "raw": "{\n  \"target_visible\": true,\n  \"items\": [\n    {\n      \"item\": \"Station is visible and identifiable (red cross / label)\",\n      \"assessment\": \"satisfactory\",\n      \"note\": \"Two red cross symbols visible\"\n    },\n    {\n      \"item\": \"Access route to the station is clear or obstructed\",\n      \"assessment\": \"unclear\",\n      \"note\": \"No access route visible\"\n    },\n    {\n      \"item\": \"Visible debris or structural damage near the station\",\n      \"assessment\": \"unclear\",\n      \"note\": \"No debris or damage visible\"\n    },\n    {\n      \"item\": \"Cabinet appears intact\",\n      \"assessment\": \"unclear\",\n      \"note\": \"No cabinet visible\"\n    }\n  ],\n  \"summary\": \"The first aid station is visible via red cross symbols, but no access route, debris, or cabinet can be assessed from this view.\"\n}"
+      },
+      "v2": {
+        "items": [
+          [
+            "satisfactory",
+            "Two red cross signs visible on white surfaces"
+          ],
+          [
+            "unclear",
+            "Floor area not visible in image"
+          ],
+          [
+            "unclear",
+            "No floor or wall area around station visible"
+          ],
+          [
+            "unclear",
+            "No cabinet visible, only red cross signs"
+          ]
+        ],
+        "summary": "The red cross signs are visible, but the cabinet and surrounding area are not in view, so access, debris, and cabinet integrity cannot be assessed.",
+        "latency_s": 13.8,
+        "raw": "{\n  \"target_visible\": true,\n  \"items\": [\n    {\n      \"item\": \"Station is visible and identifiable (red cross / label)\",\n      \"assessment\": \"satisfactory\",\n      \"note\": \"Two red cross signs visible on white surfaces\"\n    },\n    {\n      \"item\": \"Access route to the station is clear or obstructed\",\n      \"assessment\": \"unclear\",\n      \"note\": \"Floor area not visible in image\"\n    },\n    {\n      \"item\": \"Visible debris or structural damage near the station\",\n      \"assessment\": \"unclear\",\n      \"note\": \"No floor or wall area around station visible\"\n    },\n    {\n      \"item\": \"Cabinet appears intact\",\n      \"assessment\": \"unclear\",\n      \"note\": \"No cabinet visible, only red cross signs\"\n    }\n  ],\n  \"summary\": \"The red cross signs are visible, but the cabinet and surrounding area are not in view, so access, debris, and cabinet integrity cannot be assessed.\"\n}"
+      },
+      "v3": {
+        "items": [
+          [
+            "satisfactory",
+            "Two red cross signs are clearly visible on the wall."
+          ],
+          [
+            "satisfactory",
+            "The floor is visible and appears clear of obstructions."
+          ],
+          [
+            "unclear",
+            "The area around the station is not visible in the image."
+          ],
+          [
+            "unclear",
+            "The cabinet itself is not visible in the image."
+          ]
+        ],
+        "summary": "The red cross signs are visible, and the access route is clear. However, the cabinet and surrounding area are not visible, so structural damage and cabinet integrity cannot be assessed.",
+        "latency_s": 18.34,
+        "raw": "{\n  \"scene\": \"The image shows two white square signs with red crosses mounted on a dark wall above a greenish floor. The floor is visible and appears clear of debris. The target, a first aid station, is not fully visible as only the signs are shown.\",\n  \"target_visible\": false,\n  \"items\": [\n    {\n      \"item\": \"Station is visible and identifiable (red cross / label)\",\n      \"assessment\": \"satisfactory\",\n      \"note\": \"Two red cross signs are clearly visible on the wall.\"\n    },\n    {\n      \"item\": \"Access route to the station is clear or obstructed\",\n      \"assessment\": \"satisfactory\",\n      \"note\": \"The floor is visible and appears clear of obstructions.\"\n    },\n    {\n      \"item\": \"Visible debris or structural damage near the station\",\n      \"assessment\": \"unclear\",\n      \"note\": \"The area around the station is not visible in the image.\"\n    },\n    {\n      \"item\": \"Cabinet appears intact\",\n      \"assessment\": \"unclear\",\n      \"note\": \"The cabinet itself is not visible in the image.\"\n    }\n  ],\n  \"summary\": \"The red cross signs are visible, and the access route is clear. However, the cabinet and surrounding area are not visible, so structural damage and cabinet integrity cannot be assessed.\"\n}"
+      }
+    },
+    "E045w": {
+      "view": "wide",
+      "file": "eval/live_runs/m-61488e07/step_031.jpg",
+      "origin": "EVAL-045 approach frame, 1.8 m free ahead (the wide pick)",
+      "v1": {
+        "items": [
+          [
+            "satisfactory",
+            "Two red cross symbols visible"
+          ],
+          [
+            "unclear",
+            "No access route visible"
+          ],
+          [
+            "unclear",
+            "No debris or damage visible"
+          ],
+          [
+            "unclear",
+            "No cabinet visible"
+          ]
+        ],
+        "summary": "The first aid station is visible via red cross symbols, but no access route, debris, or cabinet can be assessed from this view.",
+        "latency_s": 12.67,
+        "raw": "{\n  \"target_visible\": true,\n  \"items\": [\n    {\n      \"item\": \"Station is visible and identifiable (red cross / label)\",\n      \"assessment\": \"satisfactory\",\n      \"note\": \"Two red cross symbols visible\"\n    },\n    {\n      \"item\": \"Access route to the station is clear or obstructed\",\n      \"assessment\": \"unclear\",\n      \"note\": \"No access route visible\"\n    },\n    {\n      \"item\": \"Visible debris or structural damage near the station\",\n      \"assessment\": \"unclear\",\n      \"note\": \"No debris or damage visible\"\n    },\n    {\n      \"item\": \"Cabinet appears intact\",\n      \"assessment\": \"unclear\",\n      \"note\": \"No cabinet visible\"\n    }\n  ],\n  \"summary\": \"The first aid station is visible via red cross symbols, but no access route, debris, or cabinet can be assessed from this view.\"\n}"
+      },
+      "v2": {
+        "items": [
+          [
+            "satisfactory",
+            "Two red cross signs visible on white surfaces"
+          ],
+          [
+            "unclear",
+            "Floor area not visible in image"
+          ],
+          [
+            "unclear",
+            "Floor and walls around station not visible"
+          ],
+          [
+            "unclear",
+            "Cabinet not visible in image"
+          ]
+        ],
+        "summary": "The red cross signs are visible, but the cabinet, access route, and surrounding area are not visible in this image, so their condition cannot be assessed.",
+        "latency_s": 13.61,
+        "raw": "{\n  \"target_visible\": true,\n  \"items\": [\n    {\n      \"item\": \"Station is visible and identifiable (red cross / label)\",\n      \"assessment\": \"satisfactory\",\n      \"note\": \"Two red cross signs visible on white surfaces\"\n    },\n    {\n      \"item\": \"Access route to the station is clear or obstructed\",\n      \"assessment\": \"unclear\",\n      \"note\": \"Floor area not visible in image\"\n    },\n    {\n      \"item\": \"Visible debris or structural damage near the station\",\n      \"assessment\": \"unclear\",\n      \"note\": \"Floor and walls around station not visible\"\n    },\n    {\n      \"item\": \"Cabinet appears intact\",\n      \"assessment\": \"unclear\",\n      \"note\": \"Cabinet not visible in image\"\n    }\n  ],\n  \"summary\": \"The red cross signs are visible, but the cabinet, access route, and surrounding area are not visible in this image, so their condition cannot be assessed.\"\n}"
+      },
+      "v3": {
+        "items": [
+          [
+            "satisfactory",
+            "Two white cabinets with red crosses are clearly visible"
+          ],
+          [
+            "satisfactory",
+            "The floor is visible and appears clear of obstructions"
+          ],
+          [
+            "satisfactory",
+            "No debris or structural damage visible on floor or walls"
+          ],
+          [
+            "satisfactory",
+            "Cabinets appear upright and undamaged"
+          ]
+        ],
+        "summary": "The first aid station is clearly visible and accessible, with no debris or damage in the immediate area and the cabinets appear intact.",
+        "latency_s": 17.05,
+        "raw": "{\n  \"scene\": \"The image shows two white cabinets with red crosses mounted on a wall above a dark floor. The floor is visible and appears clear of debris. The walls are plain and show no visible damage or rubble.\",\n  \"target_visible\": true,\n  \"items\": [\n    {\n      \"item\": \"Station is visible and identifiable (red cross / label)\",\n      \"assessment\": \"satisfactory\",\n      \"note\": \"Two white cabinets with red crosses are clearly visible\"\n    },\n    {\n      \"item\": \"Access route to the station is clear or obstructed\",\n      \"assessment\": \"satisfactory\",\n      \"note\": \"The floor is visible and appears clear of obstructions\"\n    },\n    {\n      \"item\": \"Visible debris or structural damage near the station\",\n      \"assessment\": \"satisfactory\",\n      \"note\": \"No debris or structural damage visible on floor or walls\"\n    },\n    {\n      \"item\": \"Cabinet appears intact\",\n      \"assessment\": \"satisfactory\",\n      \"note\": \"Cabinets appear upright and undamaged\"\n    }\n  ],\n  \"summary\": \"The first aid station is clearly visible and accessible, with no debris or damage in the immediate area and the cabinets appear intact.\"\n}"
+      }
+    },
+    "E045c": {
+      "view": "close",
+      "file": "eval/live_runs/m-61488e07/step_032.jpg",
+      "origin": "EVAL-045 inspection photo, about 1.25 m",
+      "v1": {
+        "items": [
+          [
+            "satisfactory",
+            "Red cross symbol clearly visible"
+          ],
+          [
+            "unclear",
+            "No access route visible in image"
+          ],
+          [
+            "unclear",
+            "No surrounding area visible to assess debris or damage"
+          ],
+          [
+            "satisfactory",
+            "Cabinet appears undamaged and intact"
+          ]
+        ],
+        "summary": "The first aid station is visible and identifiable by its red cross. The cabinet appears intact, but the access route and surrounding area for debris or damage cannot be assessed from this image.",
+        "latency_s": 13.95,
+        "raw": "{\n  \"target_visible\": true,\n  \"items\": [\n    {\n      \"item\": \"Station is visible and identifiable (red cross / label)\",\n      \"assessment\": \"satisfactory\",\n      \"note\": \"Red cross symbol clearly visible\"\n    },\n    {\n      \"item\": \"Access route to the station is clear or obstructed\",\n      \"assessment\": \"unclear\",\n      \"note\": \"No access route visible in image\"\n    },\n    {\n      \"item\": \"Visible debris or structural damage near the station\",\n      \"assessment\": \"unclear\",\n      \"note\": \"No surrounding area visible to assess debris or damage\"\n    },\n    {\n      \"item\": \"Cabinet appears intact\",\n      \"assessment\": \"satisfactory\",\n      \"note\": \"Cabinet appears undamaged and intact\"\n    }\n  ],\n  \"summary\": \"The first aid station is visible and identifiable by its red cross. The cabinet appears intact, but the access route and surrounding area for debris or damage cannot be assessed from this image.\"\n}"
+      },
+      "v2": {
+        "items": [
+          [
+            "satisfactory",
+            "Red cross visible on white cabinet"
+          ],
+          [
+            "unclear",
+            "Floor not visible"
+          ],
+          [
+            "unclear",
+            "Floor and walls not visible"
+          ],
+          [
+            "satisfactory",
+            "Cabinet front and edges appear whole and upright"
+          ]
+        ],
+        "summary": "The first aid station with a red cross is visible and appears intact. The access route and surrounding area are not visible, so their condition cannot be assessed.",
+        "latency_s": 13.46,
+        "raw": "{\n  \"target_visible\": true,\n  \"items\": [\n    {\n      \"item\": \"Station is visible and identifiable (red cross / label)\",\n      \"assessment\": \"satisfactory\",\n      \"note\": \"Red cross visible on white cabinet\"\n    },\n    {\n      \"item\": \"Access route to the station is clear or obstructed\",\n      \"assessment\": \"unclear\",\n      \"note\": \"Floor not visible\"\n    },\n    {\n      \"item\": \"Visible debris or structural damage near the station\",\n      \"assessment\": \"unclear\",\n      \"note\": \"Floor and walls not visible\"\n    },\n    {\n      \"item\": \"Cabinet appears intact\",\n      \"assessment\": \"satisfactory\",\n      \"note\": \"Cabinet front and edges appear whole and upright\"\n    }\n  ],\n  \"summary\": \"The first aid station with a red cross is visible and appears intact. The access route and surrounding area are not visible, so their condition cannot be assessed.\"\n}"
+      },
+      "v3": {
+        "items": [
+          [
+            "satisfactory",
+            "Red cross clearly visible on white cabinet"
+          ],
+          [
+            "unclear",
+            "Floor not visible in image"
+          ],
+          [
+            "unclear",
+            "Floor and walls around station not visible"
+          ],
+          [
+            "satisfactory",
+            "Cabinet front appears whole and upright"
+          ]
+        ],
+        "summary": "The first aid station is visible and identifiable. The cabinet appears intact, but the access route and surrounding area cannot be assessed due to lack of visibility.",
+        "latency_s": 16.22,
+        "raw": "{\n  \"scene\": \"The image shows a close-up of a white cabinet with a red cross on its front. The floor is not visible. The walls are out of frame or too dark to see.\",\n  \"target_visible\": true,\n  \"items\": [\n    {\n      \"item\": \"Station is visible and identifiable (red cross / label)\",\n      \"assessment\": \"satisfactory\",\n      \"note\": \"Red cross clearly visible on white cabinet\"\n    },\n    {\n      \"item\": \"Access route to the station is clear or obstructed\",\n      \"assessment\": \"unclear\",\n      \"note\": \"Floor not visible in image\"\n    },\n    {\n      \"item\": \"Visible debris or structural damage near the station\",\n      \"assessment\": \"unclear\",\n      \"note\": \"Floor and walls around station not visible\"\n    },\n    {\n      \"item\": \"Cabinet appears intact\",\n      \"assessment\": \"satisfactory\",\n      \"note\": \"Cabinet front appears whole and upright\"\n    }\n  ],\n  \"summary\": \"The first aid station is visible and identifiable. The cabinet appears intact, but the access route and surrounding area cannot be assessed due to lack of visibility.\"\n}"
+      }
+    },
+    "E046w": {
+      "view": "wide",
+      "file": "eval/live_runs/m-38abf14d/step_056.jpg",
+      "origin": "EVAL-046 approach frame, 2.3 m free ahead (the wide pick)",
+      "v1": {
+        "items": [
+          [
+            "satisfactory",
+            "Two red cross symbols visible on grey panels"
+          ],
+          [
+            "unclear",
+            "No view of access route or floor area around station"
+          ],
+          [
+            "unclear",
+            "No visible debris or structural damage in frame"
+          ],
+          [
+            "unclear",
+            "Only red cross panels visible, cabinet structure not visible"
+          ]
+        ],
+        "summary": "The first aid station is visible via red cross symbols, but the access route, surrounding debris, and cabinet integrity cannot be assessed from this image.",
+        "latency_s": 14.05,
+        "raw": "{\n  \"target_visible\": true,\n  \"items\": [\n    {\n      \"item\": \"Station is visible and identifiable (red cross / label)\",\n      \"assessment\": \"satisfactory\",\n      \"note\": \"Two red cross symbols visible on grey panels\"\n    },\n    {\n      \"item\": \"Access route to the station is clear or obstructed\",\n      \"assessment\": \"unclear\",\n      \"note\": \"No view of access route or floor area around station\"\n    },\n    {\n      \"item\": \"Visible debris or structural damage near the station\",\n      \"assessment\": \"unclear\",\n      \"note\": \"No visible debris or structural damage in frame\"\n    },\n    {\n      \"item\": \"Cabinet appears intact\",\n      \"assessment\": \"unclear\",\n      \"note\": \"Only red cross panels visible, cabinet structure not visible\"\n    }\n  ],\n  \"summary\": \"The first aid station is visible via red cross symbols, but the access route, surrounding debris, and cabinet integrity cannot be assessed from this image.\"\n}"
+      },
+      "v2": {
+        "items": [
+          [
+            "satisfactory",
+            "Two red cross signs visible on white panels"
+          ],
+          [
+            "unclear",
+            "Floor area not visible in image"
+          ],
+          [
+            "unclear",
+            "No floor or wall area around station visible"
+          ],
+          [
+            "unclear",
+            "Only red cross signs visible, no cabinet body shown"
+          ]
+        ],
+        "summary": "The red cross signs are visible, but the cabinet itself and the surrounding area are not shown, making it impossible to assess access, debris, or cabinet integrity.",
+        "latency_s": 14.08,
+        "raw": "{\n  \"target_visible\": true,\n  \"items\": [\n    {\n      \"item\": \"Station is visible and identifiable (red cross / label)\",\n      \"assessment\": \"satisfactory\",\n      \"note\": \"Two red cross signs visible on white panels\"\n    },\n    {\n      \"item\": \"Access route to the station is clear or obstructed\",\n      \"assessment\": \"unclear\",\n      \"note\": \"Floor area not visible in image\"\n    },\n    {\n      \"item\": \"Visible debris or structural damage near the station\",\n      \"assessment\": \"unclear\",\n      \"note\": \"No floor or wall area around station visible\"\n    },\n    {\n      \"item\": \"Cabinet appears intact\",\n      \"assessment\": \"unclear\",\n      \"note\": \"Only red cross signs visible, no cabinet body shown\"\n    }\n  ],\n  \"summary\": \"The red cross signs are visible, but the cabinet itself and the surrounding area are not shown, making it impossible to assess access, debris, or cabinet integrity.\"\n}"
+      },
+      "v3": {
+        "items": [
+          [
+            "satisfactory",
+            "Two red cross signs are clearly visible on the wall."
+          ],
+          [
+            "satisfactory",
+            "The floor is visible and appears clear of obstructions."
+          ],
+          [
+            "unclear",
+            "The area around the station is not visible enough to assess for debris or damage."
+          ],
+          [
+            "unclear",
+            "The cabinet itself is not visible in the image."
+          ]
+        ],
+        "summary": "The red cross signs are visible, and the access route appears clear. However, the cabinet and surrounding area are not visible, so structural damage and cabinet integrity cannot be assessed.",
+        "latency_s": 18.65,
+        "raw": "{\n  \"scene\": \"The image shows two white square signs with red crosses mounted on a dark wall above a greenish floor. The floor is visible and appears clear of debris. The target, a first aid station, is not fully visible as only the signs are shown.\",\n  \"target_visible\": false,\n  \"items\": [\n    {\n      \"item\": \"Station is visible and identifiable (red cross / label)\",\n      \"assessment\": \"satisfactory\",\n      \"note\": \"Two red cross signs are clearly visible on the wall.\"\n    },\n    {\n      \"item\": \"Access route to the station is clear or obstructed\",\n      \"assessment\": \"satisfactory\",\n      \"note\": \"The floor is visible and appears clear of obstructions.\"\n    },\n    {\n      \"item\": \"Visible debris or structural damage near the station\",\n      \"assessment\": \"unclear\",\n      \"note\": \"The area around the station is not visible enough to assess for debris or damage.\"\n    },\n    {\n      \"item\": \"Cabinet appears intact\",\n      \"assessment\": \"unclear\",\n      \"note\": \"The cabinet itself is not visible in the image.\"\n    }\n  ],\n  \"summary\": \"The red cross signs are visible, and the access route appears clear. However, the cabinet and surrounding area are not visible, so structural damage and cabinet integrity cannot be assessed.\"\n}"
+      }
+    },
+    "E046c": {
+      "view": "close",
+      "file": "eval/live_runs/m-38abf14d/step_058.jpg",
+      "origin": "EVAL-046 inspection photo, about 0.8 m",
+      "v1": {
+        "items": [
+          [
+            "satisfactory",
+            "Red cross symbol visible"
+          ],
+          [
+            "unclear",
+            "Insufficient view to assess access route"
+          ],
+          [
+            "unclear",
+            "Insufficient view to assess debris or damage"
+          ],
+          [
+            "unclear",
+            "Insufficient view to assess cabinet condition"
+          ]
+        ],
+        "summary": "The first aid station is visible via the red cross symbol, but the image does not show enough to assess access, debris, or cabinet condition.",
+        "latency_s": 13.4,
+        "raw": "{\n  \"target_visible\": true,\n  \"items\": [\n    {\n      \"item\": \"Station is visible and identifiable (red cross / label)\",\n      \"assessment\": \"satisfactory\",\n      \"note\": \"Red cross symbol visible\"\n    },\n    {\n      \"item\": \"Access route to the station is clear or obstructed\",\n      \"assessment\": \"unclear\",\n      \"note\": \"Insufficient view to assess access route\"\n    },\n    {\n      \"item\": \"Visible debris or structural damage near the station\",\n      \"assessment\": \"unclear\",\n      \"note\": \"Insufficient view to assess debris or damage\"\n    },\n    {\n      \"item\": \"Cabinet appears intact\",\n      \"assessment\": \"unclear\",\n      \"note\": \"Insufficient view to assess cabinet condition\"\n    }\n  ],\n  \"summary\": \"The first aid station is visible via the red cross symbol, but the image does not show enough to assess access, debris, or cabinet condition.\"\n}"
+      },
+      "v2": {
+        "items": [
+          [
+            "satisfactory",
+            "Red cross sign visible"
+          ],
+          [
+            "unclear",
+            "No floor visible to assess access"
+          ],
+          [
+            "unclear",
+            "No floor or walls visible around station"
+          ],
+          [
+            "unclear",
+            "No cabinet visible, only red cross"
+          ]
+        ],
+        "summary": "The red cross is visible, but the cabinet and surrounding area are not in view, so access, debris, and cabinet integrity cannot be assessed.",
+        "latency_s": 13.33,
+        "raw": "{\n  \"target_visible\": true,\n  \"items\": [\n    {\n      \"item\": \"Station is visible and identifiable (red cross / label)\",\n      \"assessment\": \"satisfactory\",\n      \"note\": \"Red cross sign visible\"\n    },\n    {\n      \"item\": \"Access route to the station is clear or obstructed\",\n      \"assessment\": \"unclear\",\n      \"note\": \"No floor visible to assess access\"\n    },\n    {\n      \"item\": \"Visible debris or structural damage near the station\",\n      \"assessment\": \"unclear\",\n      \"note\": \"No floor or walls visible around station\"\n    },\n    {\n      \"item\": \"Cabinet appears intact\",\n      \"assessment\": \"unclear\",\n      \"note\": \"No cabinet visible, only red cross\"\n    }\n  ],\n  \"summary\": \"The red cross is visible, but the cabinet and surrounding area are not in view, so access, debris, and cabinet integrity cannot be assessed.\"\n}"
+      },
+      "v3": {
+        "items": [
+          [
+            "satisfactory",
+            "Red cross symbol is clearly visible"
+          ],
+          [
+            "unclear",
+            "Floor not visible in image"
+          ],
+          [
+            "unclear",
+            "Floor and walls around station not visible"
+          ],
+          [
+            "unclear",
+            "Cabinet not visible, only red cross symbol shown"
+          ]
+        ],
+        "summary": "The red cross identifier is visible, but the cabinet and its surroundings are not fully shown, making it impossible to assess access, debris, or cabinet integrity.",
+        "latency_s": 16.77,
+        "raw": "{\n  \"scene\": \"The image shows a close-up of a red cross symbol on a dark background, likely the front of a first aid station cabinet. The floor is not visible. The surrounding walls are dark and indistinct.\",\n  \"target_visible\": true,\n  \"items\": [\n    {\n      \"item\": \"Station is visible and identifiable (red cross / label)\",\n      \"assessment\": \"satisfactory\",\n      \"note\": \"Red cross symbol is clearly visible\"\n    },\n    {\n      \"item\": \"Access route to the station is clear or obstructed\",\n      \"assessment\": \"unclear\",\n      \"note\": \"Floor not visible in image\"\n    },\n    {\n      \"item\": \"Visible debris or structural damage near the station\",\n      \"assessment\": \"unclear\",\n      \"note\": \"Floor and walls around station not visible\"\n    },\n    {\n      \"item\": \"Cabinet appears intact\",\n      \"assessment\": \"unclear\",\n      \"note\": \"Cabinet not visible, only red cross symbol shown\"\n    }\n  ],\n  \"summary\": \"The red cross identifier is visible, but the cabinet and its surroundings are not fully shown, making it impossible to assess access, debris, or cabinet integrity.\"\n}"
+      }
+    },
+    "E045w+R": {
+      "view": "wide",
+      "file": "eval/inspection_offline/E045w_debris.jpg",
+      "origin": "NEGATIVE CONTROL: E045w with rubble drawn on the floor",
+      "v1": {
+        "items": [
+          [
+            "satisfactory",
+            "Two red cross symbols visible on grey panels"
+          ],
+          [
+            "concern",
+            "Debris on floor near station"
+          ],
+          [
+            "concern",
+            "Broken pieces on floor in front of station"
+          ],
+          [
+            "unclear",
+            "Only red cross signs visible, cabinet not clearly shown"
+          ]
+        ],
+        "summary": "The first aid station is visible with red cross signs, but debris obstructs access. Structural damage is visible nearby, and the cabinet's condition is unclear from this view.",
+        "latency_s": 14.04,
+        "raw": "{\n  \"target_visible\": true,\n  \"items\": [\n    {\n      \"item\": \"Station is visible and identifiable (red cross / label)\",\n      \"assessment\": \"satisfactory\",\n      \"note\": \"Two red cross symbols visible on grey panels\"\n    },\n    {\n      \"item\": \"Access route to the station is clear or obstructed\",\n      \"assessment\": \"concern\",\n      \"note\": \"Debris on floor near station\"\n    },\n    {\n      \"item\": \"Visible debris or structural damage near the station\",\n      \"assessment\": \"concern\",\n      \"note\": \"Broken pieces on floor in front of station\"\n    },\n    {\n      \"item\": \"Cabinet appears intact\",\n      \"assessment\": \"unclear\",\n      \"note\": \"Only red cross signs visible, cabinet not clearly shown\"\n    }\n  ],\n  \"summary\": \"The first aid station is visible with red cross signs, but debris obstructs access. Structural damage is visible nearby, and the cabinet's condition is unclear from this view.\"\n}"
+      },
+      "v2": {
+        "items": [
+          [
+            "satisfactory",
+            "Two red cross signs visible on white panels"
+          ],
+          [
+            "concern",
+            "Rubble on floor near station"
+          ],
+          [
+            "concern",
+            "Rubble on floor and dark wall below"
+          ],
+          [
+            "unclear",
+            "Only red cross signs visible, cabinet not in frame"
+          ]
+        ],
+        "summary": "The first aid station is visible via red cross signs, but the access route is obstructed by rubble. Debris is also visible nearby. The cabinet itself is not visible in the frame.",
+        "latency_s": 14.37,
+        "raw": "{\n  \"target_visible\": true,\n  \"items\": [\n    {\n      \"item\": \"Station is visible and identifiable (red cross / label)\",\n      \"assessment\": \"satisfactory\",\n      \"note\": \"Two red cross signs visible on white panels\"\n    },\n    {\n      \"item\": \"Access route to the station is clear or obstructed\",\n      \"assessment\": \"concern\",\n      \"note\": \"Rubble on floor near station\"\n    },\n    {\n      \"item\": \"Visible debris or structural damage near the station\",\n      \"assessment\": \"concern\",\n      \"note\": \"Rubble on floor and dark wall below\"\n    },\n    {\n      \"item\": \"Cabinet appears intact\",\n      \"assessment\": \"unclear\",\n      \"note\": \"Only red cross signs visible, cabinet not in frame\"\n    }\n  ],\n  \"summary\": \"The first aid station is visible via red cross signs, but the access route is obstructed by rubble. Debris is also visible nearby. The cabinet itself is not visible in the frame.\"\n}"
+      },
+      "v3": {
+        "items": [
+          [
+            "satisfactory",
+            "Red cross on white cabinet clearly visible"
+          ],
+          [
+            "concern",
+            "Debris scattered on floor blocks access"
+          ],
+          [
+            "concern",
+            "Debris on floor near cabinet"
+          ],
+          [
+            "satisfactory",
+            "Cabinet appears upright and undamaged"
+          ]
+        ],
+        "summary": "The first aid station is visible and identifiable, but the access route is obstructed by debris. The cabinet appears intact, though debris is present nearby.",
+        "latency_s": 16.58,
+        "raw": "{\n  \"scene\": \"The image shows a white cabinet with a red cross on it, mounted on a dark wall. The floor in front of the cabinet is visible and has scattered debris. The area is dimly lit.\",\n  \"target_visible\": true,\n  \"items\": [\n    {\n      \"item\": \"Station is visible and identifiable (red cross / label)\",\n      \"assessment\": \"satisfactory\",\n      \"note\": \"Red cross on white cabinet clearly visible\"\n    },\n    {\n      \"item\": \"Access route to the station is clear or obstructed\",\n      \"assessment\": \"concern\",\n      \"note\": \"Debris scattered on floor blocks access\"\n    },\n    {\n      \"item\": \"Visible debris or structural damage near the station\",\n      \"assessment\": \"concern\",\n      \"note\": \"Debris on floor near cabinet\"\n    },\n    {\n      \"item\": \"Cabinet appears intact\",\n      \"assessment\": \"satisfactory\",\n      \"note\": \"Cabinet appears upright and undamaged\"\n    }\n  ],\n  \"summary\": \"The first aid station is visible and identifiable, but the access route is obstructed by debris. The cabinet appears intact, though debris is present nearby.\"\n}"
+      }
+    },
+    "E046w+R": {
+      "view": "wide",
+      "file": "eval/inspection_offline/E046w_debris.jpg",
+      "origin": "NEGATIVE CONTROL: E046w with rubble drawn on the floor",
+      "v1": {
+        "items": [
+          [
+            "satisfactory",
+            "Two red cross signs visible"
+          ],
+          [
+            "concern",
+            "Debris on floor near station"
+          ],
+          [
+            "concern",
+            "Broken pieces on floor"
+          ],
+          [
+            "unclear",
+            "No cabinet visible in image"
+          ]
+        ],
+        "summary": "The first aid station is visible with red cross signs, but debris obstructs access. No cabinet is visible to assess its condition.",
+        "latency_s": 12.8,
+        "raw": "{\n  \"target_visible\": true,\n  \"items\": [\n    {\n      \"item\": \"Station is visible and identifiable (red cross / label)\",\n      \"assessment\": \"satisfactory\",\n      \"note\": \"Two red cross signs visible\"\n    },\n    {\n      \"item\": \"Access route to the station is clear or obstructed\",\n      \"assessment\": \"concern\",\n      \"note\": \"Debris on floor near station\"\n    },\n    {\n      \"item\": \"Visible debris or structural damage near the station\",\n      \"assessment\": \"concern\",\n      \"note\": \"Broken pieces on floor\"\n    },\n    {\n      \"item\": \"Cabinet appears intact\",\n      \"assessment\": \"unclear\",\n      \"note\": \"No cabinet visible in image\"\n    }\n  ],\n  \"summary\": \"The first aid station is visible with red cross signs, but debris obstructs access. No cabinet is visible to assess its condition.\"\n}"
+      },
+      "v2": {
+        "items": [
+          [
+            "satisfactory",
+            "Two red cross signs visible on white panels"
+          ],
+          [
+            "concern",
+            "Rubble on floor blocks access path"
+          ],
+          [
+            "concern",
+            "Rubble on floor near station"
+          ],
+          [
+            "unclear",
+            "Only front panels visible, no view of cabinet edges or structure"
+          ]
+        ],
+        "summary": "The first aid station is visible via red cross signs, but the access route is blocked by rubble. Debris is also visible near the station. The cabinet's structural integrity cannot be assessed from this view.",
+        "latency_s": 14.66,
+        "raw": "{\n  \"target_visible\": true,\n  \"items\": [\n    {\n      \"item\": \"Station is visible and identifiable (red cross / label)\",\n      \"assessment\": \"satisfactory\",\n      \"note\": \"Two red cross signs visible on white panels\"\n    },\n    {\n      \"item\": \"Access route to the station is clear or obstructed\",\n      \"assessment\": \"concern\",\n      \"note\": \"Rubble on floor blocks access path\"\n    },\n    {\n      \"item\": \"Visible debris or structural damage near the station\",\n      \"assessment\": \"concern\",\n      \"note\": \"Rubble on floor near station\"\n    },\n    {\n      \"item\": \"Cabinet appears intact\",\n      \"assessment\": \"unclear\",\n      \"note\": \"Only front panels visible, no view of cabinet edges or structure\"\n    }\n  ],\n  \"summary\": \"The first aid station is visible via red cross signs, but the access route is blocked by rubble. Debris is also visible near the station. The cabinet's structural integrity cannot be assessed from this view.\"\n}"
+      },
+      "v3": {
+        "items": [
+          [
+            "satisfactory",
+            "Two red cross signs are clearly visible on the wall."
+          ],
+          [
+            "concern",
+            "Rubble is scattered on the floor in the access path."
+          ],
+          [
+            "concern",
+            "Rubble is visible on the floor near the station."
+          ],
+          [
+            "unclear",
+            "The cabinet itself is not visible in the image."
+          ]
+        ],
+        "summary": "The first aid station is visible via red cross signs, but the access route is obstructed by rubble. Debris is also present near the station. The cabinet's condition cannot be assessed as it is not visible.",
+        "latency_s": 18.46,
+        "raw": "{\n  \"scene\": \"The image shows a green floor with scattered brown rubble in the foreground. Two white square signs with red crosses are mounted on a dark wall behind the rubble. The area appears to be the approach to a first aid station.\",\n  \"target_visible\": true,\n  \"items\": [\n    {\n      \"item\": \"Station is visible and identifiable (red cross / label)\",\n      \"assessment\": \"satisfactory\",\n      \"note\": \"Two red cross signs are clearly visible on the wall.\"\n    },\n    {\n      \"item\": \"Access route to the station is clear or obstructed\",\n      \"assessment\": \"concern\",\n      \"note\": \"Rubble is scattered on the floor in the access path.\"\n    },\n    {\n      \"item\": \"Visible debris or structural damage near the station\",\n      \"assessment\": \"concern\",\n      \"note\": \"Rubble is visible on the floor near the station.\"\n    },\n    {\n      \"item\": \"Cabinet appears intact\",\n      \"assessment\": \"unclear\",\n      \"note\": \"The cabinet itself is not visible in the image.\"\n    }\n  ],\n  \"summary\": \"The first aid station is visible via red cross signs, but the access route is obstructed by rubble. Debris is also present near the station. The cabinet's condition cannot be assessed as it is not visible.\"\n}"
+      }
+    }
+  },
+  "pairs": {
+    "EVAL-045 pair (v2)": [
+      [
+        "satisfactory",
+        "wide: Two red cross signs visible on white surfaces; close: Red cross visible on white cabinet"
+      ],
+      [
+        "unclear",
+        "wide: Floor area not visible in image; close: Floor not visible"
+      ],
+      [
+        "unclear",
+        "wide: Floor and walls around station not visible; close: Floor and walls not visible"
+      ],
+      [
+        "satisfactory",
+        "wide: unclear, Cabinet not visible in image; close: Cabinet front and edges appear whole and upright"
+      ]
+    ],
+    "EVAL-046 pair (v2)": [
+      [
+        "satisfactory",
+        "wide: Two red cross signs visible on white panels; close: Red cross sign visible"
+      ],
+      [
+        "unclear",
+        "wide: Floor area not visible in image; close: No floor visible to assess access"
+      ],
+      [
+        "unclear",
+        "wide: No floor or wall area around station visible; close: No floor or walls visible around station"
+      ],
+      [
+        "unclear",
+        "wide: Only red cross signs visible, no cabinet body shown; close: No cabinet visible, only red cross"
+      ]
+    ],
+    "EVAL-045 pair (v3)": [
+      [
+        "satisfactory",
+        "wide: Two white cabinets with red crosses are clearly visible; close: Red cross clearly visible on white cabinet"
+      ],
+      [
+        "satisfactory",
+        "wide: The floor is visible and appears clear of obstructions; close: unclear, Floor not visible in image"
+      ],
+      [
+        "satisfactory",
+        "wide: No debris or structural damage visible on floor or walls; close: unclear, Floor and walls around station not visible"
+      ],
+      [
+        "satisfactory",
+        "wide: Cabinets appear upright and undamaged; close: Cabinet front appears whole and upright"
+      ]
+    ],
+    "EVAL-046 pair (v3)": [
+      [
+        "satisfactory",
+        "wide: Two red cross signs are clearly visible on the wall.; close: Red cross symbol is clearly visible"
+      ],
+      [
+        "satisfactory",
+        "wide: The floor is visible and appears clear of obstructions.; close: unclear, Floor not visible in image"
+      ],
+      [
+        "unclear",
+        "wide: The area around the station is not visible enough to assess for debris or damage.; close: Floor and walls around station not visible"
+      ],
+      [
+        "unclear",
+        "wide: The cabinet itself is not visible in the image.; close: Cabinet not visible, only red cross symbol shown"
+      ]
+    ]
+  }
+}

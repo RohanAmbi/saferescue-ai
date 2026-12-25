@@ -26,6 +26,9 @@ namespace SafeRescue
         [Header("Animation")]
         public float moveSpeed = 1.5f;   // m/s
         public float turnSpeed = 120f;   // deg/s
+        // Animation speed factor, set only by the data generator's reset request (DEC-035). Plan() decides each move's
+        // outcome before the animation starts, so this changes timing, not results.
+        public float speedScale = 1f;
 
         public bool IsBusy { get; private set; }
         public string LastSummary { get; private set; } = "idle";
@@ -169,7 +172,7 @@ namespace SafeRescue
                 {
                     Vector3 start = transform.position;
                     Vector3 end = start + transform.forward * plan.executed;
-                    float t = 0f, dur = plan.executed / moveSpeed;
+                    float t = 0f, dur = plan.executed / (moveSpeed * Mathf.Max(0.1f, speedScale));
                     while (t < dur)
                     {
                         t += Time.deltaTime;
@@ -183,7 +186,7 @@ namespace SafeRescue
                     float sign = action == "turn_left" ? -1f : 1f;
                     Quaternion start = transform.rotation;
                     Quaternion end = start * Quaternion.Euler(0f, sign * plan.executed, 0f);
-                    float t = 0f, dur = plan.executed / turnSpeed;
+                    float t = 0f, dur = plan.executed / (turnSpeed * Mathf.Max(0.1f, speedScale));
                     while (t < dur)
                     {
                         t += Time.deltaTime;
@@ -198,6 +201,31 @@ namespace SafeRescue
             LastSummary = $"{cmd.action} -> {result.status} ({result.message})";
             IsBusy = false;
             done(result);
+        }
+
+        /// <summary>Data generation only (DEC-035): put the robot at a start pose between simulated missions, so hundreds of
+        /// missions can run without restarting Unity. Refused while a move is running, or if the body would overlap an
+        /// obstacle there (same capsule as the movement casts).</summary>
+        public bool ResetTo(float x, float z, float headingDeg, out string error)
+        {
+            error = "";
+            if (IsBusy)
+            {
+                error = "robot busy";
+                return false;
+            }
+            Vector3 pos = new Vector3(x, 0f, z);
+            Vector3 p1 = pos + Vector3.up * radius;
+            Vector3 p2 = pos + Vector3.up * (height - radius);
+            if (Physics.CheckCapsule(p1, p2, radius * 0.95f, ObstacleMask, QueryTriggerInteraction.Ignore))
+            {
+                error = $"start pose ({x:0.00}, {z:0.00}) overlaps an obstacle";
+                return false;
+            }
+            transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, headingDeg, 0f));
+            Physics.SyncTransforms();
+            LastSummary = $"reset to ({x:0.00}, {z:0.00}, {headingDeg:0} deg)";
+            return true;
         }
 
         public MoveResultDto BuildResult(MoveCommandDto cmd, MovePlan plan)

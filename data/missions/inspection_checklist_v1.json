@@ -16,5 +16,11 @@
     "Visible debris or structural damage near the station",
     "Cabinet appears intact"
   ],
+  "checklist_guidance": [
+    "The red cross sign, or the white cabinet with a red cross on its front.",
+    "The floor between the camera and the station: clear if it is empty; obstructed if rubble, cones or other objects block it.",
+    "The floor and walls right around the station: look for rubble, fallen objects, cracks or broken panels.",
+    "The white cabinet with the red cross: intact if its front and edges look whole and upright, not dented, open, broken or tipped over."
+  ],
   "entries": []
 }

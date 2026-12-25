@@ -9,6 +9,8 @@ venv/
 
 # --- Generated data ---
 data/index/
+# Third-party datasets downloaded by scripts (e.g. deepset/prompt-injections for research/injection_detector)
+data/external/
 runs/
 logs/
 # SOP PDFs are third-party documents: keep them out of git, re-fetch with scripts/fetch_sop_pdfs.py
@@ -45,3 +47,6 @@ desktop.ini
 
 # Original brief (kept locally, not versioned)
 *.docx
+
+# Frozen Phase 7 monitors (7.5 MB, reproducible from the code and data; SHA-256 in ENGINEERING_LOG.md, EVAL-060)
+research/watchdog/results/frozen_monitors.pkl

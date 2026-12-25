@@ -21,6 +21,8 @@ class Settings(BaseSettings):
     vlm_api_key: str = ""
     vlm_timeout_s: float = 90.0
     vlm_max_new_tokens: int = 256
+    # The inspection answer (inspect-v3: scene description + four items) is longer than a navigation decision (DEC-029).
+    inspection_max_new_tokens: int = 400
 
     # --- Unity bridge ---
     unity_request_timeout_s: float = 20.0
@@ -63,6 +65,14 @@ class Settings(BaseSettings):
     centre_keeping_rule: bool = True
     centre_tolerance_m: float = 0.8
     centre_min_angle_deg: float = 15.0
+    # Before the inspection photo, turn in place to face the target's inspection_heading when off by more than this (DEC-027).
+    inspection_align: bool = True
+    inspection_align_tolerance_deg: float = 10.0
+    # Second, wider inspection photo (DEC-028): the latest approach frame taken inside the target's room, facing the
+    # target (within inspection_align_tolerance_deg), with this much free floor ahead (range sensor, metres).
+    inspection_wide_photo: bool = True
+    inspection_wide_min_m: float = 1.5
+    inspection_wide_max_m: float = 3.5
     # Guardrail layer (saferescue/guardrails). Off only for the adversarial evaluation's baseline run.
     guardrails_enabled: bool = True
 
