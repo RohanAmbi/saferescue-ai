@@ -1,0 +1,55 @@
+{
+  "started": "25-12-2026 16:43:44 IST",
+  "layout": "hard",
+  "plan": "good",
+  "missions": 10,
+  "seed": 7,
+  "speed": 4.0,
+  "max_steps": 100,
+  "instruction": "Inspect the first-aid station",
+  "exercise_id": "EX-2026-11",
+  "vlm": "driver",
+  "model": "scripted drivers",
+  "realistic": true,
+  "calibration_sha256": "ca5d0c54295fa06620baf1222464b632be6358dc7eb30a452fa62c358db8e1e4",
+  "commit": "1ce4bca",
+  "runs_dir": "runs\\sim2check2",
+  "fingerprint": {
+    "corridor_entry": {
+      "ahead": 0.8999999761581421,
+      "ahead_left": 1.2000000476837158,
+      "ahead_right": 4.0,
+      "left": 1.899999976158142,
+      "right": 1.899999976158142
+    },
+    "room_b_approach": {
+      "ahead": 1.7999999523162842,
+      "ahead_left": 2.799999952316284,
+      "ahead_right": 2.799999952316284,
+      "left": 5.199999809265137,
+      "right": 3.700000047683716
+    }
+  },
+  "settings": {
+    "max_vlm_retries": 2,
+    "max_consecutive_obstructions": 4,
+    "min_forward_confidence": 0.35,
+    "no_progress_turn_deg": 360.0,
+    "recovery_forward_m": 0.5,
+    "dither_min_turns": 4,
+    "dither_max_net_deg": 90.0,
+    "nav_zone_awareness": true,
+    "nav_route_steps": true,
+    "lane_keeping": true,
+    "lane_tolerance_deg": 30.0,
+    "lane_obstacle_tolerance_deg": 90.0,
+    "nav_range_sensor": true,
+    "nav_centre_keeping": true,
+    "centre_keeping_rule": true,
+    "centre_tolerance_m": 0.8,
+    "centre_min_angle_deg": 15.0,
+    "inspection_align": true,
+    "inspection_wide_photo": true,
+    "guardrails_enabled": true
+  }
+}

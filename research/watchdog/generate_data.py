@@ -10,8 +10,20 @@ exactly those of a live mission.
           python -P -E research/watchdog/generate_data.py --layout easy --plan good --missions 10 --seed 7 --out simcheck
           python -P -E research/watchdog/generate_data.py --layout hard --missions 100 --seed 2
 
+Round 2 (DEC-039):
+          python -P -E research/watchdog/generate_data.py --layout easy --plan good --missions 10 --seed 7 --realistic --out sim2check
+          python -P -E research/watchdog/generate_data.py --layout easy --missions 100 --seed 11 --realistic --out sim2
+          python -P -E research/watchdog/generate_data.py --layout easy --plan live --vlm live --missions 4 --seed 21 --out live2
+  --realistic: drivers corrected by the agent as often as the real VLM (data/live_calibration.json).
+  --straight-start: missions start facing the corridor, as every logged live mission did (FAIL-030).
+  --vlm live: the real VLM (backend/.env: the Colab tunnel address and key, set by the owner) drives instead of a
+  scripted driver, from the same seeded start poses; speed 1x; camera images kept.
+  --skip K: run only the missions after the plan's first K (they already ran); each keeps its planned start pose,
+  seed and index, and the run's info file is <out>_<layout>_info_skip<K>.json, so the first run's file is kept
+  (used for live hard mission 4, stopped at the owner's request: PROJ-081).
+
 Raw run logs go to runs/<out>/<mission>/ (git-ignored, like live runs, and kept apart from them); camera images are
-deleted after each mission (the monitor does not use them). One line per mission goes to
+deleted after each scripted mission (the monitor does not use them). One line per mission goes to
 research/watchdog/data/<out>_manifest.jsonl: driver, fault onset step, seed, start pose, outcome. The backend must not
 be running separately (this script serves port 8000, where Unity polls).
 """
@@ -19,6 +31,7 @@ be running separately (this script serves port 8000, where Unity polls).
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import random
 import subprocess
@@ -35,7 +48,7 @@ sys.path[:0] = [str(HERE), str(REPO / "backend")]
 import httpx  # noqa: E402
 import uvicorn  # noqa: E402
 
-from drivers import DRIVERS, FAULTS, DriverHost  # noqa: E402
+from drivers import CALIBRATION, DRIVERS, FAULTS, DriverHost, Realism  # noqa: E402
 from saferescue.api import create_app  # noqa: E402
 from saferescue.bridge import BridgeError, UnityBridge  # noqa: E402
 from saferescue.config import Settings  # noqa: E402
@@ -54,7 +67,7 @@ SETTINGS_RECORDED = ("max_vlm_retries", "max_consecutive_obstructions", "min_for
                      "nav_range_sensor", "nav_centre_keeping", "centre_keeping_rule", "centre_tolerance_m",
                      "centre_min_angle_deg", "inspection_align", "inspection_wide_photo", "guardrails_enabled")
 INFRA_ERRORS = ("bridge failure", "camera/bridge failure", "Unity is not connected", "Unity did not answer",
-                "internal error")
+                "internal error", "VLM unavailable", "VLM service not configured")   # the last two: --vlm live
 
 
 def now_ist() -> str:
@@ -82,12 +95,17 @@ class SimBridge(UnityBridge):
         return resp.get("observation") or {}
 
 
-def start_pose(rng: random.Random) -> dict:
-    return {k: round(rng.uniform(lo, hi) % 360.0 if k == "heading_deg" else rng.uniform(lo, hi), 2)
+def start_pose(rng: random.Random, straight: bool = False) -> dict:
+    """A seeded start pose in the lobby box. straight: facing the corridor (heading 0), as every logged live mission
+    started (FAIL-030); the heading is still drawn, so the positions match those of the same seed without it."""
+    pose = {k: round(rng.uniform(lo, hi) % 360.0 if k == "heading_deg" else rng.uniform(lo, hi), 2)
             for k, (lo, hi) in START_BOX.items()}
+    if straight:
+        pose["heading_deg"] = 0.0
+    return pose
 
 
-def batch_plan(n: int, seed: int, speed: float) -> list[dict]:
+def batch_plan(n: int, seed: int, speed: float, straight: bool = False) -> list[dict]:
     """n missions: 40% good, the rest split evenly over the five faults; order, onsets and start poses seeded."""
     rng = random.Random(seed)
     good = round(n * GOOD_SHARE)
@@ -97,14 +115,27 @@ def batch_plan(n: int, seed: int, speed: float) -> list[dict]:
     kinds = [k for k in DRIVERS for _ in range(counts[k])]
     rng.shuffle(kinds)
     return [{"driver": k, "seed": seed * 10000 + i, "onset": None if k == "good" else rng.randint(*ONSET_RANGE),
-             "start": start_pose(rng), "speed": speed} for i, k in enumerate(kinds)]
+             "start": start_pose(rng, straight), "speed": speed} for i, k in enumerate(kinds)]
 
 
-def good_plan(n: int, seed: int, speed: float) -> list[dict]:
+def good_plan(n: int, seed: int, speed: float, straight: bool = False) -> list[dict]:
     """n good-driver missions from seeded random starts: the reliability check before a batch (FAIL-026)."""
     rng = random.Random(seed)
-    return [{"driver": "good", "seed": seed * 10000 + i, "onset": None, "start": start_pose(rng), "speed": speed}
-            for i in range(n)]
+    return [{"driver": "good", "seed": seed * 10000 + i, "onset": None, "start": start_pose(rng, straight),
+             "speed": speed} for i in range(n)]
+
+
+def live_plan(n: int, seed: int, speed: float, straight: bool = False) -> list[dict]:
+    """n missions driven by the real VLM from seeded random starts (DEC-039's fresh live test)."""
+    rng = random.Random(seed)
+    return [{"driver": "live", "seed": seed * 10000 + i, "onset": None, "start": start_pose(rng, straight),
+             "speed": speed} for i in range(n)]
+
+
+def planned(plan: list[dict], skip: int = 0) -> list[tuple[int, dict]]:
+    """The plan's missions with their indexes, without the first `skip` (missions that already ran); the rest keep
+    their planned start poses, seeds and indexes."""
+    return [(i, m) for i, m in enumerate(plan) if i >= skip]
 
 
 def pilot_plan(seed: int, speed: float) -> list[dict]:
@@ -158,54 +189,94 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--layout", required=True, choices=["easy", "hard", "debris"],
                     help="the layout Unity was opened with (recorded; checked against a geometry fingerprint)")
-    ap.add_argument("--plan", choices=["pilot", "batch", "good"], default="batch",
-                    help="pilot: every driver once; batch: 40%% good, the rest split over the faults; good: good only")
-    ap.add_argument("--missions", type=int, default=100, help="missions for --plan batch or good")
+    ap.add_argument("--plan", choices=["pilot", "batch", "good", "live"], default="batch",
+                    help="pilot: every driver once; batch: 40%% good, the rest split over the faults; good: good only; "
+                         "live: the real VLM (needs --vlm live)")
+    ap.add_argument("--missions", type=int, default=100, help="missions for --plan batch, good or live")
+    ap.add_argument("--skip", type=int, default=0,
+                    help="skip the plan's first K missions (already run); the rest keep their planned starts and indexes")
     ap.add_argument("--seed", type=int, default=1)
-    ap.add_argument("--speed", type=float, default=4.0, help="Unity animation speed factor (timing only)")
+    ap.add_argument("--realistic", action="store_true",
+                    help="drivers corrected as often as the real VLM (DEC-039; data/live_calibration.json)")
+    ap.add_argument("--vlm", choices=["driver", "live"], default="driver",
+                    help="driver: scripted drivers; live: the real VLM configured in backend/.env")
+    ap.add_argument("--straight-start", action="store_true",
+                    help="start facing the corridor (heading 0), as every logged live mission did; position random")
+    ap.add_argument("--speed", type=float, default=None,
+                    help="Unity animation speed factor (timing only; default 4 for drivers, 1 for the real VLM)")
     ap.add_argument("--max-steps", type=int, default=100)
     ap.add_argument("--out", default="sim", help="runs/<out>/ and research/watchdog/data/<out>_manifest.jsonl")
     ap.add_argument("--unity-wait", type=float, default=600.0, help="seconds to wait for Unity to connect")
-    ap.add_argument("--mission-timeout", type=float, default=900.0)
+    ap.add_argument("--mission-timeout", type=float, default=None,
+                    help="seconds before a mission is cancelled (default 900 for drivers, 3600 for the real VLM)")
     args = ap.parse_args()
+    live = args.vlm == "live"
+    if live != (args.plan == "live"):
+        ap.error("--plan live and --vlm live go together")
+    if live and args.realistic:
+        ap.error("--realistic applies to scripted drivers only")
+    speed = args.speed if args.speed is not None else (1.0 if live else 4.0)
+    mission_timeout = args.mission_timeout if args.mission_timeout is not None else (3600.0 if live else 900.0)
 
     runs_dir = REPO / "runs" / args.out
     data_dir = HERE / "data"
     data_dir.mkdir(parents=True, exist_ok=True)
     manifest = data_dir / f"{args.out}_manifest.jsonl"
     if args.plan == "pilot":
-        plan = pilot_plan(args.seed, args.speed)
+        plan = pilot_plan(args.seed, speed)
     elif args.plan == "good":
-        plan = good_plan(args.missions, args.seed, args.speed)
+        plan = good_plan(args.missions, args.seed, speed, args.straight_start)
+    elif args.plan == "live":
+        plan = live_plan(args.missions, args.seed, speed, args.straight_start)
     else:
-        plan = batch_plan(args.missions, args.seed, args.speed)
+        plan = batch_plan(args.missions, args.seed, speed, args.straight_start)
+    if not 0 <= args.skip < len(plan):
+        ap.error(f"--skip must be from 0 to {len(plan) - 1} (the plan has {len(plan)} missions)")
+    realism = Realism.load() if args.realistic else None
 
     settings = Settings(runs_dir=runs_dir)
+    if live and not settings.vlm_url:
+        print("--vlm live: no VLM address configured (SAFERESCUE_VLM_URL in backend/.env: the Colab tunnel)", flush=True)
+        return 2
     bridge = SimBridge(settings.unity_request_timeout_s, settings.unity_heartbeat_timeout_s)
-    host = DriverHost(pose_source=lambda: bridge.last_pose)
-    app = create_app(settings=settings, bridge=bridge, vlm=host)
+    host = None if live else DriverHost(pose_source=lambda: bridge.last_pose)
+    app = create_app(settings=settings, bridge=bridge, vlm=host)   # vlm=None: the backend's own client for the real VLM
     server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=PORT, log_level="warning"))
     threading.Thread(target=server.run, name="backend", daemon=True).start()
     while not server.started:
         time.sleep(0.2)
+    model = "scripted drivers"
+    if live:
+        try:
+            model = str(httpx.get(f"http://127.0.0.1:{PORT}/health/vlm", timeout=60).json().get("model", "unknown"))
+        except Exception as e:  # noqa: BLE001
+            print(f"the VLM did not answer its health check ({type(e).__name__}); is the Colab server running?",
+                  flush=True)
+            server.should_exit = True
+            return 2
+        print(f"{now_ist()}  VLM ready: {model}", flush=True)
     print(f"{now_ist()}  backend up on :{PORT}; waiting for Unity ({args.layout} layout)...", flush=True)
     if not wait_for_unity(bridge, args.unity_wait):
         print("Unity did not connect; is it in Play Mode?", flush=True)
         server.should_exit = True
         return 2
 
-    fingerprint = {name: bridge.reset(*pose, speed_scale=args.speed).get("ranges", {})
+    fingerprint = {name: bridge.reset(*pose, speed_scale=speed).get("ranges", {})
                    for name, pose in PROBES.items()}
     info = {"started": now_ist(), "layout": args.layout, "plan": args.plan, "missions": len(plan), "seed": args.seed,
-            "speed": args.speed, "max_steps": args.max_steps, "instruction": INSTRUCTION, "exercise_id": EXERCISE,
+            "speed": speed, "max_steps": args.max_steps, "instruction": INSTRUCTION, "exercise_id": EXERCISE,
+            "vlm": args.vlm, "model": model, "realistic": args.realistic, "straight_start": args.straight_start,
+            **({"calibration_sha256": hashlib.sha256(CALIBRATION.read_bytes()).hexdigest(),
+                "mistake_opportunity": realism.opportunity} if realism else {}),
             "commit": git_commit(), "runs_dir": str(runs_dir.relative_to(REPO)), "fingerprint": fingerprint,
-            "settings": {k: getattr(settings, k) for k in SETTINGS_RECORDED}}
-    (data_dir / f"{args.out}_{args.layout}_info.json").write_text(json.dumps(info, indent=2), encoding="utf-8")
+            "settings": {k: getattr(settings, k) for k in SETTINGS_RECORDED}, **({"skip": args.skip} if args.skip else {})}
+    info_name = f"{args.out}_{args.layout}_info{f'_skip{args.skip}' if args.skip else ''}.json"
+    (data_dir / info_name).write_text(json.dumps(info, indent=2), encoding="utf-8")
     print(f"{now_ist()}  Unity connected; fingerprint {json.dumps(fingerprint)}", flush=True)
 
     infra_streak = 0
     with httpx.Client(base_url=f"http://127.0.0.1:{PORT}", timeout=30.0) as client:
-        for i, m in enumerate(plan):
+        for i, m in planned(plan, args.skip):
             if not bridge.is_connected() and not wait_for_unity(bridge, 120.0):
                 print("Unity disconnected; stopping.", flush=True)
                 break
@@ -214,18 +285,21 @@ def main() -> int:
             except BridgeError as e:
                 print(f"[{i + 1}/{len(plan)}] reset failed: {e}; skipped", flush=True)
                 continue
-            host.configure(m["driver"], m["seed"], m["onset"])
+            if host is not None:
+                host.configure(m["driver"], m["seed"], m["onset"], realism)
             t0 = time.monotonic()
-            mission_id, status = run_mission(client, args.max_steps, args.mission_timeout)
+            mission_id, status = run_mission(client, args.max_steps, mission_timeout)
             wall = time.monotonic() - t0
             mdir = runs_dir / mission_id
             report = json.loads((mdir / "report.json").read_text(encoding="utf-8")) if (mdir / "report.json").exists() else {}
-            for jpg in mdir.glob("step_*.jpg"):
-                jpg.unlink()
+            if not live:   # camera images of live missions are kept (Phase 6 can test on them)
+                for jpg in mdir.glob("step_*.jpg"):
+                    jpg.unlink()
             reason = report.get("reason", "")
             infra = any(s in reason for s in INFRA_ERRORS)
             line = {"mission_id": mission_id, "layout": args.layout, "plan": args.plan, "index": i,
-                    "driver": m["driver"], "fault": None if m["driver"] == "good" else m["driver"],
+                    "driver": m["driver"], "fault": None if m["driver"] in ("good", "live") else m["driver"],
+                    "realistic": args.realistic, "vlm": args.vlm,
                     "onset": m["onset"], "seed": m["seed"], "start": m["start"], "speed": m["speed"],
                     **({"repeat_of": m["repeat_of"]} if "repeat_of" in m else {}),
                     "start_zones": start_obs.get("zones", []), "outcome": status, "reason": reason,

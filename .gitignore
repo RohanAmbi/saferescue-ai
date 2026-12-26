@@ -50,3 +50,4 @@ desktop.ini
 
 # Frozen Phase 7 monitors (7.5 MB, reproducible from the code and data; SHA-256 in ENGINEERING_LOG.md, EVAL-060)
 research/watchdog/results/frozen_monitors.pkl
+research/watchdog/results/*/frozen_monitors.pkl

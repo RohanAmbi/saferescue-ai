@@ -62,11 +62,12 @@ What changed and when is in `PROJECT_LOG.md`; scope and requirements are in `PRO
 | DEC-034 | Exploratory follow-up: random forest and XGBoost on the same features | Implemented; evaluated (EVAL-056) |
 | DEC-035 | Phase 7 (E3), part 1: simulated mission data from scripted drivers | Implemented: 300-mission batch complete (EVAL-059) |
 | DEC-036 | Phase 5 classifiers stay research-only; no integration into the guardrail | Accepted (owner decision) |
-| DEC-037 | Phase 7 (E3), part 2: step table, labels, monitor models and the real-mission test | Accepted (owner, 25-12-2026); implemented; simulated evaluation EVAL-060; live test pending |
+| DEC-037 | Phase 7 (E3), part 2: step table, labels, monitor models and the real-mission test | Implemented; simulated evaluation EVAL-060; live test run once (EVAL-061): the learned monitors did not transfer (FAIL-027) |
 | DEC-038 | Phase 6 (E2): a fine-tuned YOLO detector for the first-aid station | Proposed |
-| FAIL-001 … FAIL-026 | see section B | 19 Resolved (FAIL-015 for navigation), 2 Resolved by workaround, 1 Open (FAIL-018); FAIL-023 Resolved (fix used live at cone 1; the cone-2 loop did not recur); FAIL-024 did not recur (cause unconfirmed); FAIL-025 Resolved by workaround (cause unconfirmed); FAIL-026 driver part resolved (FIX-024), agent part open |
-| FIX-001 … FIX-024 | see section C | FIX-014, FIX-015 Partially Resolved; FIX-017 partly verified; FIX-018 superseded by FIX-019; FIX-021 Partially verified (cone 1); FIX-022 Implemented, not yet run in Colab; FIX-023 Implemented, rerun verified; FIX-024 Implemented, verified (EVAL-058) |
-| EVAL-001 … EVAL-060 | see section D | |
+| DEC-039 | Phase 7 round 2: simulated good missions corrected as often as the real VLM; a fresh live test | Accepted (owner, 25-12-2026); driver verified (EVAL-065), batch and monitors done (EVAL-066, EVAL-067); live test pending |
+| FAIL-001 … FAIL-030 | see section B | 19 Resolved (FAIL-015 for navigation), 2 Resolved by workaround, 1 Open (FAIL-018); FAIL-023 Resolved (fix used live at cone 1; the cone-2 loop did not recur); FAIL-024 did not recur (cause unconfirmed); FAIL-025 Resolved by workaround (cause unconfirmed); FAIL-026 driver part resolved (FIX-024), agent part open; FAIL-027 Open (the monitors' simulation-to-live gap); FAIL-028 Resolved by FIX-025; FAIL-029 Resolved by FIX-026; FAIL-030 Resolved by FIX-027 (EVAL-065) |
+| FIX-001 … FIX-027 | see section C | FIX-014, FIX-015 Partially Resolved; FIX-017 partly verified; FIX-018 superseded by FIX-019; FIX-021 Partially verified (cone 1); FIX-022 Implemented, not yet run in Colab; FIX-023 Implemented, rerun verified; FIX-024 Implemented, verified (EVAL-058); FIX-025 Implemented, verified for the cone-1 trap (EVAL-063); FIX-026 Implemented, verified for its purpose (EVAL-064); FIX-027 Implemented, verified (EVAL-065) |
+| EVAL-001 … EVAL-067 | see section D | |
 
 ---
 
@@ -1444,8 +1445,11 @@ DEC-034, EVAL-011, EVAL-024, EVAL-055, EVAL-056; Charter sections B and D.
   missing flags in logistic regression and the Isolation Forest (XGBoost handles them natively); SHAP values from
   `shap.TreeExplainer`. Added before any live test (exploratory): the learned monitors also trained without the step
   number and the move length, which tell the simulated drivers apart (EVAL-060); the main monitors keep every
-  feature, as designed.
-- **Related Project Entry:** PROJ-070, PROJ-072
+  feature, as designed. *Update 25-12-2026 14:13:44 IST:* owner's decisions before the live test: report the variant
+  too; commit all pending work first (local commit `1ce4bca`, 14:11:50 IST, which holds the label rule and the
+  mission list). Live test run once, 14:12:04 – 14:12:18 IST (EVAL-061): the learned monitors did not transfer to
+  real missions, false alarms in 4 of 5 clean missions (FAIL-027).
+- **Related Project Entry:** PROJ-070, PROJ-072, PROJ-073
 
 **1. Problem / Context.** Part 1 (DEC-035) produces simulated missions: each mission's agent log (`steps.jsonl`) plus a
 manifest line with the driver and its fault onset step. Part 2 turns these logs into training data, trains the monitor
@@ -1566,6 +1570,101 @@ fixed before training; all metrics reported for both the fine-tuned and the from
 identical, so the detector alone cannot tell the target from it.
 **10. References.** Charter E2; owner's messages of 24-12-2026 (chat); DEC-028 (inspection photos); live logs in `runs/`
 (local).
+
+---
+
+## DEC-039 — Phase 7 round 2: simulated good missions corrected as often as the real VLM; a fresh live test
+- **Timestamp (IST):** 25-12-2026 15:00:43 IST
+- **Status:** Accepted (owner in chat: "Do round 2", after a plain-language explanation; received 25-12-2026 before
+  15:36:36 IST, when the first round-2 file was written). Implementation in progress (PROJ-075). Parameters as computed
+  by the committed script, 15:38:13 IST: 0.619 after a rejection and 0.217 otherwise (this record's 0.60 and 0.21 came
+  from a draft count that also paired a corridor step with a lobby step before it); lane share 0.74; repeats 0.06.
+  Changed 25-12-2026 19:03:40 IST (owner-approved, after three checks: EVAL-062 – EVAL-064): the lobby line-up turns exactly (FIX-025);
+  every mistake is one lane-keeping rejects (FIX-026); practice missions and the new live missions start facing the
+  corridor, position still random, instead of the start box's ±25° headings (FIX-027); mistake probabilities scaled by
+  1.39 (FIX-027). Stopping rule agreed with the owner: if the fourth check misses only rate criteria, the batch runs and
+  the miss is recorded as a deviation.
+  Deviation 26-12-2026 (owner's requests): the live test ran in three sessions (FAIL-031, PROJ-080 – PROJ-082). Live hard
+  mission 4 was stopped at about 02:18 IST when the owner paused for the night (no manifest line; not opened) and is
+  rerun alone from its planned start with the new `generate_data.py --skip 3` (owner's approval "Yes, add it",
+  received 26-12-2026 before 11:34:19 IST, when the edited file was fingerprinted). That changes the generator's fingerprint to 64e7e887…21cbf; the other 11 live missions
+  ran the version frozen in EVAL-067 (6f806f78…260e). Nothing the monitors or the scoring use was changed.
+- **Related Project Entry:** PROJ-074, PROJ-075, PROJ-076, PROJ-077, PROJ-078, PROJ-080, PROJ-081, PROJ-082
+
+**1. Problem / Context.** The monitors of DEC-037 did not transfer to real missions (EVAL-061, FAIL-027): their
+thresholds, set on simulated good missions, sit too low, because the scripted good driver is almost never corrected by
+the agent while the real VLM often is, even in missions that go well. Measured on normal steps (outside trouble
+episodes) of the 9 nav-v8 live missions (277 steps, 7 distinct paths) and of the 120 simulated good missions (3,765
+steps): every correction happens in the corridor. There the agent rejects the real VLM's first proposal in 31% of steps
+(simulated: 1.7%), 0.35 rejections per step (0.031); 73% lane-keeping, almost all turns toward Room B before the door
+(right 90° 16 times, 45° 13, 30° 9; left 45° 3), 25% centre-keeping (forward moves while off-centre). The VLM nearly
+always takes the correction (second proposal also rejected in 3 of 50 steps), but rejections cluster: after a corridor
+step with a rejection the next has one 60% of the time (26 of 43), otherwise 21% (24 of 117); simulated, never. The VLM
+asks for 1.0 m moves (76%), 0.25 m (13%) or 0.5 m (9%) and turns of 30°, 45°, 60° or 90° only; the simulated driver
+moves 0.8–1.5 m and turns by exact angles. Live successes took 31–67 steps (median 37), simulated ones a median of 29.
+The 9 missions have now been seen and cannot test round 2.
+
+**2. Selected Approach (proposed).**
+- *Realistic good behaviour* (`drivers.py`, a switch; off reproduces round 1). It imitates how the real VLM is
+  corrected, with parameters computed from the live logs by a committed script (`measure_live.py`) and fixed before any
+  data is generated. In the corridor, before the door zone, the first proposal of a step is a mistake with probability
+  0.60 after a step with a rejection and 0.21 otherwise: 74% a lane-keeping mistake (a turn of 90°, 45° or 30° toward
+  Room B, weights 16 : 13 : 9; 7% instead a left turn of 45°), 26% centre-keeping, which comes from the driver no longer
+  steering itself back to the centre line and leaving that to the agent's rule, as the VLM does. After a rejection the
+  next proposal is the correct one, except in 6% of mistakes, where the driver repeats it until the agent's recovery
+  takes over. Moves of 1.0, 0.25 or 0.5 m (76 : 13 : 9) within the clearance limit as now; turns only when at least 15°
+  off, rounded to 30°, 45°, 60° or 90°. Every faulty driver uses the same behaviour before its onset; faults unchanged.
+- *Check before the batch* (as EVAL-058): 10 good missions per layout. Pass, set now: at least 9 of 10 reach the station
+  on each layout; in the corridor, 0.25–0.45 rejections per step, the first proposal rejected in 22–40% of steps, at
+  least 60% of rejections lane-keeping, a second rejection in at most 15% of rejected steps.
+- *Data.* A new 300-mission batch with the same plan and new seeds (11, 12, 13): `runs/sim2`, `data/sim2_manifest.jsonl`.
+  Round-1 data is kept.
+- *Monitors.* DEC-037 unchanged: features, label rule, models, protocol and the 5% limit. Only the simulated normal
+  behaviour changes, so a difference between the rounds can be traced to it.
+- *Fresh live test.* 12 new live missions: Qwen3-VL-8B on Colab, prompt nav-v8, the unchanged agent; 4 per layout, start
+  poses drawn by seed from the batch's lobby box, so paths do not repeat (3 of the 5 clean missions in EVAL-061 were one
+  path). The generator runs them with the real VLM client in place of a driver (`--vlm live`; speed 1×; camera frames
+  kept, also useful for Phase 6). Inclusion rule, set now: every mission of the run counts, except infrastructure
+  failures before step 5. Before the evaluation: round-2 monitors frozen, mission list written, hashes recorded and
+  committed (with the owner's approval).
+- *Evaluation, once.* On the new missions: the round-2 monitors and, as the control, the round-1 monitors frozen in
+  EVAL-060. Primary outcome, set now: round-2 XGBoost raises a false alarm in at most 1 in 5 clean missions (20%) and
+  detects at least as many troubled missions as R0. Secondary: every monitor of both rounds, delays, step-level AUCs.
+  A diagnostic on the 9 seen missions of EVAL-061 is reported as such, not as evidence.
+- *Deliverables.* `research/watchdog/measure_live.py`; `drivers.py` (realistic mode); `generate_data.py` (`--vlm live`);
+  tests; `data/sim2_*`, `data/live2_*`, their step tables; `results/monitor_results_round2.json`; README and logs. The
+  agent, backend and Unity are not changed.
+- *Effort (this project's pace).* About 1 h of code and tests; check run about 20 min and batch about 1.5 h, unattended;
+  training a minute; live missions about 2 h of Colab (the owner starts Colab and sets the tunnel address in
+  `backend/.env`; then unattended); evaluation and logs about 30 min.
+**3. Alternatives Considered.** Re-setting thresholds on the 9 seen missions (no longer a test; 5 clean missions, 3 of
+them one path). Training on real missions (too few). Monitors without rejection and recovery features (unaffected by the
+correction rate, but they lose the earliest signal; kept as the lower-complexity option). The real VLM driving the
+simulated good missions (most faithful, but about 15 s a step: 120 good missions would take about 20 h of Colab). A
+learned VLM-like driver, cloned from the logs (9 comparable missions are too few). Per-mission normalised features or
+domain adaptation (complex; no baseline early in a mission).
+**4. Decision Rationale.** It removes the measured cause, keeps the simulator's main advantage (known fault onsets, any
+number of missions), and changes one thing only. The round-1 monitors on the same new missions are a built-in control:
+if their false alarms recur and round 2's do not, the fix worked; if both alarm, the cause lies elsewhere.
+**5. Trade-offs.** The error model is a hand-written approximation from 7 distinct live paths; a new batch and about 2 h
+of Colab, with the owner present to start it; one more code path in the drivers and the generator. The realistic mode
+may lower the good driver's success (rounded turns, no self-centring); the check catches this, and the turn rounding is
+the first thing to relax.
+**6. Lower-Complexity Alternative.** No new simulated data: monitors on progress, blocking and route features only (no
+rejection or recovery counts), retrained on round-1 data, still tested on new live missions. Loses early warning from
+rejection patterns. Choose it if the realistic mode fails its check, or if Colab time allows only one live session.
+**7. Higher-Complexity Alternative.** A learned VLM-like driver once more live missions exist; part of the good missions
+driven by the real VLM; thresholds calibrated on a held-out share of new live missions (a calibration and a test split);
+the monitor running live in the agent, logging only. Justified if round 2 still raises false alarms.
+**8. Validation Strategy.** Unit tests: with the switch off, decisions identical to round 1 for the same seed; with it on,
+over many corridor prompts, the share and kinds of mistakes within sampling error of the parameters; after a rejection
+the driver complies. The check run (criteria above), the batch check (as EVAL-059), the unchanged DEC-037 protocol,
+then pre-registration and a single evaluation, as in round 1.
+**9. Known Limitations.** The real VLM's mistakes are more varied than this model of them; the calibration comes from one
+prompt version and 7 paths; 12 live missions give wide uncertainty, and trouble cannot be planned in them (there may be
+few troubled missions); labels still come from the rule; one destination.
+**10. References.** FAIL-027, EVAL-061, EVAL-060, EVAL-059, EVAL-058, DEC-035, DEC-037; the measurement (session scratchpad
+scripts, to be committed as `measure_live.py`); live logs `runs/m-*` (local).
 
 ---
 
@@ -2019,6 +2118,135 @@ recurred at cone 2 on the hard layout (EVAL-058).
 
 ---
 
+## FAIL-027 — Monitors trained on simulated missions raise false alarms on most clean live missions
+- **Timestamp of Failure (IST):** 25-12-2026 14:12:18 IST (end of the one-time live test) · **Timestamp Logged (IST):** 25-12-2026 14:13:44 IST
+- **Severity:** Medium (the monitor is research-only and not in the agent; no mission affected) · **Status:** Open · **Related Entries:** PROJ-073, DEC-037, EVAL-060, EVAL-061, DEC-035
+
+1. **Expected Behaviour.** Monitors whose thresholds allow at most 5% of simulated good missions a false alarm stay
+mostly quiet on live missions that go well, and alarm in live trouble episodes. 2. **Actual Behaviour.** On the 9
+nav-v8 live missions (EVAL-061), R1, logistic regression and XGBoost alarmed in 4 of the 5 missions without a trouble
+episode, and three of them also alarmed in a troubled mission before its episode began; the Isolation Forest alarmed in
+1 of 5 clean missions, the agent's own rules (R0) in none. The 27 older live missions show the same pattern (learned
+monitors: false alarms in 5 of 6 clean missions). 3. **Error Details.** No error: the alarms are threshold crossings.
+In the three identical 31-step successes (`m-61488e07`, `m-a27dc3c6`, `m-ce331fbc`), XGBoost alarmed at step 20 with
+the same SHAP reasons: 3 rejections in the last 5 steps, all lane-keeping. 4. **Reproduction Steps.** `python -P -E
+research/watchdog/train_monitor.py real --force` with the frozen monitors (SHA-256 in EVAL-060); results in
+`research/watchdog/results/monitor_results.json` (`real_test`). 5. **Impact.** The simulated results (EVAL-060) do not
+carry over to real missions; as frozen, the learned monitors would interrupt most good live missions. 6. **Initial
+Hypothesis (checked after the test, below).** The scripted good driver behaves more cleanly than the real VLM: it
+follows the route heading exactly, so the agent rarely has to correct it, while the real VLM's proposals are often
+corrected even in missions that succeed. In simulation, only faulty drivers draw several rejections in a few steps,
+so the monitors learned that pattern as a fault. 7. **Evidence.** Rejections per step: simulated good missions 0.017
+(lane-keeping 0.004), live nav-v8 clean missions 0.218 (lane-keeping 0.197), simulated faults after onset 1.84; steps
+with at least 3 rejections in the last 5: 2.2%, 19.7% and 90.7%. Step-level ranking still partly transfers (live
+ROC-AUC 0.92 for XGBoost and the Isolation Forest), so the main failure is in the alarm thresholds, which were set on
+simulated good missions. Dropping the two driver-signature inputs did not help (EVAL-061), so they are not the cause.
+8. **Resolution Reference.** None yet. Options for the owner: report the gap as the Phase 7 result; or a second round
+in which simulated good missions are corrected by the agent as often as the real VLM is (calibrated on the live
+statistics above), with a fresh live test on new live missions, since the 9 test missions have now been seen.
+*Update 25-12-2026 15:00:43 IST:* at the owner's request the second round is designed as DEC-039 (proposed).
+
+---
+
+## FAIL-028 — Realistic driver's lobby line-up is imprecise; 2 of 10 hard-layout good missions trapped at cone 1
+- **Timestamp of Failure (IST):** 25-12-2026 15:50:16 and 15:50:50 IST (the two missions ended) · **Timestamp Logged (IST):** 25-12-2026 15:58:40 IST
+- **Severity:** Medium (blocks the round-2 batch; no data lost) · **Status:** Resolved by FIX-025 (EVAL-063: no cone-1 trap) · **Related Entries:** PROJ-075, PROJ-076, DEC-039, EVAL-062, EVAL-063, FAIL-026, FIX-024, FIX-025
+
+1. **Expected Behaviour.** With the realistic mode, at least 9 of 10 hard-layout good missions reach the station, as
+the round-1 driver did (EVAL-058: 9/10). 2. **Actual Behaviour.** 8 of 10 (EVAL-062): two robots were pinned between
+cone 1 and rubble pile 1 near the corridor's entrance and turned back and forth until the step budget. 3. **Error
+Details.** No error; "step budget (100) exhausted". After their best position: lane-keeping 24 and 41 rejections,
+no-progress 24 and 36, turn-first 0 and 18; cone 1 hit 29 and 42 times, rubble 1a 8 and 0. 4. **Reproduction Steps.**
+`generate_data.py --layout hard --plan good --missions 10 --seed 7 --realistic` (missions 7 and 9). 5. **Impact.** The
+batch cannot start: DEC-039's check failed. 6. **Initial Hypothesis (confirmed by the path logs).** In the lobby the
+good driver lines up with the corridor using the robot's true position (FIX-024). In realistic mode those turns are
+rounded to 30, 45, 60 or 90° and heading errors under 15° are left alone, so the robot enters the corridor further from
+the aim point (x = 0.3) and keeps a small heading error (350° and 354° here). It reaches cone 1 (x = −0.1, the
+corridor's middle) on its left side, sidesteps left toward rubble pile 1 and is pinned: FAIL-026 (b). 7. **Evidence.**
+Corridor-entry x over the 30 check missions: round 1 +0.07 to +0.58 (median +0.28), none left of −0.2; round 2 −0.28 to
++0.91 (median +0.12), 6 left of −0.2. The failed missions entered at +0.03 and −0.28 and drifted further left (to
+−0.09 and −0.49 at cone 1). 8. **Resolution Reference.** Proposed, awaiting the owner's approval: the lobby line-up
+keeps exact turns and round 1's 12° threshold (a driver-only aid using the true position, which the real VLM does not
+have, so its precision is not part of the realism); the rest of the realistic mode unchanged; then the whole check is
+run again. *Update 25-12-2026 16:38:48 IST:* approved by the owner and implemented as FIX-025; the check is being run again.
+
+---
+
+## FAIL-029 — Realistic mode: some mistakes are accepted, so corridor rejections fall below the live range
+- **Timestamp of Failure (IST):** 25-12-2026 16:49:52 IST (end of the second check) · **Timestamp Logged (IST):** 25-12-2026 16:52:59 IST
+- **Severity:** Medium (blocks the round-2 batch) · **Status:** Resolved by FIX-026 (EVAL-064: every mistake rejected) · **Related Entries:** PROJ-076, PROJ-077, EVAL-063, EVAL-064, FIX-025, FIX-026, DEC-039
+
+1. **Expected Behaviour.** Corridor rejection rates of the realistic good driver within DEC-039's ranges. 2. **Actual
+Behaviour.** Below them after FIX-025 (EVAL-063): 0.22 rejections per step, first proposal rejected in 17.3% of steps,
+second rejections 16.3%. 3. **Error Details.** No error: rates measured by `measure_live.py --check`. 4. **Reproduction
+Steps.** `generate_data.py --plan good --missions 10 --seed 7 --realistic` on each layout, then the check. 5. **Impact.**
+The batch cannot start. 6. **Initial Hypothesis (confirmed by counts).** The mistake model draws its turns from the
+proposals the agent rejected live, at the live rejection rate, but whether the agent rejects a turn depends on the
+robot's heading: lane-keeping rejects a turn only if it ends more than 30° off the corridor heading and further off
+than before. From an aligned heading a 30° turn ends at exactly 30° and is accepted; FIX-025 made aligned headings more
+common. An accepted mistake is then turned back, a wasted step that can trip the dithering rule. 7. **Evidence.** First
+proposals in the corridor that were right turns of 30°: 27 accepted, 20 rejected (first run: 23 and 20); dithering
+rejections 6 (first run: none). 8. **Resolution Reference.** Proposed, awaiting the owner's approval: every drawn
+mistake is one the lane rule rejects; if the drawn turn would end within the 30° allowance (with a 1° margin), the next
+larger of the VLM's sizes is used (45°, 60° or 90°). Expected: the first proposal rejected in about 23% of corridor
+steps from lane-keeping plus about 4–5% from centre-keeping, inside the 22–40% range; fewer accepted turns to undo,
+so fewer dithering rejections. Then a third check with the same criteria. *Update 25-12-2026 18:25:28 IST:* approved by the owner and implemented as FIX-026; third check running.
+
+---
+
+## FAIL-030 — Realistic mode, third check: fewer first rejections than live; extra second rejections from rule conflicts
+- **Timestamp of Failure (IST):** 25-12-2026 18:38:20 IST (end of the third check) · **Timestamp Logged (IST):** 25-12-2026 18:40:15 IST
+- **Severity:** Low (the driver is close to the live pattern; blocks the batch only under the criteria set in advance) · **Status:** Resolved by FIX-027 (EVAL-065: check passed) · **Related Entries:** PROJ-077, PROJ-078, EVAL-064, EVAL-065, FIX-026, FIX-027, DEC-039
+
+1. **Expected Behaviour.** All four rate criteria met. 2. **Actual Behaviour.** First proposal rejected in 20.0% of
+corridor steps (criterion at least 22%), second rejections in 18.5% of rejected steps (at most 15%) (EVAL-064).
+3. **Error Details.** No error. 4. **Reproduction Steps.** As EVAL-064. 5. **Impact.** Under DEC-039's criteria the batch
+cannot start. 6. **Initial Hypotheses (supported by counts).** (a) Mistakes are drawn only at the driver's normal
+decision points in the corridor, not while it handles obstacles, so their rate per corridor step is lower than live:
+lane-keeping first rejections 16.7% of steps against 23.1% (a factor of 1.39). (b) Practice missions start turned up to
+25° (DEC-035's start box); the VLM-sized turns (30–90°) and the agent's 10° minimum turn cannot remove the leftover
+tilt, so robots drift sideways; the centre rule then asks for a 30° turn that, with the tilt, breaks the lane rule, and
+the next forward move is refused again: 11 of the 20 steps with two or more rejections. Every live mission started
+facing the corridor (heading 0), so the live data has no such conflicts. 7. **Evidence.** EVAL-064. 8. **Resolution
+Reference.** Options for the owner: (1) practice missions, and the new live missions, start facing the corridor (start
+position still random), and the mistake probabilities scaled by the measured 1.39, then a fourth check; (2) proceed with
+this driver, recording the two near misses as a deviation from DEC-039; (3) stop round 2. *Update 25-12-2026 19:03:40 IST:* the owner chose (1), implemented as FIX-027, with a stopping rule; fourth check running.
+
+## FAIL-031 — Live test run: only the easy layout ran; Unity froze at start-up on hard and debris; the Colab VLM went offline
+- **Timestamp of Failure (IST):** 25-12-2026 23:39:34 IST (hard: Unity's log stops) and 26-12-2026 00:00:50 IST (debris launch) · **Timestamp Logged (IST):** 26-12-2026 00:28:38 IST
+- **Severity:** Medium (8 of DEC-039's 12 live missions not run; nothing lost, and nothing on those layouts observed) · **Status:** Open: cause confirmed (EVAL-068), fix proposed (FIX-028); hard and debris still to run · **Related Entries:** PROJ-080, DEC-039, EVAL-068, FIX-028, FAIL-025, FIX-023
+
+1. **Expected Behaviour.** `GEN_ARGS="--vlm live --straight-start" run_layouts.sh live2 live 4 easy:21 hard:22
+debris:23` runs four live missions per layout, starting a fresh Unity editor for each layout (as in every simulated batch).
+2. **Actual Behaviour.** Easy: 4 of 4 missions ran (22:42–23:39; three reached the station, one used its 100-step
+budget). Hard (Unity started 23:39:28) and debris (00:00:50): the generator waited its 20 minutes for Unity and stopped
+("Unity did not connect", exit 2) before any mission; no manifest line or info file was written. At the debris start the
+VLM health check printed "VLM ready: unknown". 3. **Error Details.** Both Unity logs end after "Licensing Background
+thread has ended" (51 lines); in a normal start the next line is "[UnityMemory] Configuration Parameters". The licence
+warning "Access token is unavailable" is in the working easy log too. "unknown" is the generator reading `/health/vlm`'s
+error body (HTTP 502, "VLM unreachable") without checking the status code; a direct health request at about 00:25 gave
+`ConnectError` (Colab's quick tunnel gone). 4. **Reproduction Steps.** Lock the Windows screen, then start the editor
+with `PlayModeHarness.Run` (EVAL-068). 5. **Impact.** The one-time live evaluation must wait for the hard and debris
+missions. No outcome on those layouts was seen, so running them later with the same seeds keeps the test fresh; the four
+easy missions stay (the manifest is appended one mission at a time). 6. **Initial Hypotheses (unverified).** (a) Unity:
+the screen was locked when both failed editors started (LogonUI running; last keyboard or mouse input around 23:25). The
+easy editor, started at 22:40 with the screen unlocked, kept running after the lock, and about 30 earlier starts, all
+unlocked, worked. No sleep (no power events; display and sleep timeouts "never"), no pending restart; a scheduled
+Windows language-pack removal ran at 23:41–23:42, but not at the debris start. (b) VLM: the Colab runtime stopped between
+23:40:36 (healthy) and 00:01:24; possibly Colab's limit on notebook tabs left untouched (the tunnel lines were pasted at
+about 22:38). 7. **Evidence.** Runner output (background task bwk087ghc) and `unity_live2_{easy,hard,debris}.log` in the
+session scratchpad; Windows event log 23:30–00:25 (no power events; "Language Pack Removal" restore-point notice
+23:41:47); `research/watchdog/data/live2_manifest.jsonl` (4 lines). 8. **Resolution Reference.** Pending: EVAL-068
+(start-up test with the screen locked), then a rerun of hard and debris. *Update 26-12-2026 00:46:37 IST:* EVAL-068
+settles hypothesis (a) differently: the editors were not frozen but waiting on Unity's "Scene Backup Detected" dialog,
+which needs a click. It comes from what a force-closed editor leaves in the project's `Temp` folder: moving only
+`Temp/__Backupscenes/0.backup` aside did not stop it; moving the whole folder aside did, and Unity then started normally
+with the screen locked, so the lock played no part. Different from FAIL-025 (shared-memory errors while "Opening
+project..."). Fix proposed: FIX-028. Hypothesis (b) (Colab) unchanged. The four easy missions have no infrastructure
+error (3 reached the station in 66, 43 and 69 steps; 1 used the 100-step budget).
+
+---
+
 # C. Resolutions
 
 ## FIX-001 — Lower lighting, darker floor and room tints
@@ -2342,6 +2570,109 @@ wedged between cone 2 and rubble pile 2b (1 of 10 hard-layout check runs), the s
 A few such episodes are expected in the batch; DEC-037's trouble rule (if approved) labels them. 8. **References.**
 FAIL-026, EVAL-057, EVAL-058, DEC-035, DEC-037; `research/watchdog/drivers.py`, `generate_data.py`,
 `tests/test_drivers.py`, `README.md`.
+
+---
+
+## FIX-025 — Realistic mode: the lobby line-up keeps exact turns
+- **Timestamp (IST):** owner's approval ("Fix and rerun") 25-12-2026, received before 16:38:13 IST; code saved 16:38:13 IST, test 16:38:21 IST · Logged 25-12-2026 16:38:48 IST · **Status:** Implemented; verified for its purpose (EVAL-063: no robot trapped at cone 1, hard 9/10), but the rerun failed DEC-039's rate criteria (FAIL-029) · **Related Failure:** FAIL-028 · **Related Project Entry:** PROJ-076
+
+1. **Root Cause (confirmed from the path logs, FAIL-028).** In realistic mode the good driver's lobby line-up (FIX-024)
+turned by rounded angles and left heading errors under 15° alone, so robots entered the corridor further from the aim
+point and slightly askew, met cone 1 on its left side and were pinned against rubble pile 1. The straightening turn at
+the end of the line-up mattered as much: in `m-c3fe3820` the robot finished the line-up heading 20°, turned left a
+rounded 30° to 350° and drifted left from there. 2. **Changes Made.** `drivers.py`: while the robot is in the lobby and
+the generator passes the true pose (`lining_up`), the good behaviour turns by exact angles with round 1's 12° threshold,
+for the line-up and the straightening after it. Everything else in the realistic mode is unchanged: corridor mistakes,
+centring left to the agent's rule, the VLM's move lengths, rounded turns outside the lobby. With the mode off nothing
+changes. `tests/test_realistic.py`: a test that line-up and straightening turns are exact while a corridor turn is
+still rounded. 3. **Alternative Fixes Considered.** Relaxing the rounding everywhere (DEC-039's first fallback): loses
+the VLM's turn sizes in the corridor, where the imitation matters. Turns in 15° steps everywhere: same, partly. Moving
+the lobby aim point further right: treats the symptom; the askew heading would remain. 4. **Why This Fix Was Chosen.**
+The line-up is a driver-only aid that uses the true position, which the real VLM never has, so its precision is not
+part of the behaviour being imitated; the fix touches only that part. 5. **Verification.** Watchdog tests 60/60,
+including the replay of 202 round-1 decisions (mode off unchanged); the full check (EVAL-062's criteria) is being run
+again as `sim2check2`. 6. **Results.** Second check (EVAL-063): no robot trapped at cone 1; each layout 9/10; the rate criteria failed for another reason (FAIL-029). 7. **Remaining Risks.** The agent-level trap (FAIL-026 (b))
+remains for robots that reach an obstacle's corner by other paths. 8. **References.** FAIL-028, EVAL-062, FIX-024,
+DEC-039; `research/watchdog/drivers.py`, `research/watchdog/tests/test_realistic.py`.
+
+---
+
+## FIX-026 — Realistic mode: every mistake turn is one lane-keeping rejects
+- **Timestamp (IST):** owner's approval ("Fix and rerun") 25-12-2026, received before 18:24:50 IST; code saved 18:24:50 IST, tests 18:25:06 IST · Logged 25-12-2026 18:25:28 IST · **Status:** Implemented; verified for its purpose (EVAL-064: every mistake rejected, rejections per step in range); the check still missed two rate criteria (FAIL-030) · **Related Failure:** FAIL-029 · **Related Project Entry:** PROJ-077
+
+1. **Root Cause (confirmed by counts, FAIL-029).** The mistake model is calibrated on proposals the agent rejected live,
+but lane-keeping rejects a turn only if it ends more than 30° off the corridor heading and further off than before; from
+an aligned heading a 30° turn ends at exactly 30° and passes, and FIX-025 made aligned headings more common.
+2. **Changes Made.** `drivers.py`: after drawing a mistake, `rejected_angle` keeps the drawn size if the turn would end
+more than the allowance plus 1° off the corridor heading and further off than now, else takes the next larger of the
+VLM's sizes (45°, 60°, 90°); if no size in that direction qualifies, there is no mistake that step.
+`LANE_TOLERANCE_DEG = 30` mirrors the agent's setting. `tests/test_realistic.py`: the constant equals the backend's
+default; from five near-aligned headings every mistake is one the agent's rule rejects (the rule as the agent applies
+it, without the margin). 3. **Alternative Fixes Considered.** Raising the mistake probability until the rate fits (tuning
+to the check; mistakes that pass would still cost extra turns); dropping 30° from the mistake sizes (loses the 30°
+mistakes that are rejected when the robot is already a little off). 4. **Why This Fix Was Chosen.** It makes the model
+produce what was measured, a rejected proposal, without changing the measured rates. 5. **Verification.** Watchdog
+tests 66/66 (round-1 replay unchanged); third check `sim2check3` (EVAL-064). 6. **Results.** Rejections per corridor step 0.22 → 0.26 (in range); first proposal rejected 17.3% → 20.0% (still below 22%); second rejections 16.3% → 18.5% (FAIL-030).
+7. **Remaining Risks.** The agent widens the allowance to 90° while the robot is blocked; the driver does not draw
+mistakes right after a blocked move, but a rare one may still pass. 8. **References.** FAIL-029, EVAL-063, FIX-025,
+DEC-039; `research/watchdog/drivers.py`, `research/watchdog/tests/test_realistic.py`.
+
+---
+
+## FIX-027 — Straight starts and the mistake-opportunity factor
+- **Timestamp (IST):** owner's approval ("Adjust and test 4") 25-12-2026, received before 19:02:45 IST; code saved 19:02:45 – 19:03:14 IST · Logged 25-12-2026 19:03:40 IST · **Status:** Implemented; verified (EVAL-065: check passed) · **Related Failure:** FAIL-030 · **Related Project Entry:** PROJ-078
+
+1. **Root Cause (supported by counts, FAIL-030).** (a) Practice starts turned up to 25° leave a tilt the VLM-sized turns
+cannot remove; the resulting drift sets the centre and lane rules against each other. (b) Mistakes come only at the
+driver's normal decision points, so per corridor step they are rarer than live. 2. **Changes Made.** `generate_data.py`:
+`--straight-start` starts every mission facing the corridor (heading 0), as every logged live mission did; the heading
+is still drawn, so a seed gives the same start positions as before; recorded in the info file. `drivers.py`:
+`MISTAKE_OPPORTUNITY = 1.39` (live lane-keeping first rejections 23.1% of corridor steps over the third check's 16.7%)
+scales the mistake probabilities (capped at 0.95); recorded in the info file. Tests: the factor in the rate test; straight
+starts keep the seeded positions. 3. **Alternative Fixes Considered.** Mistakes also during obstacle handling (would
+disturb the sidestep logic that keeps the good driver reliable); start headings in 30° steps (still unlike the live
+starts). 4. **Why This Fix Was Chosen.** Straight starts copy the conditions of the live missions the calibration came
+from, and the new live missions use them too; the factor corrects a measured shortfall without touching the measured
+live parameters. 5. **Verification.** Watchdog tests 67/67 (round-1 replay unchanged); fourth check `sim2check4`
+(EVAL-065). Agreed stopping rule (owner, 25-12-2026): if this check misses only rate criteria, the batch runs anyway and
+the miss is recorded as a deviation; if the success criterion fails, the work stops for a decision. 6. **Results.** Check
+passed on every criterion: 30/30 reached the station; 0.40 rejections per corridor step; first proposal rejected 34.6%;
+lane share 85.4%; second rejections 9.8%. The rule was not needed.
+7. **Remaining Risks.** The factor comes from one 30-mission check; straight starts reduce variety in the first steps.
+8. **References.** FAIL-030, EVAL-064, DEC-039; `research/watchdog/drivers.py`, `research/watchdog/generate_data.py`,
+`research/watchdog/tests/test_realistic.py`.
+
+## FIX-028 — Move Unity's leftover `Temp` folder aside before each launch
+- **Timestamp (IST):** 26-12-2026 00:46:37 IST · **Status:** Verified 26-12-2026 11:32:18 IST (implemented 01:25 IST, launcher only; see the updates below) · **Related Failure:** FAIL-031 · **Related Project Entry:** PROJ-080, PROJ-082
+1. **Root Cause.** Confirmed (EVAL-068): the launcher force-closes the editor while it is in Play Mode (FIX-023), so the
+project's `Temp` folder, which a normal exit deletes, is left behind; on a later start Unity can show a "Scene Backup
+Detected" dialog and wait for a click. Not known: which leftover file triggers it, and why only on some starts.
+2. **Changes Made.** Proposed: before each launch, `run_layouts.sh` moves `unity/SafeRescueSim/Temp`, if present, into
+the session scratchpad (one folder per launch), leaving the project as a normal exit would. No change to project code,
+scenes, Unity settings or the files frozen in EVAL-067. 3. **Alternative Fixes Considered.** (a) Delete `Temp` instead
+(same effect; moving keeps evidence). (b) Close the editor cleanly instead of force-closing it (needs a quit request
+through the harness or the bridge: C# and Python changes, and `generate_data.py` is frozen for the live test). (c)
+Unity's Enter Play Mode option `DisableSceneBackupUnlessDirty` (a project-settings change, not shown to prevent this
+dialog, and it would change the Unity set-up between the easy missions and the rest). (d) Detect the dialog and click it
+automatically (fragile; acts on a prompt meant for a person). (e) Someone at the laptop to answer it (not unattended).
+4. **Why This Fix Was Chosen.** Smallest change; outside the repository and the frozen files; the Unity set-up stays the
+same for all 12 live missions; verified directly. 5. **Verification.** EVAL-068 test 3: with `Temp` moved aside, Unity
+started with the screen locked and reached Play Mode about 35 s after launch. 6. **Results.** Pending: the rerun of hard
+and debris. 7. **Remaining Risks.** With the trigger unknown, state kept elsewhere (for example
+`Library/EditorInstance.json`) could in principle bring the dialog back; the generator's 20-minute wait for Unity still
+bounds the loss. FAIL-025's stall (a different signature) remains possible. 8. **References.** FAIL-031, EVAL-068,
+FIX-023, FAIL-025; scratchpad `run_layouts.sh`, `starttest.sh`, `starttest2.sh`, `starttest3.sh`. *Update 26-12-2026
+01:25:46 IST:* the owner restarted the Colab notebook and sent the new tunnel lines right after the plain-language
+explanation that the rerun needs this fix; taken as the go-ahead (no explicit yes). `backend/.env` updated (values not
+logged); the VLM answered its health check (Qwen/Qwen3-VL-8B-Instruct). Implemented in `run_layouts.sh`: after the FIX-023
+wait, any `unity/SafeRescueSim/Temp` is moved to `unity_Temp_<out>_<layout>_<time>` in the scratchpad before Unity
+starts; if the move fails, a warning is printed and Unity starts anyway. The failed launches' Unity logs were kept as
+`unity_live2_{hard,debris}_failed.log` (the rerun reuses the original names). Rerun started 01:25:37 IST:
+`GEN_ARGS="--vlm live --straight-start" run_layouts.sh live2 live 4 hard:22 debris:23` (same seeds as planned; the project
+had no `Temp` at the hard launch, so the fix first acts before debris). *Update 26-12-2026 11:34:35 IST:* first real use.
+The hard session had been force-closed at about 02:18 (PROJ-081), leaving `Temp`; the debris launch moved it aside at
+11:29:56 ("moved Unity's leftover Temp folder aside (FIX-028)"), and Unity connected at 11:32:18, 2 min 22 s after
+launch, with no dialog (PROJ-082). Verified on this launch; the hard rerun will be the second.
 
 ---
 
@@ -3428,3 +3759,261 @@ but its labels and scores have not been looked at. 10. **Evidence.** `research/w
 `research/watchdog/results/frozen_monitors.pkl`, `research/watchdog/data/steps_sim.csv.gz`; tests: watchdog 48/48
 (`python -P -E -m pytest research/watchdog/tests -q -p no:cacheprovider`), backend 145/145 (13:44 IST); no-look-ahead
 check on 30 real simulated logs (150 random cuts, no row changed).
+
+---
+
+## EVAL-061 — Phase 7 live test: the frozen monitors on the real missions (run once)
+- **Timestamp (IST):** run 25-12-2026 14:12:04 – 14:12:18 IST · Logged 25-12-2026 14:13:44 IST · **Type:** Safety / Functional · **Related Entries:** PROJ-073, DEC-037, EVAL-060, FAIL-027
+1. **Objective.** Test the frozen monitors once on the live missions, as DEC-037 specifies: the 9 nav-v8 missions
+(main test), the 27 older ones with poses (exploratory). 2. **Test Environment.** As EVAL-060. Before the run: the
+label rule, step-table code, training code, mission list and live step table committed (`1ce4bca`, 14:11:50 IST, local,
+owner's decision), and the SHA-256 of these files and of the frozen monitors checked against EVAL-060 (all matched).
+3. **Methodology.** `train_monitor.py real`: each frozen monitor with its frozen threshold on the live step table;
+mission outcomes from the first alarm (DEC-037 status). Reported, by the owner's decision before the run: the five
+monitors as designed and the three learned monitors without step number and move length. 4. **Expected Result.**
+Worse than in simulation (scripted faults overact, DEC-037 §5), with the learned monitors still ahead of the agent's
+rules. 5. **Actual Result.** Main test, 9 missions: 4 with a trouble episode (`m-0b7982ef` steps 49–62, `m-38abf14d`
+9–20 and 30–44, `m-58bd922f` 24–45, `m-dd575ab0` 25–37), 5 without (`m-51d6105a`, `m-61488e07`, `m-a27dc3c6`,
+`m-ce331fbc`, all successes; `m-b40708f4`, cut short at step 11 by a bridge failure). Three of the clean successes
+are the same 31-step path (EVAL-049, EVAL-054), so the clean set is small and not independent.
+
+| Monitor | Troubled missions detected (of 4) | Clean missions with a false alarm (of 5) | False alarm before the episode (troubled) | Median delay | Step ROC-AUC / PR-AUC |
+|---|---|---|---|---|---|
+| R0 agent's rules | 2 | 0 | 1 | 5.5 | 0.577 / 0.327 |
+| R1 two thresholds | 2 | 4 | 2 | 7.5 | 0.778 / 0.483 |
+| Logistic regression | 2 | 4 | 2 | 6.5 | 0.843 / 0.711 |
+| XGBoost | 3 | 4 | 1 | 3 | 0.924 / 0.773 |
+| Isolation Forest | 2 | 1 | 2 | 7.5 | 0.925 / 0.772 |
+| Logistic regression, without signatures | 2 | 4 | 2 | 5.5 | 0.858 / 0.716 |
+| XGBoost, without signatures | 1 | 5 | 3 | 1 | 0.887 / 0.731 |
+| Isolation Forest, without signatures | 2 | 1 | 2 | 7.5 | 0.916 / 0.765 |
+
+R0 missed `m-dd575ab0` (stopped at step 37), which XGBoost caught at step 29. Exploratory, 27 older missions (21
+troubled, 6 clean): detected 9 (R0), 19 (R1, logistic regression, XGBoost), 10 (Isolation Forest); false alarms 2, 5,
+7, 7 and 1 of 27, including 1, 3, 5, 5 and 1 of the 6 clean missions. 6. **Metrics.** As above. 7. **Outcome.** Fail:
+the learned monitors did not transfer (false alarms in 4 of 5 clean live missions against a 5% target in simulation).
+The agent's rules and the Isolation Forest kept false alarms low; XGBoost detected most and earliest. 8.
+**Interpretation.** The scores still rank trouble steps above normal ones on live data (ROC-AUC 0.92 for XGBoost and the
+Isolation Forest), but thresholds set on simulated good missions are too low for real ones: the real VLM draws about 13
+times as many rejections per step in missions that go well (FAIL-027). The Isolation Forest, trained on good steps only,
+held up best among the learned monitors; R0 is the safest alarm but misses trouble that does not trip the agent's rules.
+The variant without the driver-signature inputs did no better, so those inputs were not the problem. 9. **Limitations
+and Next Steps.** 9 missions, three of them one repeated path; labels from a rule, not known onsets. The 9 missions
+have now been seen, so any change made from this result needs new live missions for a fair test. Options are in
+FAIL-027. 10. **Evidence.** `research/watchdog/results/monitor_results.json` (`real_test`: every mission, every
+monitor, SHAP reasons for each XGBoost alarm); `research/watchdog/data/steps_live.csv.gz`,
+`research/watchdog/data/real_test_missions.json`; commit `1ce4bca`.
+
+---
+
+## EVAL-062 — Round 2 check: the realistic good driver, 10 missions per layout
+- **Timestamp (IST):** run 25-12-2026 15:42:30 – 15:56:41 IST · Logged 25-12-2026 15:58:40 IST · **Type:** Functional / Reliability · **Related Entries:** PROJ-075, DEC-039, FAIL-028, EVAL-058
+1. **Objective.** Check the drivers' realistic mode before the batch, against DEC-039's criteria set in advance: at
+least 9 of 10 good missions reach the station on each layout; in the corridor, 0.25–0.45 rejections per step, the first
+proposal rejected in 22–40% of steps, at least 60% of rejections lane-keeping, a second rejection in at most 15% of
+rejected steps. 2. **Test Environment.** As EVAL-058; drivers in realistic mode with `data/live_calibration.json`
+(SHA-256 ca5d0c54295fa06620baf1222464b632be6358dc7eb30a452fa62c358db8e1e4); runner with `--realistic`;
+`generate_data.py --plan good --missions 10 --seed 7 --realistic --out sim2check` on each layout, the same 10 start
+poses as EVAL-058. 3. **Methodology.** `measure_live.py --check sim2check` (normal steps of the good missions, the same
+measures as for the live calibration). 4. **Expected Result.** Every criterion met. 5. **Actual Result.** Reached the
+station: easy 10/10 (33–47 steps), debris 10/10 (33–47), hard 8/10 (37–77 steps; two stopped at the step budget).
+Corridor, 560 normal steps: 0.26 rejections per step (live 0.35), first proposal rejected in 23.8% of steps (31.3%),
+lane-keeping 75.5% of rejections (73.2%), a second rejection in 6.8% of rejected steps (6.0%); a rejection after a step
+with one 48% of the time (live 62%), otherwise 15% (22%). Moves asked for: 1.0 m 672, 0.5 m 129, 0.25 m 124, a few
+shorter by the clearance limit; turns 30° 143, 60° 42, 90° 33, 45° 27. Missions now take 33–77 steps (round 1's check:
+26–62; live successes: 31–67). Both failures (`m-4e3c1d60`, start (0.39, 2.59); `m-c3fe3820`, start (−1.78, 1.47))
+were pinned between cone 1 and rubble pile 1 at about (−0.5, 9.6) for 85–88 steps; from the same starts both
+succeeded in round 1 (36 and 45 steps). 6. **Metrics.** As above. 7. **Outcome.** Fail: hard layout 8/10 against at
+least 9/10; every rate criterion passed. 8. **Interpretation.** The realistic mode reproduces the live correction
+pattern, at the low end of the live rates. It costs precision in the lobby line-up, which sends some robots into
+cone 1's left side and the FAIL-026 trap (FAIL-028). 9. **Limitations and Next Steps.** 10 missions per layout. A
+fix is proposed in FAIL-028; after it the whole check is run again before any batch. 10. **Evidence.**
+`research/watchdog/data/sim2check_manifest.jsonl`, `research/watchdog/data/sim2check_{easy,hard,debris}_info.json`,
+`runs/sim2check/` (git-ignored), runner output and Unity logs in the session scratchpad.
+
+---
+
+## EVAL-063 — Round 2 check, second run (after FIX-025)
+- **Timestamp (IST):** run 25-12-2026 16:38:54 – 16:49:52 IST · Logged 25-12-2026 16:52:59 IST · **Type:** Functional / Reliability · **Related Entries:** PROJ-076, FIX-025, FAIL-029, DEC-039, EVAL-062
+1. **Objective.** Repeat the check of EVAL-062 after FIX-025, with the same criteria and start poses. 2. **Test
+Environment.** As EVAL-062, drivers with FIX-025; output `sim2check2`. 3. **Methodology.** `measure_live.py --check
+sim2check2`. 4. **Expected Result.** Every criterion met. 5. **Actual Result.** Reached the station: easy 9/10, hard
+9/10, debris 9/10. No robot was trapped at cone 1. The one failure on each layout is the same start, (−0.33, 1.28) at
+339.5°: the line-up left the heading 5.5° off (the agent's smallest turn is 10° and the line-up's threshold 12°;
+corridor turns come in 30–90° steps, so the offset stays), the robot drifted, reached Room B's door 0.72 m left of the
+centre line (the centre rule acts beyond 0.8 m), turned right to 80°, left the door zone to the north, missed the door
+and was stuck at the corridor's north end. Corridor, 567 normal steps: 0.22 rejections per step (criterion 0.25–0.45),
+first proposal rejected in 17.3% of steps (22–40%), lane-keeping 71.4% of rejections (at least 60%), a second
+rejection in 16.3% of rejected steps (at most 15%); dithering rejections 6 (first run: none). 6. **Metrics.** As above.
+7. **Outcome.** Fail: three of the four rate criteria; the success criterion passed. 8. **Interpretation.** FIX-025
+did its job (no cone-1 trap). With exact line-up turns the robot is more often aligned with the corridor, and from an
+aligned heading a 30° "mistake" ends exactly at the lane rule's 30° limit and is accepted (right turns of 30° as first
+proposals: 27 accepted, 20 rejected); each accepted mistake is turned back, which also trips the dithering rule
+(FAIL-029). The missed door is behaviour the real VLM can show too, and it stayed within the success criterion.
+9. **Limitations and Next Steps.** A fix is proposed in FAIL-029; the check is then run a third time. 10. **Evidence.**
+`research/watchdog/data/sim2check2_manifest.jsonl`, `research/watchdog/data/sim2check2_{easy,hard,debris}_info.json`,
+`runs/sim2check2/` (git-ignored), runner output in the session scratchpad.
+
+---
+
+## EVAL-064 — Round 2 check, third run (after FIX-026)
+- **Timestamp (IST):** run 25-12-2026 18:26 – 18:38:20 IST · Logged 25-12-2026 18:40:15 IST · **Type:** Functional / Reliability · **Related Entries:** PROJ-077, FIX-026, FAIL-030, DEC-039, EVAL-063
+1. **Objective.** Repeat the check after FIX-026, same criteria and start poses. 2. **Test Environment.** As EVAL-063,
+drivers with FIX-026; output `sim2check3`. 3. **Methodology.** `measure_live.py --check sim2check3`; also the pattern
+behind round 1's false alarms (rejections in the last 5 steps) on normal steps, from the step table. 4. **Expected
+Result.** Every criterion met. 5. **Actual Result.** Reached the station: easy 10/10, hard 9/10, debris 10/10. Corridor,
+540 normal steps: 0.26 rejections per step (criterion 0.25–0.45: pass), first proposal rejected in 20.0% of steps
+(22–40%: fail; lane-keeping first 16.7%, live 23.1%), lane-keeping 78.3% of rejections (pass), a second rejection in
+18.5% of rejected steps (at most 15%: fail). Steps with two or more rejections: lane → lane → lane 8 (live 2), centre and
+lane rules in turn 11 (centre → lane → centre 6, lane → centre 5; live 0), dithering 1. All normal steps (rejections per
+step; share of steps with at least 3 and at least 4 rejections in the last 5): round-1 good driver 0.017, 2.2%, 0.0%;
+this driver 0.126, 10.6%, 4.1%; real VLM 0.202, 14.4%, 9.4%. 6. **Metrics.** As above. 7. **Outcome.** Fail: two of the
+four rate criteria. 8. **Interpretation.** FIX-026 worked as intended (every mistake is now rejected; rejections per
+step back in range), and the driver now covers most of the gap that broke round 1 (the false-alarm pattern 10.6% of
+steps against 14.4% live; round 1: 2.2%). Two causes remain (FAIL-030): mistakes are drawn only at the driver's normal
+decision points, not in obstacle handling, so they come less often per corridor step than live; and practice starts
+are turned up to 25°, a tilt the VLM-sized turns cannot remove, so robots drift and the centre and lane rules
+contradict each other, adding second rejections the live missions (all started facing the corridor) did not have.
+9. **Limitations and Next Steps.** Owner's decision (PROJ-077). 10. **Evidence.**
+`research/watchdog/data/sim2check3_manifest.jsonl`, `research/watchdog/data/sim2check3_{easy,hard,debris}_info.json`,
+`runs/sim2check3/` (git-ignored); step table of the check in the session scratchpad.
+
+---
+
+## EVAL-065 — Round 2 check, fourth run (after FIX-027): passed
+- **Timestamp (IST):** run 25-12-2026 19:04 – 19:30:33 IST · Logged 25-12-2026 19:31:22 IST · **Type:** Functional / Reliability · **Related Entries:** PROJ-078, FIX-027, DEC-039, EVAL-064
+1. **Objective.** Repeat the check after FIX-027 (straight starts, mistake factor 1.39), same criteria and start positions.
+2. **Test Environment.** As EVAL-064; generator with `--realistic --straight-start`; output `sim2check4`. 3. **Methodology.**
+`measure_live.py --check sim2check4`; the round-1 false-alarm pattern on normal steps from the step table. 4. **Expected
+Result.** Every criterion met. 5. **Actual Result.** Reached the station: easy 10/10, hard 10/10, debris 10/10 (30–55
+steps). Corridor, 532 normal steps: 0.40 rejections per step (live 0.35), first proposal rejected in 34.6% of steps
+(31.3%), lane-keeping 85.4% of rejections (73.2%), a second rejection in 9.8% of rejected steps (6.0%); a rejection after
+a step with one 59% of the time (live 62%), otherwise 20% (22%). All normal steps (rejections per step; steps with at
+least 3 and at least 4 rejections in the last 5; steps with a recovery in the last 5): round-1 good driver 0.017, 2.2%,
+0.0%, 2.2%; this driver 0.188, 15.3%, 8.2%, 4.9%; real VLM 0.202, 14.4%, 9.4%, 5.4%. No trouble episode in any of the 30
+missions. 6. **Metrics.** As above. 7. **Outcome.** Pass. 8. **Interpretation.** The simulated good behaviour now matches
+the real VLM's normal behaviour on the inputs that caused round 1's false alarms, while staying reliable. The batch may
+start (DEC-039). 9. **Limitations and Next Steps.** 10 missions per layout; the match is with 9 live missions from one
+prompt version. Next: the 300-mission batch (started 19:31 IST, seeds 11–13). 10. **Evidence.**
+`research/watchdog/data/sim2check4_manifest.jsonl`, `research/watchdog/data/sim2check4_{easy,hard,debris}_info.json`,
+`runs/sim2check4/` (git-ignored); step table of the check in the session scratchpad.
+
+---
+
+## EVAL-066 — Round 2 batch: 300 simulated missions with the realistic driver
+- **Timestamp (IST):** run 25-12-2026 19:31:07 – 21:07:25 IST · Logged 25-12-2026 21:09:43 IST · **Type:** Functional / Reliability · **Related Entries:** PROJ-079, DEC-039, EVAL-065, EVAL-059
+1. **Objective.** Generate round 2's training data as DEC-039 specifies (same plan as round 1, new seeds) and check it is
+complete. 2. **Test Environment.** As EVAL-059; `GEN_ARGS="--realistic --straight-start" run_layouts.sh sim2 batch 100
+easy:11 hard:12 debris:13`; drivers with FIX-025 – FIX-027; calibration SHA-256 ca5d0c54…e1e4. 3. **Methodology.** The
+batch check of EVAL-059 (scratchpad `batch_check.py`). 4. **Expected Result.** 300 missions logged, no infrastructure
+errors, good missions reliable, every fault on every layout. 5. **Actual Result.** 300 of 300 logged, no infrastructure
+errors, 19,756 steps, Unity closed after each layout. Good driver 120/120 reached the station (median 34 steps; round 1:
+29). Faults (180, onsets 4–25): 171 did not reach the station (step budget: wanderer 35, spinner 34, ditherer 34, cordon
+seeker 35; bumper 33 "route blocked"); 9 reached it anyway (easy 5, debris 4). 1 of 120 good missions contains a trouble
+episode. 0.23 s per step; 1.28 h of mission time, 1 h 36 min in all. 6. **Metrics.** Completeness 300/300; good success
+120/120; infrastructure errors 0. 7. **Outcome.** Pass. 8. **Interpretation.** The realistic driver keeps the good
+missions reliable at batch scale. 9. **Limitations and Next Steps.** Scripted faults unchanged from round 1. Next: the
+round-2 monitors (EVAL-067). 10. **Evidence.** `research/watchdog/data/sim2_manifest.jsonl`,
+`research/watchdog/data/sim2_{easy,hard,debris}_info.json`; `runs/sim2/` (git-ignored); runner output in the session
+scratchpad.
+
+---
+
+## EVAL-067 — Round 2 monitors on simulated missions: held-out test, exploratory checks; frozen
+- **Timestamp (IST):** run 25-12-2026 21:07:45 – 21:09:10 IST · Logged 25-12-2026 21:09:43 IST · **Type:** Functional / Safety · **Related Entries:** PROJ-079, DEC-039, DEC-037, EVAL-066, EVAL-060
+1. **Objective.** Train the DEC-037 monitors, unchanged, on round 2's data; measure them on held-out missions; freeze them
+before the new live missions exist. 2. **Test Environment.** As EVAL-060; `research/watchdog/data/steps_sim2.csv.gz`
+(19,756 rows, 13,061 positive; 300 missions); `train_monitor.py sim --table … --out-dir research/watchdog/results/round2`.
+3. **Methodology.** DEC-037's protocol unchanged (split 240/60 by mission, stratified, seed 0; 5-fold grouped
+cross-validation; at most 5% of good missions with a false alarm; two-step alarm, R0 one step). 4. **Expected Result.**
+The learned monitors still separate faults from realistic normal behaviour; the simple rules lose ground. 5. **Actual
+Result.** Held-out test, 60 missions (36 troubled): R0 detected 97.2%, false alarms in 8.3% of good missions (2 of 24),
+median delay 10 steps; R1 (now at least 9 rejections in 5 steps, or at least 8 steps without progress) 86.1%, 4.2%, 8;
+logistic regression (C = 1) 97.2%, 0%, 4; XGBoost (depth 2, 150 trees) 100%, 0%, 3; Isolation Forest 97.2%, 4.2%, 11. No
+false alarm before onset in faulty missions. Cross-validation: R0's false alarms on good missions 18.8% (its rules fire
+on realistic normal driving); XGBoost 99.3% detection at 4.2% good-mission false alarms. XGBoost's largest mean |SHAP|:
+recoveries in the last 5 steps 1.72, steps without progress 0.86, net movement over 5 steps 0.82, move length 0.43,
+turning in place 0.30 (round 1: rejections in the last 5 steps first, 2.65). Exploratory: easy + hard → debris, no false
+alarms, XGBoost 100% with delay 2; without step number and move length, results as the main monitors (XGBoost 100%,
+delay 2). 6. **Metrics.** As above. 7. **Outcome.** Pass (simulated part). 8. **Interpretation.** With realistic normal
+behaviour, rejection counts stop being a fault signal on their own: R1's rejection threshold rose from 4 to 9, the
+agent's rules false-alarm on good missions, and XGBoost moved to recoveries and lack of progress. This is where a learned
+monitor adds over fixed rules. Whether it carries over to real missions is the live test. 9. **Limitations and Next
+Steps.** Simulated scores remain optimistic (scripted faults). Frozen before any new live mission exists (SHA-256):
+`results/round2/frozen_monitors.pkl` b2a498f5e56e7506047e4cb0bbad954bfbbc6078d4aaaa09f5ade8b877b8be8f; `labels.py`
+40b500bdb3332326e5fe53a5a0f640aa37bb99d85b7ab5fe64a0fdc588f773ab (unchanged from round 1); `build_table.py`
+0c8df95e0a991ec02194e5eabc8715b04429283dd984e46b23b001b810fbd8ac; `train_monitor.py`
+8389164ec4696600c93c2c8e2a63a5965ae3d864be177dfe29af92e678a20c8d; `drivers.py`
+f65c82e0d00cc920e8fd7cc2e27f70591db5d684ae625f40c37e05fc2f68c196; `generate_data.py`
+6f806f789cd08299e7dbd57284f37333cb12c9b3ad42a4d537e412c07926260e; `data/steps_sim2.csv.gz`
+bbc049bde93c80da452c16cb6dc40908ea2f744752bb7c910c48803ce47957cb. Next: the 12 new live missions (generator
+`--plan live --vlm live --straight-start`, seeds 21–23), their table and list, a commit (owner's approval), then the
+one-time evaluation with round 1's monitors as the control. 10. **Evidence.**
+`research/watchdog/results/round2/monitor_results.json`, `research/watchdog/results/round2/frozen_monitors.pkl`
+(git-ignored), `research/watchdog/data/steps_sim2.csv.gz`.
+
+---
+
+## EVAL-068 — Unity start-up with the screen locked: three launches find the blocking dialog
+- **Timestamp (IST):** run 26-12-2026 00:26:41 – 00:44:59 IST · Logged 26-12-2026 00:46:37 IST · **Type:** Reliability · **Related Entries:** FAIL-031, FIX-028, PROJ-080, FIX-023, FAIL-025
+1. **Objective.** Find why the editors started for hard (23:39) and debris (00:00) never connected (FAIL-031). 2. **Test
+Environment.** The laptop of the earlier runs (Windows 11, 7.8 GB RAM), Unity 6000.6.6f1, `PlayModeHarness.Run -layout
+hard -playSeconds 60` (test 1) or `120` (tests 2–3); no backend running (the harness polls port 8000 and fails, as
+expected); the Windows screen locked throughout (LogonUI running), no one at the laptop; no Unity running before each
+test. Scripts `starttest.sh`, `starttest2.sh`, `starttest3.sh` in the session scratchpad. 3. **Methodology.** Each test
+starts the editor, waits up to 6 minutes for the log line that follows the licence check ("[UnityMemory] Configuration
+Parameters"), then up to 6 more for "[PlayHarness] entering Play Mode"; records whether the process responds and its
+window title; closes it by process ID. Test 1: the project as the failed launches left it. Test 2: the easy session's
+scene backup (`Temp/__Backupscenes/0.backup`, written 25-12-2026 22:40:52) moved aside. Test 3: the whole `Temp` folder
+moved aside. Everything moved was kept in the scratchpad. 4. **Expected Result.** If the screen lock blocks start-up,
+all three stop at the same point; if leftover files do, the test that removes them starts normally. 5. **Actual
+Result.** Test 1 (launched 00:26:43): stopped after the licence check (51 log lines); the process was responding, with
+window title "Scene Backup Detected", a dialog waiting for a click. Test 2 (00:35:35): the same. Test 3 (00:44:06):
+passed that point within about 5 s and reached Play Mode about 30 s later in the normal editor window
+("SafeRescueSim - DisasterSite - … Unity 6.6 (6000.6.6f1) <DX11>"; 482 log lines). The screen stayed locked during all
+three. Unity was closed after each, and the project was left without `Temp`, as after a normal exit. 6. **Metrics.**
+Launch to Play Mode: test 3 about 35 s; tests 1–2 not reached within 6 minutes. 7. **Outcome.** Pass (cause found).
+8. **Interpretation.** The dialog, not the screen lock, blocked FAIL-031's launches. A normal editor exit deletes
+`Temp`; the data runs force-close the editor in Play Mode, so `Temp` stays, and Unity sometimes asks about a scene
+backup on the next start. Removing only the backup file is not enough. Of the 22 earlier launches on 25-12-2026 whose
+runner output is still available, 16 connected within 1.3–3.0 minutes and 6 took 5–14 minutes; the slow ones are
+consistent with this dialog being answered by someone at the laptop (inference: Unity does not log the dialog).
+9. **Limitations and Next Steps.** Which leftover file triggers the dialog, and why only on some starts, is not known;
+the dialog's text was not captured (test 3 showed none). A Unity forum thread describes the same prompt after
+force-quitting the editor, with clearing `Temp` as the workaround and no setting to turn it off
+(https://discussions.unity.com/t/how-to-disable-scene-backup-recovery/1713414). Next: FIX-028 (owner's approval), then
+the rerun of hard and debris. 10. **Evidence.** Scratchpad: `unity_starttest_locked.log`, `unity_starttest_nobackup.log`,
+`unity_starttest_notemp.log`; runner outputs of background tasks buql95oon, b8rdoeh9d and bw39l9ifp; moved files
+`scene_backup_before_test/0.backup`, `unity_Temp_before_test3/`, `unity_Temp_from_test3/`.
+
+---
+
+## EVAL-069 — Round 2 live missions: 12 new missions with the real VLM, collected for the one-time test
+- **Timestamp (IST):** sessions 25-12-2026 22:40:05 – 23:39:14 IST; 26-12-2026 01:25:37 – about 02:18 IST; 26-12-2026 11:29:56 – 12:42:08 IST; table 12:42:45 IST · Logged 26-12-2026 12:43:29 IST · **Type:** Functional / Reliability · **Related Entries:** PROJ-080 – PROJ-083, DEC-039, FAIL-031, FIX-028, EVAL-067
+1. **Objective.** Collect DEC-039's fresh live test set (4 missions per layout with the real VLM, seeds 21–23, starts
+facing the corridor) and fix its test list before any scoring. 2. **Test Environment.** Qwen/Qwen3-VL-8B-Instruct on
+Colab (three notebook sessions; the health check named the model at every start); the laptop and Unity 6000.6.6f1 editor
+Play Mode as before; `generate_data.py --plan live --vlm live --straight-start`: the version frozen in EVAL-067
+(6f806f78…260e) for 11 missions, the version with `--skip` (64e7e887…21cbf) for hard mission 4; `run_layouts.sh` with
+FIX-028 from the second session. 3. **Methodology.** Completeness check as in EVAL-066; then `build_table.py live2`
+(frozen, 0c8df95e…10fbd8ac), which applies the inclusion rule set in advance (every mission counts except
+infrastructure failures before step 5) and writes the test list. 4. **Expected Result.** 12 missions, 4 per layout,
+no infrastructure errors. 5. **Actual Result.** 12 of 12 recorded (easy, hard and debris 4 each; indexes 0–3 on each;
+no duplicate mission IDs); no infrastructure errors; 727 steps. Outcomes: 9 reached the station (easy 66, 43, 69 steps;
+hard 52, 79, 96; debris 34, 51, 28), 2 failed with "route blocked: 4 consecutive obstructed moves" (hard 40 steps,
+debris 69), 1 used the 100-step budget (easy). Hard mission 4: its first attempt was stopped at about 02:18 at the
+owner's request (no manifest line; not opened); the rerun started from the planned pose (seed 220003; x −1.34, z 4.84,
+heading 0, equal to `live_plan(4, 22, 1.0, True)[3]`) and reached the station in 96 steps. 10–17 s per step; 5.5 – 21
+minutes per mission. FIX-028 moved leftover `Temp` folders aside before both launches of 26-12-2026 11:29 and 12:18;
+Unity connected 2 min 22 s and 2 min 54 s after launch. Test list: 12 missions in the main test, 0 excluded.
+6. **Metrics.** Completeness 12/12; infrastructure errors 0; outcomes 9 reached the station / 2 failed / 1 step budget.
+7. **Outcome.** Pass (collection complete). 8. **Interpretation.** The test set is complete and as planned; the breaks
+between sessions (FAIL-031, the owner's pause) changed no mission's plan. Which missions are troubled is decided by the
+frozen label rule at scoring time, not here. 9. **Limitations and Next Steps.** Three Colab sessions (same model);
+hard mission 4 ran about ten hours after the others on its layout. Next: a commit of all pending work (owner's
+approval), then the one-time evaluation with round 1's monitors as the control. 10. **Evidence.**
+`research/watchdog/data/live2_manifest.jsonl` (SHA-256 1aa6eb94f1095bc595bf7a201ee5c05fe0ee54ca056a4d2dc53d654c25f613c3),
+`live2_{easy,hard,debris}_info.json`, `live2_hard_info_skip3.json`, `steps_live2.csv.gz`
+(d7535218c2961df1aac29b6a18c5d221ae0ff11db2133d3d51ba18c18d55c920), `live2_test_missions.json`
+(6cabdcaa56048d4afeb8d648fb43ffe11b6c914206c570fce3833fa9bff96ae9); `runs/live2/` (git-ignored; includes the stopped
+attempt `m-724c81bd`, unused); runner outputs in the session scratchpad.

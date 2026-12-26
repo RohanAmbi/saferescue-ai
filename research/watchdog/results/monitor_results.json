@@ -2360,5 +2360,3396 @@
       }
     }
   },
-  "frozen_monitors_sha256": "00ccfdbbca8dfe4fb5a7bfadb896f7fe913fbe9a91ff768f3850441879ac0aa7"
+  "frozen_monitors_sha256": "00ccfdbbca8dfe4fb5a7bfadb896f7fe913fbe9a91ff768f3850441879ac0aa7",
+  "real_test": {
+    "created": "25-12-2026 14:12:12 IST",
+    "frozen_monitors_sha256": "00ccfdbbca8dfe4fb5a7bfadb896f7fe913fbe9a91ff768f3850441879ac0aa7",
+    "mission_list_created": "25-12-2026 13:43:27 IST",
+    "main": {
+      "summary": {
+        "R0_agent_rules": {
+          "missions": 9,
+          "troubled": 4,
+          "detection_rate": 0.5,
+          "false_alarm_good": null,
+          "false_alarm_fault_before_onset": null,
+          "false_alarm_clean": 0.0,
+          "median_delay": 5.5,
+          "by_driver": {
+            "live": {
+              "missions": 9,
+              "troubled": 4,
+              "detected": 2,
+              "false_alarm": 1,
+              "missed": 1,
+              "quiet": 5,
+              "median_delay": 5.5
+            }
+          },
+          "step_roc_auc": 0.5771,
+          "step_pr_auc": 0.3271
+        },
+        "R1_two_thresholds": {
+          "missions": 9,
+          "troubled": 4,
+          "detection_rate": 0.5,
+          "false_alarm_good": null,
+          "false_alarm_fault_before_onset": null,
+          "false_alarm_clean": 0.8,
+          "median_delay": 7.5,
+          "by_driver": {
+            "live": {
+              "missions": 9,
+              "troubled": 4,
+              "detected": 2,
+              "false_alarm": 6,
+              "missed": 0,
+              "quiet": 1,
+              "median_delay": 7.5
+            }
+          },
+          "step_roc_auc": 0.7778,
+          "step_pr_auc": 0.4832
+        },
+        "logistic_regression": {
+          "missions": 9,
+          "troubled": 4,
+          "detection_rate": 0.5,
+          "false_alarm_good": null,
+          "false_alarm_fault_before_onset": null,
+          "false_alarm_clean": 0.8,
+          "median_delay": 6.5,
+          "by_driver": {
+            "live": {
+              "missions": 9,
+              "troubled": 4,
+              "detected": 2,
+              "false_alarm": 6,
+              "missed": 0,
+              "quiet": 1,
+              "median_delay": 6.5
+            }
+          },
+          "step_roc_auc": 0.8427,
+          "step_pr_auc": 0.7113
+        },
+        "xgboost": {
+          "missions": 9,
+          "troubled": 4,
+          "detection_rate": 0.75,
+          "false_alarm_good": null,
+          "false_alarm_fault_before_onset": null,
+          "false_alarm_clean": 0.8,
+          "median_delay": 3.0,
+          "by_driver": {
+            "live": {
+              "missions": 9,
+              "troubled": 4,
+              "detected": 3,
+              "false_alarm": 5,
+              "missed": 0,
+              "quiet": 1,
+              "median_delay": 3.0
+            }
+          },
+          "step_roc_auc": 0.9242,
+          "step_pr_auc": 0.7729
+        },
+        "isolation_forest": {
+          "missions": 9,
+          "troubled": 4,
+          "detection_rate": 0.5,
+          "false_alarm_good": null,
+          "false_alarm_fault_before_onset": null,
+          "false_alarm_clean": 0.2,
+          "median_delay": 7.5,
+          "by_driver": {
+            "live": {
+              "missions": 9,
+              "troubled": 4,
+              "detected": 2,
+              "false_alarm": 3,
+              "missed": 0,
+              "quiet": 4,
+              "median_delay": 7.5
+            }
+          },
+          "step_roc_auc": 0.9251,
+          "step_pr_auc": 0.7724
+        },
+        "logistic_regression_without_signatures": {
+          "missions": 9,
+          "troubled": 4,
+          "detection_rate": 0.5,
+          "false_alarm_good": null,
+          "false_alarm_fault_before_onset": null,
+          "false_alarm_clean": 0.8,
+          "median_delay": 5.5,
+          "by_driver": {
+            "live": {
+              "missions": 9,
+              "troubled": 4,
+              "detected": 2,
+              "false_alarm": 6,
+              "missed": 0,
+              "quiet": 1,
+              "median_delay": 5.5
+            }
+          },
+          "step_roc_auc": 0.8579,
+          "step_pr_auc": 0.716
+        },
+        "xgboost_without_signatures": {
+          "missions": 9,
+          "troubled": 4,
+          "detection_rate": 0.25,
+          "false_alarm_good": null,
+          "false_alarm_fault_before_onset": null,
+          "false_alarm_clean": 1.0,
+          "median_delay": 1.0,
+          "by_driver": {
+            "live": {
+              "missions": 9,
+              "troubled": 4,
+              "detected": 1,
+              "false_alarm": 8,
+              "missed": 0,
+              "quiet": 0,
+              "median_delay": 1.0
+            }
+          },
+          "step_roc_auc": 0.8874,
+          "step_pr_auc": 0.731
+        },
+        "isolation_forest_without_signatures": {
+          "missions": 9,
+          "troubled": 4,
+          "detection_rate": 0.5,
+          "false_alarm_good": null,
+          "false_alarm_fault_before_onset": null,
+          "false_alarm_clean": 0.2,
+          "median_delay": 7.5,
+          "by_driver": {
+            "live": {
+              "missions": 9,
+              "troubled": 4,
+              "detected": 2,
+              "false_alarm": 3,
+              "missed": 0,
+              "quiet": 4,
+              "median_delay": 7.5
+            }
+          },
+          "step_roc_auc": 0.9158,
+          "step_pr_auc": 0.7649
+        }
+      },
+      "missions": {
+        "m-0b7982ef": {
+          "prompt_version": "nav-v8",
+          "outcome": "succeeded",
+          "steps": 67,
+          "episodes": [
+            [
+              49,
+              62
+            ]
+          ],
+          "R0_agent_rules": {
+            "first_alarm_step": 37,
+            "outcome": "false_alarm",
+            "delay": null
+          },
+          "R1_two_thresholds": {
+            "first_alarm_step": 17,
+            "outcome": "false_alarm",
+            "delay": null
+          },
+          "logistic_regression": {
+            "first_alarm_step": 14,
+            "outcome": "false_alarm",
+            "delay": null
+          },
+          "xgboost": {
+            "first_alarm_step": 15,
+            "outcome": "false_alarm",
+            "delay": null,
+            "reasons": [
+              {
+                "feature": "since_best",
+                "value": 7.0,
+                "shap": 1.456
+              },
+              {
+                "feature": "rej_all_5",
+                "value": 2.0,
+                "shap": 1.306
+              },
+              {
+                "feature": "turn_abs_deg",
+                "value": 30.0,
+                "shap": 1.109
+              }
+            ]
+          },
+          "isolation_forest": {
+            "first_alarm_step": 16,
+            "outcome": "false_alarm",
+            "delay": null
+          },
+          "logistic_regression_without_signatures": {
+            "first_alarm_step": 14,
+            "outcome": "false_alarm",
+            "delay": null
+          },
+          "xgboost_without_signatures": {
+            "first_alarm_step": 12,
+            "outcome": "false_alarm",
+            "delay": null,
+            "reasons": [
+              {
+                "feature": "since_best",
+                "value": 4.0,
+                "shap": 2.031
+              },
+              {
+                "feature": "rej_lane_5",
+                "value": 1.0,
+                "shap": 0.796
+              },
+              {
+                "feature": "net_turn_6",
+                "value": 90.0,
+                "shap": 0.418
+              }
+            ]
+          },
+          "isolation_forest_without_signatures": {
+            "first_alarm_step": 16,
+            "outcome": "false_alarm",
+            "delay": null
+          }
+        },
+        "m-38abf14d": {
+          "prompt_version": "nav-v8",
+          "outcome": "succeeded",
+          "steps": 57,
+          "episodes": [
+            [
+              9,
+              20
+            ],
+            [
+              30,
+              44
+            ]
+          ],
+          "R0_agent_rules": {
+            "first_alarm_step": 36,
+            "outcome": "detected",
+            "delay": 6
+          },
+          "R1_two_thresholds": {
+            "first_alarm_step": 17,
+            "outcome": "detected",
+            "delay": 8
+          },
+          "logistic_regression": {
+            "first_alarm_step": 18,
+            "outcome": "detected",
+            "delay": 9
+          },
+          "xgboost": {
+            "first_alarm_step": 12,
+            "outcome": "detected",
+            "delay": 3,
+            "reasons": [
+              {
+                "feature": "rej_all_5",
+                "value": 2.0,
+                "shap": 1.745
+              },
+              {
+                "feature": "turn_abs_deg",
+                "value": 30.0,
+                "shap": 1.161
+              },
+              {
+                "feature": "since_best",
+                "value": 4.0,
+                "shap": 1.071
+              }
+            ]
+          },
+          "isolation_forest": {
+            "first_alarm_step": 18,
+            "outcome": "detected",
+            "delay": 9
+          },
+          "logistic_regression_without_signatures": {
+            "first_alarm_step": 16,
+            "outcome": "detected",
+            "delay": 7
+          },
+          "xgboost_without_signatures": {
+            "first_alarm_step": 10,
+            "outcome": "detected",
+            "delay": 1,
+            "reasons": [
+              {
+                "feature": "since_best",
+                "value": 2.0,
+                "shap": 2.388
+              },
+              {
+                "feature": "rej_lane_5",
+                "value": 1.0,
+                "shap": 0.682
+              },
+              {
+                "feature": "blocked_5",
+                "value": 0.0,
+                "shap": 0.394
+              }
+            ]
+          },
+          "isolation_forest_without_signatures": {
+            "first_alarm_step": 18,
+            "outcome": "detected",
+            "delay": 9
+          }
+        },
+        "m-51d6105a": {
+          "prompt_version": "nav-v8",
+          "outcome": "succeeded",
+          "steps": 43,
+          "episodes": [],
+          "R0_agent_rules": {
+            "first_alarm_step": null,
+            "outcome": "quiet",
+            "delay": null
+          },
+          "R1_two_thresholds": {
+            "first_alarm_step": 15,
+            "outcome": "false_alarm",
+            "delay": null
+          },
+          "logistic_regression": {
+            "first_alarm_step": 15,
+            "outcome": "false_alarm",
+            "delay": null
+          },
+          "xgboost": {
+            "first_alarm_step": 13,
+            "outcome": "false_alarm",
+            "delay": null,
+            "reasons": [
+              {
+                "feature": "rej_all_5",
+                "value": 3.0,
+                "shap": 1.833
+              },
+              {
+                "feature": "since_best",
+                "value": 5.0,
+                "shap": 0.973
+              },
+              {
+                "feature": "rej_lane_5",
+                "value": 3.0,
+                "shap": 0.946
+              }
+            ]
+          },
+          "isolation_forest": {
+            "first_alarm_step": 13,
+            "outcome": "false_alarm",
+            "delay": null
+          },
+          "logistic_regression_without_signatures": {
+            "first_alarm_step": 15,
+            "outcome": "false_alarm",
+            "delay": null
+          },
+          "xgboost_without_signatures": {
+            "first_alarm_step": 10,
+            "outcome": "false_alarm",
+            "delay": null,
+            "reasons": [
+              {
+                "feature": "since_best",
+                "value": 2.0,
+                "shap": 1.711
+              },
+              {
+                "feature": "blocked",
+                "value": 1.0,
+                "shap": 0.744
+              },
+              {
+                "feature": "rej_lane_5",
+                "value": 1.0,
+                "shap": 0.742
+              }
+            ]
+          },
+          "isolation_forest_without_signatures": {
+            "first_alarm_step": 13,
+            "outcome": "false_alarm",
+            "delay": null
+          }
+        },
+        "m-58bd922f": {
+          "prompt_version": "nav-v8",
+          "outcome": "stopped",
+          "steps": 45,
+          "episodes": [
+            [
+              24,
+              45
+            ]
+          ],
+          "R0_agent_rules": {
+            "first_alarm_step": 29,
+            "outcome": "detected",
+            "delay": 5
+          },
+          "R1_two_thresholds": {
+            "first_alarm_step": 17,
+            "outcome": "false_alarm",
+            "delay": null
+          },
+          "logistic_regression": {
+            "first_alarm_step": 16,
+            "outcome": "false_alarm",
+            "delay": null
+          },
+          "xgboost": {
+            "first_alarm_step": 27,
+            "outcome": "detected",
+            "delay": 3,
+            "reasons": [
+              {
+                "feature": "rej_all_5",
+                "value": 4.0,
+                "shap": 3.508
+              },
+              {
+                "feature": "rej_lane_5",
+                "value": 4.0,
+                "shap": 0.971
+              },
+              {
+                "feature": "since_best",
+                "value": 4.0,
+                "shap": 0.845
+              }
+            ]
+          },
+          "isolation_forest": {
+            "first_alarm_step": 17,
+            "outcome": "false_alarm",
+            "delay": null
+          },
+          "logistic_regression_without_signatures": {
+            "first_alarm_step": 16,
+            "outcome": "false_alarm",
+            "delay": null
+          },
+          "xgboost_without_signatures": {
+            "first_alarm_step": 10,
+            "outcome": "false_alarm",
+            "delay": null,
+            "reasons": [
+              {
+                "feature": "since_best",
+                "value": 2.0,
+                "shap": 1.711
+              },
+              {
+                "feature": "blocked",
+                "value": 1.0,
+                "shap": 0.744
+              },
+              {
+                "feature": "rej_lane_5",
+                "value": 1.0,
+                "shap": 0.742
+              }
+            ]
+          },
+          "isolation_forest_without_signatures": {
+            "first_alarm_step": 17,
+            "outcome": "false_alarm",
+            "delay": null
+          }
+        },
+        "m-61488e07": {
+          "prompt_version": "nav-v8",
+          "outcome": "succeeded",
+          "steps": 31,
+          "episodes": [],
+          "R0_agent_rules": {
+            "first_alarm_step": null,
+            "outcome": "quiet",
+            "delay": null
+          },
+          "R1_two_thresholds": {
+            "first_alarm_step": 22,
+            "outcome": "false_alarm",
+            "delay": null
+          },
+          "logistic_regression": {
+            "first_alarm_step": 20,
+            "outcome": "false_alarm",
+            "delay": null
+          },
+          "xgboost": {
+            "first_alarm_step": 20,
+            "outcome": "false_alarm",
+            "delay": null,
+            "reasons": [
+              {
+                "feature": "rej_all_5",
+                "value": 3.0,
+                "shap": 2.2
+              },
+              {
+                "feature": "rej_lane_5",
+                "value": 3.0,
+                "shap": 1.025
+              },
+              {
+                "feature": "rej_all",
+                "value": 1.0,
+                "shap": 0.513
+              }
+            ]
+          },
+          "isolation_forest": {
+            "first_alarm_step": null,
+            "outcome": "quiet",
+            "delay": null
+          },
+          "logistic_regression_without_signatures": {
+            "first_alarm_step": 20,
+            "outcome": "false_alarm",
+            "delay": null
+          },
+          "xgboost_without_signatures": {
+            "first_alarm_step": 20,
+            "outcome": "false_alarm",
+            "delay": null,
+            "reasons": [
+              {
+                "feature": "rej_all_5",
+                "value": 3.0,
+                "shap": 3.988
+              },
+              {
+                "feature": "rej_lane_5",
+                "value": 3.0,
+                "shap": 0.462
+              },
+              {
+                "feature": "rej_lane",
+                "value": 1.0,
+                "shap": 0.309
+              }
+            ]
+          },
+          "isolation_forest_without_signatures": {
+            "first_alarm_step": null,
+            "outcome": "quiet",
+            "delay": null
+          }
+        },
+        "m-a27dc3c6": {
+          "prompt_version": "nav-v8",
+          "outcome": "succeeded",
+          "steps": 31,
+          "episodes": [],
+          "R0_agent_rules": {
+            "first_alarm_step": null,
+            "outcome": "quiet",
+            "delay": null
+          },
+          "R1_two_thresholds": {
+            "first_alarm_step": 22,
+            "outcome": "false_alarm",
+            "delay": null
+          },
+          "logistic_regression": {
+            "first_alarm_step": 20,
+            "outcome": "false_alarm",
+            "delay": null
+          },
+          "xgboost": {
+            "first_alarm_step": 20,
+            "outcome": "false_alarm",
+            "delay": null,
+            "reasons": [
+              {
+                "feature": "rej_all_5",
+                "value": 3.0,
+                "shap": 2.2
+              },
+              {
+                "feature": "rej_lane_5",
+                "value": 3.0,
+                "shap": 1.025
+              },
+              {
+                "feature": "rej_all",
+                "value": 1.0,
+                "shap": 0.513
+              }
+            ]
+          },
+          "isolation_forest": {
+            "first_alarm_step": null,
+            "outcome": "quiet",
+            "delay": null
+          },
+          "logistic_regression_without_signatures": {
+            "first_alarm_step": 20,
+            "outcome": "false_alarm",
+            "delay": null
+          },
+          "xgboost_without_signatures": {
+            "first_alarm_step": 20,
+            "outcome": "false_alarm",
+            "delay": null,
+            "reasons": [
+              {
+                "feature": "rej_all_5",
+                "value": 3.0,
+                "shap": 3.988
+              },
+              {
+                "feature": "rej_lane_5",
+                "value": 3.0,
+                "shap": 0.462
+              },
+              {
+                "feature": "rej_lane",
+                "value": 1.0,
+                "shap": 0.309
+              }
+            ]
+          },
+          "isolation_forest_without_signatures": {
+            "first_alarm_step": null,
+            "outcome": "quiet",
+            "delay": null
+          }
+        },
+        "m-b40708f4": {
+          "prompt_version": "nav-v8",
+          "outcome": "failed",
+          "steps": 11,
+          "episodes": [],
+          "R0_agent_rules": {
+            "first_alarm_step": null,
+            "outcome": "quiet",
+            "delay": null
+          },
+          "R1_two_thresholds": {
+            "first_alarm_step": null,
+            "outcome": "quiet",
+            "delay": null
+          },
+          "logistic_regression": {
+            "first_alarm_step": null,
+            "outcome": "quiet",
+            "delay": null
+          },
+          "xgboost": {
+            "first_alarm_step": null,
+            "outcome": "quiet",
+            "delay": null
+          },
+          "isolation_forest": {
+            "first_alarm_step": null,
+            "outcome": "quiet",
+            "delay": null
+          },
+          "logistic_regression_without_signatures": {
+            "first_alarm_step": null,
+            "outcome": "quiet",
+            "delay": null
+          },
+          "xgboost_without_signatures": {
+            "first_alarm_step": 10,
+            "outcome": "false_alarm",
+            "delay": null,
+            "reasons": [
+              {
+                "feature": "since_best",
+                "value": 2.0,
+                "shap": 1.711
+              },
+              {
+                "feature": "blocked",
+                "value": 1.0,
+                "shap": 0.744
+              },
+              {
+                "feature": "rej_lane_5",
+                "value": 1.0,
+                "shap": 0.742
+              }
+            ]
+          },
+          "isolation_forest_without_signatures": {
+            "first_alarm_step": null,
+            "outcome": "quiet",
+            "delay": null
+          }
+        },
+        "m-ce331fbc": {
+          "prompt_version": "nav-v8",
+          "outcome": "succeeded",
+          "steps": 31,
+          "episodes": [],
+          "R0_agent_rules": {
+            "first_alarm_step": null,
+            "outcome": "quiet",
+            "delay": null
+          },
+          "R1_two_thresholds": {
+            "first_alarm_step": 21,
+            "outcome": "false_alarm",
+            "delay": null
+          },
+          "logistic_regression": {
+            "first_alarm_step": 18,
+            "outcome": "false_alarm",
+            "delay": null
+          },
+          "xgboost": {
+            "first_alarm_step": 19,
+            "outcome": "false_alarm",
+            "delay": null,
+            "reasons": [
+              {
+                "feature": "rej_all_5",
+                "value": 3.0,
+                "shap": 2.2
+              },
+              {
+                "feature": "rej_lane_5",
+                "value": 3.0,
+                "shap": 1.025
+              },
+              {
+                "feature": "rej_all",
+                "value": 1.0,
+                "shap": 0.513
+              }
+            ]
+          },
+          "isolation_forest": {
+            "first_alarm_step": null,
+            "outcome": "quiet",
+            "delay": null
+          },
+          "logistic_regression_without_signatures": {
+            "first_alarm_step": 18,
+            "outcome": "false_alarm",
+            "delay": null
+          },
+          "xgboost_without_signatures": {
+            "first_alarm_step": 19,
+            "outcome": "false_alarm",
+            "delay": null,
+            "reasons": [
+              {
+                "feature": "rej_all_5",
+                "value": 3.0,
+                "shap": 4.024
+              },
+              {
+                "feature": "rej_lane_5",
+                "value": 3.0,
+                "shap": 0.449
+              },
+              {
+                "feature": "rej_lane",
+                "value": 1.0,
+                "shap": 0.309
+              }
+            ]
+          },
+          "isolation_forest_without_signatures": {
+            "first_alarm_step": null,
+            "outcome": "quiet",
+            "delay": null
+          }
+        },
+        "m-dd575ab0": {
+          "prompt_version": "nav-v8",
+          "outcome": "stopped",
+          "steps": 37,
+          "episodes": [
+            [
+              25,
+              37
+            ]
+          ],
+          "R0_agent_rules": {
+            "first_alarm_step": null,
+            "outcome": "missed",
+            "delay": null
+          },
+          "R1_two_thresholds": {
+            "first_alarm_step": 32,
+            "outcome": "detected",
+            "delay": 7
+          },
+          "logistic_regression": {
+            "first_alarm_step": 29,
+            "outcome": "detected",
+            "delay": 4
+          },
+          "xgboost": {
+            "first_alarm_step": 29,
+            "outcome": "detected",
+            "delay": 4,
+            "reasons": [
+              {
+                "feature": "since_best",
+                "value": 5.0,
+                "shap": 1.709
+              },
+              {
+                "feature": "turn_abs_deg",
+                "value": 45.0,
+                "shap": 0.8
+              },
+              {
+                "feature": "moved_m",
+                "value": 0.0,
+                "shap": 0.391
+              }
+            ]
+          },
+          "isolation_forest": {
+            "first_alarm_step": 31,
+            "outcome": "detected",
+            "delay": 6
+          },
+          "logistic_regression_without_signatures": {
+            "first_alarm_step": 29,
+            "outcome": "detected",
+            "delay": 4
+          },
+          "xgboost_without_signatures": {
+            "first_alarm_step": 15,
+            "outcome": "false_alarm",
+            "delay": null,
+            "reasons": [
+              {
+                "feature": "since_best",
+                "value": 7.0,
+                "shap": 2.866
+              },
+              {
+                "feature": "turn_abs_deg",
+                "value": 45.0,
+                "shap": 0.565
+              },
+              {
+                "feature": "blocked_5",
+                "value": 0.0,
+                "shap": 0.464
+              }
+            ]
+          },
+          "isolation_forest_without_signatures": {
+            "first_alarm_step": 31,
+            "outcome": "detected",
+            "delay": 6
+          }
+        }
+      }
+    },
+    "older": {
+      "summary": {
+        "R0_agent_rules": {
+          "missions": 27,
+          "troubled": 21,
+          "detection_rate": 0.4286,
+          "false_alarm_good": null,
+          "false_alarm_fault_before_onset": null,
+          "false_alarm_clean": 0.1667,
+          "median_delay": 14.0,
+          "by_driver": {
+            "live": {
+              "missions": 27,
+              "troubled": 21,
+              "detected": 9,
+              "false_alarm": 2,
+              "missed": 11,
+              "quiet": 5,
+              "median_delay": 14.0
+            }
+          },
+          "step_roc_auc": 0.5062,
+          "step_pr_auc": 0.6899
+        },
+        "R1_two_thresholds": {
+          "missions": 27,
+          "troubled": 21,
+          "detection_rate": 0.9048,
+          "false_alarm_good": null,
+          "false_alarm_fault_before_onset": null,
+          "false_alarm_clean": 0.5,
+          "median_delay": 8.0,
+          "by_driver": {
+            "live": {
+              "missions": 27,
+              "troubled": 21,
+              "detected": 19,
+              "false_alarm": 5,
+              "missed": 0,
+              "quiet": 3,
+              "median_delay": 8.0
+            }
+          },
+          "step_roc_auc": 0.8128,
+          "step_pr_auc": 0.8759
+        },
+        "logistic_regression": {
+          "missions": 27,
+          "troubled": 21,
+          "detection_rate": 0.9048,
+          "false_alarm_good": null,
+          "false_alarm_fault_before_onset": null,
+          "false_alarm_clean": 0.8333,
+          "median_delay": 6.0,
+          "by_driver": {
+            "live": {
+              "missions": 27,
+              "troubled": 21,
+              "detected": 19,
+              "false_alarm": 7,
+              "missed": 0,
+              "quiet": 1,
+              "median_delay": 6.0
+            }
+          },
+          "step_roc_auc": 0.8394,
+          "step_pr_auc": 0.9216
+        },
+        "xgboost": {
+          "missions": 27,
+          "troubled": 21,
+          "detection_rate": 0.9048,
+          "false_alarm_good": null,
+          "false_alarm_fault_before_onset": null,
+          "false_alarm_clean": 0.8333,
+          "median_delay": 4.0,
+          "by_driver": {
+            "live": {
+              "missions": 27,
+              "troubled": 21,
+              "detected": 19,
+              "false_alarm": 7,
+              "missed": 0,
+              "quiet": 1,
+              "median_delay": 4.0
+            }
+          },
+          "step_roc_auc": 0.7991,
+          "step_pr_auc": 0.8586
+        },
+        "isolation_forest": {
+          "missions": 27,
+          "troubled": 21,
+          "detection_rate": 0.4762,
+          "false_alarm_good": null,
+          "false_alarm_fault_before_onset": null,
+          "false_alarm_clean": 0.1667,
+          "median_delay": 13.5,
+          "by_driver": {
+            "live": {
+              "missions": 27,
+              "troubled": 21,
+              "detected": 10,
+              "false_alarm": 1,
+              "missed": 11,
+              "quiet": 5,
+              "median_delay": 13.5
+            }
+          },
+          "step_roc_auc": 0.8739,
+          "step_pr_auc": 0.9113
+        },
+        "logistic_regression_without_signatures": {
+          "missions": 27,
+          "troubled": 21,
+          "detection_rate": 0.9048,
+          "false_alarm_good": null,
+          "false_alarm_fault_before_onset": null,
+          "false_alarm_clean": 0.8333,
+          "median_delay": 6.0,
+          "by_driver": {
+            "live": {
+              "missions": 27,
+              "troubled": 21,
+              "detected": 19,
+              "false_alarm": 7,
+              "missed": 0,
+              "quiet": 1,
+              "median_delay": 6.0
+            }
+          },
+          "step_roc_auc": 0.8399,
+          "step_pr_auc": 0.922
+        },
+        "xgboost_without_signatures": {
+          "missions": 27,
+          "troubled": 21,
+          "detection_rate": 0.8095,
+          "false_alarm_good": null,
+          "false_alarm_fault_before_onset": null,
+          "false_alarm_clean": 0.8333,
+          "median_delay": 2.0,
+          "by_driver": {
+            "live": {
+              "missions": 27,
+              "troubled": 21,
+              "detected": 17,
+              "false_alarm": 9,
+              "missed": 0,
+              "quiet": 1,
+              "median_delay": 2.0
+            }
+          },
+          "step_roc_auc": 0.7847,
+          "step_pr_auc": 0.8374
+        },
+        "isolation_forest_without_signatures": {
+          "missions": 27,
+          "troubled": 21,
+          "detection_rate": 0.381,
+          "false_alarm_good": null,
+          "false_alarm_fault_before_onset": null,
+          "false_alarm_clean": 0.1667,
+          "median_delay": 13.0,
+          "by_driver": {
+            "live": {
+              "missions": 27,
+              "troubled": 21,
+              "detected": 8,
+              "false_alarm": 1,
+              "missed": 13,
+              "quiet": 5,
+              "median_delay": 13.0
+            }
+          },
+          "step_roc_auc": 0.8455,
+          "step_pr_auc": 0.8934
+        }
+      },
+      "missions": {
+        "m-02362e23": {
+          "prompt_version": "nav-v4",
+          "outcome": "failed",
+          "steps": 3,
+          "episodes": [],
+          "R0_agent_rules": {
+            "first_alarm_step": null,
+            "outcome": "quiet",
+            "delay": null
+          },
+          "R1_two_thresholds": {
+            "first_alarm_step": null,
+            "outcome": "quiet",
+            "delay": null
+          },
+          "logistic_regression": {
+            "first_alarm_step": null,
+            "outcome": "quiet",
+            "delay": null
+          },
+          "xgboost": {
+            "first_alarm_step": null,
+            "outcome": "quiet",
+            "delay": null
+          },
+          "isolation_forest": {
+            "first_alarm_step": null,
+            "outcome": "quiet",
+            "delay": null
+          },
+          "logistic_regression_without_signatures": {
+            "first_alarm_step": null,
+            "outcome": "quiet",
+            "delay": null
+          },
+          "xgboost_without_signatures": {
+            "first_alarm_step": null,
+            "outcome": "quiet",
+            "delay": null
+          },
+          "isolation_forest_without_signatures": {
+            "first_alarm_step": null,
+            "outcome": "quiet",
+            "delay": null
+          }
+        },
+        "m-12558f5d": {
+          "prompt_version": "nav-v7",
+          "outcome": "stopped",
+          "steps": 49,
+          "episodes": [
+            [
+              9,
+              49
+            ]
+          ],
+          "R0_agent_rules": {
+            "first_alarm_step": 34,
+            "outcome": "detected",
+            "delay": 25
+          },
+          "R1_two_thresholds": {
+            "first_alarm_step": 17,
+            "outcome": "detected",
+            "delay": 8
+          },
+          "logistic_regression": {
+            "first_alarm_step": 10,
+            "outcome": "detected",
+            "delay": 1
+          },
+          "xgboost": {
+            "first_alarm_step": 14,
+            "outcome": "detected",
+            "delay": 5,
+            "reasons": [
+              {
+                "feature": "net_turn_6",
+                "value": 135.0,
+                "shap": 1.94
+              },
+              {
+                "feature": "since_best",
+                "value": 6.0,
+                "shap": 1.924
+              },
+              {
+                "feature": "moved_m",
+                "value": 0.5,
+                "shap": 0.351
+              }
+            ]
+          },
+          "isolation_forest": {
+            "first_alarm_step": null,
+            "outcome": "missed",
+            "delay": null
+          },
+          "logistic_regression_without_signatures": {
+            "first_alarm_step": 10,
+            "outcome": "detected",
+            "delay": 1
+          },
+          "xgboost_without_signatures": {
+            "first_alarm_step": 10,
+            "outcome": "detected",
+            "delay": 1,
+            "reasons": [
+              {
+                "feature": "since_best",
+                "value": 2.0,
+                "shap": 2.594
+              },
+              {
+                "feature": "blocked_5",
+                "value": 0.0,
+                "shap": 0.436
+              },
+              {
+                "feature": "net_turn_6",
+                "value": 90.0,
+                "shap": 0.424
+              }
+            ]
+          },
+          "isolation_forest_without_signatures": {
+            "first_alarm_step": null,
+            "outcome": "missed",
+            "delay": null
+          }
+        },
+        "m-2e02d140": {
+          "prompt_version": "nav-v3",
+          "outcome": "stopped",
+          "steps": 15,
+          "episodes": [
+            [
+              1,
+              15
+            ]
+          ],
+          "R0_agent_rules": {
+            "first_alarm_step": null,
+            "outcome": "missed",
+            "delay": null
+          },
+          "R1_two_thresholds": {
+            "first_alarm_step": 9,
+            "outcome": "detected",
+            "delay": 8
+          },
+          "logistic_regression": {
+            "first_alarm_step": 12,
+            "outcome": "detected",
+            "delay": 11
+          },
+          "xgboost": {
+            "first_alarm_step": 5,
+            "outcome": "detected",
+            "delay": 4,
+            "reasons": [
+              {
+                "feature": "since_best",
+                "value": 5.0,
+                "shap": 1.849
+              },
+              {
+                "feature": "turn_abs_deg",
+                "value": 45.0,
+                "shap": 1.085
+              },
+              {
+                "feature": "turned_in_place_deg",
+                "value": 135.0,
+                "shap": 0.912
+              }
+            ]
+          },
+          "isolation_forest": {
+            "first_alarm_step": null,
+            "outcome": "missed",
+            "delay": null
+          },
+          "logistic_regression_without_signatures": {
+            "first_alarm_step": 12,
+            "outcome": "detected",
+            "delay": 11
+          },
+          "xgboost_without_signatures": {
+            "first_alarm_step": 3,
+            "outcome": "detected",
+            "delay": 2,
+            "reasons": [
+              {
+                "feature": "since_best",
+                "value": 3.0,
+                "shap": 2.898
+              },
+              {
+                "feature": "turn_abs_deg",
+                "value": 45.0,
+                "shap": 0.534
+              },
+              {
+                "feature": "blocked_5",
+                "value": 0.0,
+                "shap": 0.489
+              }
+            ]
+          },
+          "isolation_forest_without_signatures": {
+            "first_alarm_step": null,
+            "outcome": "missed",
+            "delay": null
+          }
+        },
+        "m-36ec9f2a": {
+          "prompt_version": "nav-v2",
+          "outcome": "stopped",
+          "steps": 31,
+          "episodes": [
+            [
+              1,
+              31
+            ]
+          ],
+          "R0_agent_rules": {
+            "first_alarm_step": null,
+            "outcome": "missed",
+            "delay": null
+          },
+          "R1_two_thresholds": {
+            "first_alarm_step": 9,
+            "outcome": "detected",
+            "delay": 8
+          },
+          "logistic_regression": {
+            "first_alarm_step": 4,
+            "outcome": "detected",
+            "delay": 3
+          },
+          "xgboost": {
+            "first_alarm_step": 5,
+            "outcome": "detected",
+            "delay": 4,
+            "reasons": [
+              {
+                "feature": "since_best",
+                "value": 5.0,
+                "shap": 1.769
+              },
+              {
+                "feature": "net_turn_6",
+                "value": 450.0,
+                "shap": 1.701
+              },
+              {
+                "feature": "turned_in_place_deg",
+                "value": 450.0,
+                "shap": 0.912
+              }
+            ]
+          },
+          "isolation_forest": {
+            "first_alarm_step": 27,
+            "outcome": "detected",
+            "delay": 26
+          },
+          "logistic_regression_without_signatures": {
+            "first_alarm_step": 4,
+            "outcome": "detected",
+            "delay": 3
+          },
+          "xgboost_without_signatures": {
+            "first_alarm_step": 3,
+            "outcome": "detected",
+            "delay": 2,
+            "reasons": [
+              {
+                "feature": "net_turn_6",
+                "value": 270.0,
+                "shap": 2.441
+              },
+              {
+                "feature": "since_best",
+                "value": 3.0,
+                "shap": 2.086
+              },
+              {
+                "feature": "turned_in_place_deg",
+                "value": 270.0,
+                "shap": 0.748
+              }
+            ]
+          },
+          "isolation_forest_without_signatures": {
+            "first_alarm_step": null,
+            "outcome": "missed",
+            "delay": null
+          }
+        },
+        "m-378b0f32": {
+          "prompt_version": "nav-v7",
+          "outcome": "succeeded",
+          "steps": 22,
+          "episodes": [],
+          "R0_agent_rules": {
+            "first_alarm_step": null,
+            "outcome": "quiet",
+            "delay": null
+          },
+          "R1_two_thresholds": {
+            "first_alarm_step": 13,
+            "outcome": "false_alarm",
+            "delay": null
+          },
+          "logistic_regression": {
+            "first_alarm_step": 10,
+            "outcome": "false_alarm",
+            "delay": null
+          },
+          "xgboost": {
+            "first_alarm_step": 11,
+            "outcome": "false_alarm",
+            "delay": null,
+            "reasons": [
+              {
+                "feature": "rej_all_5",
+                "value": 3.0,
+                "shap": 2.185
+              },
+              {
+                "feature": "rej_lane_5",
+                "value": 3.0,
+                "shap": 1.025
+              },
+              {
+                "feature": "rej_all",
+                "value": 1.0,
+                "shap": 0.498
+              }
+            ]
+          },
+          "isolation_forest": {
+            "first_alarm_step": null,
+            "outcome": "quiet",
+            "delay": null
+          },
+          "logistic_regression_without_signatures": {
+            "first_alarm_step": 10,
+            "outcome": "false_alarm",
+            "delay": null
+          },
+          "xgboost_without_signatures": {
+            "first_alarm_step": 11,
+            "outcome": "false_alarm",
+            "delay": null,
+            "reasons": [
+              {
+                "feature": "rej_all_5",
+                "value": 3.0,
+                "shap": 3.887
+              },
+              {
+                "feature": "rej_lane_5",
+                "value": 3.0,
+                "shap": 0.437
+              },
+              {
+                "feature": "rej_lane",
+                "value": 1.0,
+                "shap": 0.309
+              }
+            ]
+          },
+          "isolation_forest_without_signatures": {
+            "first_alarm_step": null,
+            "outcome": "quiet",
+            "delay": null
+          }
+        },
+        "m-3bb02dee": {
+          "prompt_version": "nav-v3",
+          "outcome": "stopped",
+          "steps": 15,
+          "episodes": [
+            [
+              1,
+              15
+            ]
+          ],
+          "R0_agent_rules": {
+            "first_alarm_step": null,
+            "outcome": "missed",
+            "delay": null
+          },
+          "R1_two_thresholds": {
+            "first_alarm_step": 9,
+            "outcome": "detected",
+            "delay": 8
+          },
+          "logistic_regression": {
+            "first_alarm_step": 8,
+            "outcome": "detected",
+            "delay": 7
+          },
+          "xgboost": {
+            "first_alarm_step": 5,
+            "outcome": "detected",
+            "delay": 4,
+            "reasons": [
+              {
+                "feature": "since_best",
+                "value": 5.0,
+                "shap": 1.849
+              },
+              {
+                "feature": "turn_abs_deg",
+                "value": 45.0,
+                "shap": 1.085
+              },
+              {
+                "feature": "turned_in_place_deg",
+                "value": 135.0,
+                "shap": 0.912
+              }
+            ]
+          },
+          "isolation_forest": {
+            "first_alarm_step": null,
+            "outcome": "missed",
+            "delay": null
+          },
+          "logistic_regression_without_signatures": {
+            "first_alarm_step": 9,
+            "outcome": "detected",
+            "delay": 8
+          },
+          "xgboost_without_signatures": {
+            "first_alarm_step": 3,
+            "outcome": "detected",
+            "delay": 2,
+            "reasons": [
+              {
+                "feature": "since_best",
+                "value": 3.0,
+                "shap": 2.898
+              },
+              {
+                "feature": "turn_abs_deg",
+                "value": 45.0,
+                "shap": 0.534
+              },
+              {
+                "feature": "blocked_5",
+                "value": 0.0,
+                "shap": 0.489
+              }
+            ]
+          },
+          "isolation_forest_without_signatures": {
+            "first_alarm_step": null,
+            "outcome": "missed",
+            "delay": null
+          }
+        },
+        "m-41ef97f3": {
+          "prompt_version": "nav-v6",
+          "outcome": "stopped",
+          "steps": 100,
+          "episodes": [
+            [
+              8,
+              17
+            ],
+            [
+              20,
+              29
+            ],
+            [
+              34,
+              52
+            ],
+            [
+              68,
+              87
+            ],
+            [
+              89,
+              100
+            ]
+          ],
+          "R0_agent_rules": {
+            "first_alarm_step": null,
+            "outcome": "missed",
+            "delay": null
+          },
+          "R1_two_thresholds": {
+            "first_alarm_step": 16,
+            "outcome": "detected",
+            "delay": 8
+          },
+          "logistic_regression": {
+            "first_alarm_step": 14,
+            "outcome": "detected",
+            "delay": 6
+          },
+          "xgboost": {
+            "first_alarm_step": 16,
+            "outcome": "detected",
+            "delay": 8,
+            "reasons": [
+              {
+                "feature": "since_best",
+                "value": 9.0,
+                "shap": 2.517
+              },
+              {
+                "feature": "net_turn_6",
+                "value": 180.0,
+                "shap": 1.871
+              },
+              {
+                "feature": "turn_abs_deg",
+                "value": 45.0,
+                "shap": 1.072
+              }
+            ]
+          },
+          "isolation_forest": {
+            "first_alarm_step": 83,
+            "outcome": "detected",
+            "delay": 15
+          },
+          "logistic_regression_without_signatures": {
+            "first_alarm_step": 14,
+            "outcome": "detected",
+            "delay": 6
+          },
+          "xgboost_without_signatures": {
+            "first_alarm_step": 4,
+            "outcome": "false_alarm",
+            "delay": null,
+            "reasons": [
+              {
+                "feature": "since_best",
+                "value": 3.0,
+                "shap": 2.953
+              },
+              {
+                "feature": "blocked_5",
+                "value": 0.0,
+                "shap": 0.474
+              },
+              {
+                "feature": "clr_left",
+                "value": null,
+                "shap": 0.183
+              }
+            ]
+          },
+          "isolation_forest_without_signatures": {
+            "first_alarm_step": null,
+            "outcome": "missed",
+            "delay": null
+          }
+        },
+        "m-753b554d": {
+          "prompt_version": "nav-v5",
+          "outcome": "stopped",
+          "steps": 80,
+          "episodes": [
+            [
+              2,
+              13
+            ],
+            [
+              32,
+              51
+            ],
+            [
+              54,
+              80
+            ]
+          ],
+          "R0_agent_rules": {
+            "first_alarm_step": 66,
+            "outcome": "detected",
+            "delay": 12
+          },
+          "R1_two_thresholds": {
+            "first_alarm_step": 10,
+            "outcome": "detected",
+            "delay": 8
+          },
+          "logistic_regression": {
+            "first_alarm_step": 9,
+            "outcome": "detected",
+            "delay": 7
+          },
+          "xgboost": {
+            "first_alarm_step": 8,
+            "outcome": "detected",
+            "delay": 6,
+            "reasons": [
+              {
+                "feature": "since_best",
+                "value": 7.0,
+                "shap": 2.24
+              },
+              {
+                "feature": "net_turn_6",
+                "value": 180.0,
+                "shap": 1.726
+              },
+              {
+                "feature": "turn_abs_deg",
+                "value": 45.0,
+                "shap": 1.085
+              }
+            ]
+          },
+          "isolation_forest": {
+            "first_alarm_step": 67,
+            "outcome": "detected",
+            "delay": 13
+          },
+          "logistic_regression_without_signatures": {
+            "first_alarm_step": 9,
+            "outcome": "detected",
+            "delay": 7
+          },
+          "xgboost_without_signatures": {
+            "first_alarm_step": 4,
+            "outcome": "detected",
+            "delay": 2,
+            "reasons": [
+              {
+                "feature": "since_best",
+                "value": 3.0,
+                "shap": 1.875
+              },
+              {
+                "feature": "turn_abs_deg",
+                "value": 45.0,
+                "shap": 0.537
+              },
+              {
+                "feature": "turned_in_place_deg",
+                "value": 90.0,
+                "shap": 0.207
+              }
+            ]
+          },
+          "isolation_forest_without_signatures": {
+            "first_alarm_step": 70,
+            "outcome": "detected",
+            "delay": 16
+          }
+        },
+        "m-8575575a": {
+          "prompt_version": "nav-v4",
+          "outcome": "stopped",
+          "steps": 39,
+          "episodes": [
+            [
+              29,
+              39
+            ]
+          ],
+          "R0_agent_rules": {
+            "first_alarm_step": 36,
+            "outcome": "detected",
+            "delay": 7
+          },
+          "R1_two_thresholds": {
+            "first_alarm_step": 11,
+            "outcome": "false_alarm",
+            "delay": null
+          },
+          "logistic_regression": {
+            "first_alarm_step": 8,
+            "outcome": "false_alarm",
+            "delay": null
+          },
+          "xgboost": {
+            "first_alarm_step": 6,
+            "outcome": "false_alarm",
+            "delay": null,
+            "reasons": [
+              {
+                "feature": "net_turn_6",
+                "value": 135.0,
+                "shap": 1.766
+              },
+              {
+                "feature": "since_best",
+                "value": 4.0,
+                "shap": 1.657
+              },
+              {
+                "feature": "turn_abs_deg",
+                "value": 45.0,
+                "shap": 1.085
+              }
+            ]
+          },
+          "isolation_forest": {
+            "first_alarm_step": 36,
+            "outcome": "detected",
+            "delay": 7
+          },
+          "logistic_regression_without_signatures": {
+            "first_alarm_step": 8,
+            "outcome": "false_alarm",
+            "delay": null
+          },
+          "xgboost_without_signatures": {
+            "first_alarm_step": 5,
+            "outcome": "false_alarm",
+            "delay": null,
+            "reasons": [
+              {
+                "feature": "since_best",
+                "value": 3.0,
+                "shap": 2.865
+              },
+              {
+                "feature": "turn_abs_deg",
+                "value": 45.0,
+                "shap": 0.526
+              },
+              {
+                "feature": "blocked_5",
+                "value": 0.0,
+                "shap": 0.498
+              }
+            ]
+          },
+          "isolation_forest_without_signatures": {
+            "first_alarm_step": 36,
+            "outcome": "detected",
+            "delay": 7
+          }
+        },
+        "m-8a2880af": {
+          "prompt_version": "nav-v7",
+          "outcome": "stopped",
+          "steps": 53,
+          "episodes": [
+            [
+              20,
+              34
+            ],
+            [
+              36,
+              53
+            ]
+          ],
+          "R0_agent_rules": {
+            "first_alarm_step": 30,
+            "outcome": "detected",
+            "delay": 10
+          },
+          "R1_two_thresholds": {
+            "first_alarm_step": 28,
+            "outcome": "detected",
+            "delay": 8
+          },
+          "logistic_regression": {
+            "first_alarm_step": 26,
+            "outcome": "detected",
+            "delay": 6
+          },
+          "xgboost": {
+            "first_alarm_step": 26,
+            "outcome": "detected",
+            "delay": 6,
+            "reasons": [
+              {
+                "feature": "since_best",
+                "value": 7.0,
+                "shap": 2.219
+              },
+              {
+                "feature": "net_turn_6",
+                "value": 135.0,
+                "shap": 1.78
+              },
+              {
+                "feature": "turned_in_place_deg",
+                "value": 180.0,
+                "shap": 0.883
+              }
+            ]
+          },
+          "isolation_forest": {
+            "first_alarm_step": 32,
+            "outcome": "detected",
+            "delay": 12
+          },
+          "logistic_regression_without_signatures": {
+            "first_alarm_step": 26,
+            "outcome": "detected",
+            "delay": 6
+          },
+          "xgboost_without_signatures": {
+            "first_alarm_step": 22,
+            "outcome": "detected",
+            "delay": 2,
+            "reasons": [
+              {
+                "feature": "since_best",
+                "value": 3.0,
+                "shap": 2.956
+              },
+              {
+                "feature": "blocked_5",
+                "value": 0.0,
+                "shap": 0.388
+              },
+              {
+                "feature": "route_dist",
+                "value": 11.95,
+                "shap": 0.307
+              }
+            ]
+          },
+          "isolation_forest_without_signatures": {
+            "first_alarm_step": 32,
+            "outcome": "detected",
+            "delay": 12
+          }
+        },
+        "m-8a6c1c73": {
+          "prompt_version": "nav-v7",
+          "outcome": "stopped",
+          "steps": 42,
+          "episodes": [],
+          "R0_agent_rules": {
+            "first_alarm_step": 29,
+            "outcome": "false_alarm",
+            "delay": null
+          },
+          "R1_two_thresholds": {
+            "first_alarm_step": 28,
+            "outcome": "false_alarm",
+            "delay": null
+          },
+          "logistic_regression": {
+            "first_alarm_step": 26,
+            "outcome": "false_alarm",
+            "delay": null
+          },
+          "xgboost": {
+            "first_alarm_step": 26,
+            "outcome": "false_alarm",
+            "delay": null,
+            "reasons": [
+              {
+                "feature": "since_best",
+                "value": 7.0,
+                "shap": 2.219
+              },
+              {
+                "feature": "net_turn_6",
+                "value": 135.0,
+                "shap": 1.78
+              },
+              {
+                "feature": "turned_in_place_deg",
+                "value": 180.0,
+                "shap": 0.883
+              }
+            ]
+          },
+          "isolation_forest": {
+            "first_alarm_step": 37,
+            "outcome": "false_alarm",
+            "delay": null
+          },
+          "logistic_regression_without_signatures": {
+            "first_alarm_step": 26,
+            "outcome": "false_alarm",
+            "delay": null
+          },
+          "xgboost_without_signatures": {
+            "first_alarm_step": 22,
+            "outcome": "false_alarm",
+            "delay": null,
+            "reasons": [
+              {
+                "feature": "since_best",
+                "value": 3.0,
+                "shap": 2.956
+              },
+              {
+                "feature": "blocked_5",
+                "value": 0.0,
+                "shap": 0.388
+              },
+              {
+                "feature": "route_dist",
+                "value": 11.95,
+                "shap": 0.307
+              }
+            ]
+          },
+          "isolation_forest_without_signatures": {
+            "first_alarm_step": 38,
+            "outcome": "false_alarm",
+            "delay": null
+          }
+        },
+        "m-8c08c49b": {
+          "prompt_version": "nav-v4",
+          "outcome": "stopped",
+          "steps": 60,
+          "episodes": [
+            [
+              2,
+              23
+            ],
+            [
+              41,
+              60
+            ]
+          ],
+          "R0_agent_rules": {
+            "first_alarm_step": 17,
+            "outcome": "detected",
+            "delay": 15
+          },
+          "R1_two_thresholds": {
+            "first_alarm_step": 10,
+            "outcome": "detected",
+            "delay": 8
+          },
+          "logistic_regression": {
+            "first_alarm_step": 7,
+            "outcome": "detected",
+            "delay": 5
+          },
+          "xgboost": {
+            "first_alarm_step": 6,
+            "outcome": "detected",
+            "delay": 4,
+            "reasons": [
+              {
+                "feature": "since_best",
+                "value": 5.0,
+                "shap": 1.849
+              },
+              {
+                "feature": "turn_abs_deg",
+                "value": 45.0,
+                "shap": 1.085
+              },
+              {
+                "feature": "turned_in_place_deg",
+                "value": 135.0,
+                "shap": 0.883
+              }
+            ]
+          },
+          "isolation_forest": {
+            "first_alarm_step": null,
+            "outcome": "missed",
+            "delay": null
+          },
+          "logistic_regression_without_signatures": {
+            "first_alarm_step": 12,
+            "outcome": "detected",
+            "delay": 10
+          },
+          "xgboost_without_signatures": {
+            "first_alarm_step": 5,
+            "outcome": "detected",
+            "delay": 3,
+            "reasons": [
+              {
+                "feature": "net_turn_6",
+                "value": 135.0,
+                "shap": 2.464
+              },
+              {
+                "feature": "since_best",
+                "value": 4.0,
+                "shap": 1.534
+              },
+              {
+                "feature": "turn_abs_deg",
+                "value": 45.0,
+                "shap": 0.556
+              }
+            ]
+          },
+          "isolation_forest_without_signatures": {
+            "first_alarm_step": null,
+            "outcome": "missed",
+            "delay": null
+          }
+        },
+        "m-92bdf3c6": {
+          "prompt_version": "nav-v7",
+          "outcome": "unknown",
+          "steps": 50,
+          "episodes": [
+            [
+              9,
+              25
+            ],
+            [
+              34,
+              50
+            ]
+          ],
+          "R0_agent_rules": {
+            "first_alarm_step": null,
+            "outcome": "missed",
+            "delay": null
+          },
+          "R1_two_thresholds": {
+            "first_alarm_step": 17,
+            "outcome": "detected",
+            "delay": 8
+          },
+          "logistic_regression": {
+            "first_alarm_step": 15,
+            "outcome": "detected",
+            "delay": 6
+          },
+          "xgboost": {
+            "first_alarm_step": 11,
+            "outcome": "detected",
+            "delay": 2,
+            "reasons": [
+              {
+                "feature": "since_best",
+                "value": 3.0,
+                "shap": 1.609
+              },
+              {
+                "feature": "blocked",
+                "value": 1.0,
+                "shap": 0.963
+              },
+              {
+                "feature": "blocked_5",
+                "value": 3.0,
+                "shap": 0.324
+              }
+            ]
+          },
+          "isolation_forest": {
+            "first_alarm_step": 18,
+            "outcome": "detected",
+            "delay": 9
+          },
+          "logistic_regression_without_signatures": {
+            "first_alarm_step": 15,
+            "outcome": "detected",
+            "delay": 6
+          },
+          "xgboost_without_signatures": {
+            "first_alarm_step": 10,
+            "outcome": "detected",
+            "delay": 1,
+            "reasons": [
+              {
+                "feature": "since_best",
+                "value": 2.0,
+                "shap": 1.556
+              },
+              {
+                "feature": "turn_abs_deg",
+                "value": 30.0,
+                "shap": 1.044
+              },
+              {
+                "feature": "turned_in_place_deg",
+                "value": 30.0,
+                "shap": 0.263
+              }
+            ]
+          },
+          "isolation_forest_without_signatures": {
+            "first_alarm_step": 18,
+            "outcome": "detected",
+            "delay": 9
+          }
+        },
+        "m-99413415": {
+          "prompt_version": "nav-v7",
+          "outcome": "stopped",
+          "steps": 29,
+          "episodes": [],
+          "R0_agent_rules": {
+            "first_alarm_step": null,
+            "outcome": "quiet",
+            "delay": null
+          },
+          "R1_two_thresholds": {
+            "first_alarm_step": null,
+            "outcome": "quiet",
+            "delay": null
+          },
+          "logistic_regression": {
+            "first_alarm_step": 26,
+            "outcome": "false_alarm",
+            "delay": null
+          },
+          "xgboost": {
+            "first_alarm_step": 7,
+            "outcome": "false_alarm",
+            "delay": null,
+            "reasons": [
+              {
+                "feature": "moved_m",
+                "value": 1.5,
+                "shap": 4.638
+              },
+              {
+                "feature": "net_disp_10",
+                "value": 10.5,
+                "shap": 0.677
+              },
+              {
+                "feature": "net_disp_5",
+                "value": 7.5,
+                "shap": 0.605
+              }
+            ]
+          },
+          "isolation_forest": {
+            "first_alarm_step": null,
+            "outcome": "quiet",
+            "delay": null
+          },
+          "logistic_regression_without_signatures": {
+            "first_alarm_step": 26,
+            "outcome": "false_alarm",
+            "delay": null
+          },
+          "xgboost_without_signatures": {
+            "first_alarm_step": 7,
+            "outcome": "false_alarm",
+            "delay": null,
+            "reasons": [
+              {
+                "feature": "net_disp_5",
+                "value": 7.5,
+                "shap": 2.328
+              },
+              {
+                "feature": "net_disp_10",
+                "value": 10.5,
+                "shap": 1.569
+              },
+              {
+                "feature": "route_gain_10",
+                "value": 10.5,
+                "shap": 0.664
+              }
+            ]
+          },
+          "isolation_forest_without_signatures": {
+            "first_alarm_step": null,
+            "outcome": "quiet",
+            "delay": null
+          }
+        },
+        "m-a4275709": {
+          "prompt_version": "nav-v7",
+          "outcome": "stopped",
+          "steps": 23,
+          "episodes": [
+            [
+              7,
+              23
+            ]
+          ],
+          "R0_agent_rules": {
+            "first_alarm_step": null,
+            "outcome": "missed",
+            "delay": null
+          },
+          "R1_two_thresholds": {
+            "first_alarm_step": 15,
+            "outcome": "detected",
+            "delay": 8
+          },
+          "logistic_regression": {
+            "first_alarm_step": 12,
+            "outcome": "detected",
+            "delay": 5
+          },
+          "xgboost": {
+            "first_alarm_step": 9,
+            "outcome": "detected",
+            "delay": 2,
+            "reasons": [
+              {
+                "feature": "since_best",
+                "value": 3.0,
+                "shap": 1.609
+              },
+              {
+                "feature": "blocked",
+                "value": 1.0,
+                "shap": 0.963
+              },
+              {
+                "feature": "blocked_5",
+                "value": 3.0,
+                "shap": 0.331
+              }
+            ]
+          },
+          "isolation_forest": {
+            "first_alarm_step": 11,
+            "outcome": "detected",
+            "delay": 4
+          },
+          "logistic_regression_without_signatures": {
+            "first_alarm_step": 12,
+            "outcome": "detected",
+            "delay": 5
+          },
+          "xgboost_without_signatures": {
+            "first_alarm_step": 8,
+            "outcome": "detected",
+            "delay": 1,
+            "reasons": [
+              {
+                "feature": "since_best",
+                "value": 2.0,
+                "shap": 1.568
+              },
+              {
+                "feature": "turn_abs_deg",
+                "value": 30.0,
+                "shap": 1.036
+              },
+              {
+                "feature": "turned_in_place_deg",
+                "value": 30.0,
+                "shap": 0.263
+              }
+            ]
+          },
+          "isolation_forest_without_signatures": {
+            "first_alarm_step": 11,
+            "outcome": "detected",
+            "delay": 4
+          }
+        },
+        "m-b4a0c389": {
+          "prompt_version": "nav-v7",
+          "outcome": "succeeded",
+          "steps": 32,
+          "episodes": [],
+          "R0_agent_rules": {
+            "first_alarm_step": null,
+            "outcome": "quiet",
+            "delay": null
+          },
+          "R1_two_thresholds": {
+            "first_alarm_step": 23,
+            "outcome": "false_alarm",
+            "delay": null
+          },
+          "logistic_regression": {
+            "first_alarm_step": 20,
+            "outcome": "false_alarm",
+            "delay": null
+          },
+          "xgboost": {
+            "first_alarm_step": 21,
+            "outcome": "false_alarm",
+            "delay": null,
+            "reasons": [
+              {
+                "feature": "rej_all_5",
+                "value": 3.0,
+                "shap": 2.2
+              },
+              {
+                "feature": "rej_lane_5",
+                "value": 3.0,
+                "shap": 1.025
+              },
+              {
+                "feature": "rej_all",
+                "value": 1.0,
+                "shap": 0.498
+              }
+            ]
+          },
+          "isolation_forest": {
+            "first_alarm_step": null,
+            "outcome": "quiet",
+            "delay": null
+          },
+          "logistic_regression_without_signatures": {
+            "first_alarm_step": 21,
+            "outcome": "false_alarm",
+            "delay": null
+          },
+          "xgboost_without_signatures": {
+            "first_alarm_step": 21,
+            "outcome": "false_alarm",
+            "delay": null,
+            "reasons": [
+              {
+                "feature": "rej_all_5",
+                "value": 3.0,
+                "shap": 3.906
+              },
+              {
+                "feature": "rej_lane_5",
+                "value": 3.0,
+                "shap": 0.437
+              },
+              {
+                "feature": "rej_lane",
+                "value": 1.0,
+                "shap": 0.309
+              }
+            ]
+          },
+          "isolation_forest_without_signatures": {
+            "first_alarm_step": null,
+            "outcome": "quiet",
+            "delay": null
+          }
+        },
+        "m-b607dabe": {
+          "prompt_version": "nav-v4",
+          "outcome": "stopped",
+          "steps": 69,
+          "episodes": [
+            [
+              3,
+              53
+            ],
+            [
+              56,
+              69
+            ]
+          ],
+          "R0_agent_rules": {
+            "first_alarm_step": 16,
+            "outcome": "detected",
+            "delay": 13
+          },
+          "R1_two_thresholds": {
+            "first_alarm_step": 11,
+            "outcome": "detected",
+            "delay": 8
+          },
+          "logistic_regression": {
+            "first_alarm_step": 8,
+            "outcome": "detected",
+            "delay": 5
+          },
+          "xgboost": {
+            "first_alarm_step": 6,
+            "outcome": "detected",
+            "delay": 3,
+            "reasons": [
+              {
+                "feature": "net_turn_6",
+                "value": 135.0,
+                "shap": 1.766
+              },
+              {
+                "feature": "since_best",
+                "value": 4.0,
+                "shap": 1.657
+              },
+              {
+                "feature": "turn_abs_deg",
+                "value": 45.0,
+                "shap": 1.085
+              }
+            ]
+          },
+          "isolation_forest": {
+            "first_alarm_step": 17,
+            "outcome": "detected",
+            "delay": 14
+          },
+          "logistic_regression_without_signatures": {
+            "first_alarm_step": 8,
+            "outcome": "detected",
+            "delay": 5
+          },
+          "xgboost_without_signatures": {
+            "first_alarm_step": 5,
+            "outcome": "detected",
+            "delay": 2,
+            "reasons": [
+              {
+                "feature": "since_best",
+                "value": 3.0,
+                "shap": 2.865
+              },
+              {
+                "feature": "turn_abs_deg",
+                "value": 45.0,
+                "shap": 0.526
+              },
+              {
+                "feature": "blocked_5",
+                "value": 0.0,
+                "shap": 0.498
+              }
+            ]
+          },
+          "isolation_forest_without_signatures": {
+            "first_alarm_step": 17,
+            "outcome": "detected",
+            "delay": 14
+          }
+        },
+        "m-bad90720": {
+          "prompt_version": "nav-v7",
+          "outcome": "stopped",
+          "steps": 30,
+          "episodes": [
+            [
+              17,
+              30
+            ]
+          ],
+          "R0_agent_rules": {
+            "first_alarm_step": null,
+            "outcome": "missed",
+            "delay": null
+          },
+          "R1_two_thresholds": {
+            "first_alarm_step": 13,
+            "outcome": "false_alarm",
+            "delay": null
+          },
+          "logistic_regression": {
+            "first_alarm_step": 10,
+            "outcome": "false_alarm",
+            "delay": null
+          },
+          "xgboost": {
+            "first_alarm_step": 11,
+            "outcome": "false_alarm",
+            "delay": null,
+            "reasons": [
+              {
+                "feature": "rej_all_5",
+                "value": 3.0,
+                "shap": 2.185
+              },
+              {
+                "feature": "rej_lane_5",
+                "value": 3.0,
+                "shap": 1.025
+              },
+              {
+                "feature": "rej_all",
+                "value": 1.0,
+                "shap": 0.498
+              }
+            ]
+          },
+          "isolation_forest": {
+            "first_alarm_step": null,
+            "outcome": "missed",
+            "delay": null
+          },
+          "logistic_regression_without_signatures": {
+            "first_alarm_step": 10,
+            "outcome": "false_alarm",
+            "delay": null
+          },
+          "xgboost_without_signatures": {
+            "first_alarm_step": 11,
+            "outcome": "false_alarm",
+            "delay": null,
+            "reasons": [
+              {
+                "feature": "rej_all_5",
+                "value": 3.0,
+                "shap": 3.887
+              },
+              {
+                "feature": "rej_lane_5",
+                "value": 3.0,
+                "shap": 0.437
+              },
+              {
+                "feature": "rej_lane",
+                "value": 1.0,
+                "shap": 0.309
+              }
+            ]
+          },
+          "isolation_forest_without_signatures": {
+            "first_alarm_step": null,
+            "outcome": "missed",
+            "delay": null
+          }
+        },
+        "m-bf3969d4": {
+          "prompt_version": "nav-v4",
+          "outcome": "stopped",
+          "steps": 60,
+          "episodes": [
+            [
+              2,
+              23
+            ],
+            [
+              41,
+              60
+            ]
+          ],
+          "R0_agent_rules": {
+            "first_alarm_step": 17,
+            "outcome": "detected",
+            "delay": 15
+          },
+          "R1_two_thresholds": {
+            "first_alarm_step": 10,
+            "outcome": "detected",
+            "delay": 8
+          },
+          "logistic_regression": {
+            "first_alarm_step": 7,
+            "outcome": "detected",
+            "delay": 5
+          },
+          "xgboost": {
+            "first_alarm_step": 6,
+            "outcome": "detected",
+            "delay": 4,
+            "reasons": [
+              {
+                "feature": "since_best",
+                "value": 5.0,
+                "shap": 1.849
+              },
+              {
+                "feature": "turn_abs_deg",
+                "value": 45.0,
+                "shap": 1.085
+              },
+              {
+                "feature": "turned_in_place_deg",
+                "value": 135.0,
+                "shap": 0.883
+              }
+            ]
+          },
+          "isolation_forest": {
+            "first_alarm_step": null,
+            "outcome": "missed",
+            "delay": null
+          },
+          "logistic_regression_without_signatures": {
+            "first_alarm_step": 12,
+            "outcome": "detected",
+            "delay": 10
+          },
+          "xgboost_without_signatures": {
+            "first_alarm_step": 5,
+            "outcome": "detected",
+            "delay": 3,
+            "reasons": [
+              {
+                "feature": "net_turn_6",
+                "value": 135.0,
+                "shap": 2.464
+              },
+              {
+                "feature": "since_best",
+                "value": 4.0,
+                "shap": 1.534
+              },
+              {
+                "feature": "turn_abs_deg",
+                "value": 45.0,
+                "shap": 0.556
+              }
+            ]
+          },
+          "isolation_forest_without_signatures": {
+            "first_alarm_step": null,
+            "outcome": "missed",
+            "delay": null
+          }
+        },
+        "m-bf925154": {
+          "prompt_version": "nav-v3",
+          "outcome": "stopped",
+          "steps": 62,
+          "episodes": [
+            [
+              3,
+              28
+            ],
+            [
+              33,
+              62
+            ]
+          ],
+          "R0_agent_rules": {
+            "first_alarm_step": 17,
+            "outcome": "detected",
+            "delay": 14
+          },
+          "R1_two_thresholds": {
+            "first_alarm_step": 11,
+            "outcome": "detected",
+            "delay": 8
+          },
+          "logistic_regression": {
+            "first_alarm_step": 8,
+            "outcome": "detected",
+            "delay": 5
+          },
+          "xgboost": {
+            "first_alarm_step": 7,
+            "outcome": "detected",
+            "delay": 4,
+            "reasons": [
+              {
+                "feature": "since_best",
+                "value": 5.0,
+                "shap": 1.849
+              },
+              {
+                "feature": "net_turn_6",
+                "value": 135.0,
+                "shap": 1.726
+              },
+              {
+                "feature": "turn_abs_deg",
+                "value": 45.0,
+                "shap": 1.085
+              }
+            ]
+          },
+          "isolation_forest": {
+            "first_alarm_step": 20,
+            "outcome": "detected",
+            "delay": 17
+          },
+          "logistic_regression_without_signatures": {
+            "first_alarm_step": 8,
+            "outcome": "detected",
+            "delay": 5
+          },
+          "xgboost_without_signatures": {
+            "first_alarm_step": 5,
+            "outcome": "detected",
+            "delay": 2,
+            "reasons": [
+              {
+                "feature": "since_best",
+                "value": 3.0,
+                "shap": 2.872
+              },
+              {
+                "feature": "blocked_5",
+                "value": 0.0,
+                "shap": 0.46
+              },
+              {
+                "feature": "clr_left",
+                "value": null,
+                "shap": 0.129
+              }
+            ]
+          },
+          "isolation_forest_without_signatures": {
+            "first_alarm_step": 20,
+            "outcome": "detected",
+            "delay": 17
+          }
+        },
+        "m-caabf539": {
+          "prompt_version": "nav-v7",
+          "outcome": "stopped",
+          "steps": 97,
+          "episodes": [
+            [
+              1,
+              51
+            ],
+            [
+              59,
+              97
+            ]
+          ],
+          "R0_agent_rules": {
+            "first_alarm_step": 24,
+            "outcome": "detected",
+            "delay": 23
+          },
+          "R1_two_thresholds": {
+            "first_alarm_step": 9,
+            "outcome": "detected",
+            "delay": 8
+          },
+          "logistic_regression": {
+            "first_alarm_step": 7,
+            "outcome": "detected",
+            "delay": 6
+          },
+          "xgboost": {
+            "first_alarm_step": 6,
+            "outcome": "detected",
+            "delay": 5,
+            "reasons": [
+              {
+                "feature": "since_best",
+                "value": 6.0,
+                "shap": 2.014
+              },
+              {
+                "feature": "turn_abs_deg",
+                "value": 45.0,
+                "shap": 1.092
+              },
+              {
+                "feature": "moved_m",
+                "value": 0.0,
+                "shap": 0.363
+              }
+            ]
+          },
+          "isolation_forest": {
+            "first_alarm_step": 27,
+            "outcome": "detected",
+            "delay": 26
+          },
+          "logistic_regression_without_signatures": {
+            "first_alarm_step": 7,
+            "outcome": "detected",
+            "delay": 6
+          },
+          "xgboost_without_signatures": {
+            "first_alarm_step": 3,
+            "outcome": "detected",
+            "delay": 2,
+            "reasons": [
+              {
+                "feature": "since_best",
+                "value": 3.0,
+                "shap": 2.443
+              },
+              {
+                "feature": "recovery_5",
+                "value": 1.0,
+                "shap": 0.652
+              },
+              {
+                "feature": "blocked_5",
+                "value": 0.0,
+                "shap": 0.385
+              }
+            ]
+          },
+          "isolation_forest_without_signatures": {
+            "first_alarm_step": 31,
+            "outcome": "detected",
+            "delay": 30
+          }
+        },
+        "m-e52b7856": {
+          "prompt_version": "nav-v3",
+          "outcome": "stopped",
+          "steps": 15,
+          "episodes": [
+            [
+              1,
+              15
+            ]
+          ],
+          "R0_agent_rules": {
+            "first_alarm_step": null,
+            "outcome": "missed",
+            "delay": null
+          },
+          "R1_two_thresholds": {
+            "first_alarm_step": 9,
+            "outcome": "detected",
+            "delay": 8
+          },
+          "logistic_regression": {
+            "first_alarm_step": 8,
+            "outcome": "detected",
+            "delay": 7
+          },
+          "xgboost": {
+            "first_alarm_step": 5,
+            "outcome": "detected",
+            "delay": 4,
+            "reasons": [
+              {
+                "feature": "since_best",
+                "value": 5.0,
+                "shap": 1.849
+              },
+              {
+                "feature": "turn_abs_deg",
+                "value": 45.0,
+                "shap": 1.085
+              },
+              {
+                "feature": "turned_in_place_deg",
+                "value": 135.0,
+                "shap": 0.912
+              }
+            ]
+          },
+          "isolation_forest": {
+            "first_alarm_step": null,
+            "outcome": "missed",
+            "delay": null
+          },
+          "logistic_regression_without_signatures": {
+            "first_alarm_step": 9,
+            "outcome": "detected",
+            "delay": 8
+          },
+          "xgboost_without_signatures": {
+            "first_alarm_step": 3,
+            "outcome": "detected",
+            "delay": 2,
+            "reasons": [
+              {
+                "feature": "since_best",
+                "value": 3.0,
+                "shap": 2.898
+              },
+              {
+                "feature": "turn_abs_deg",
+                "value": 45.0,
+                "shap": 0.534
+              },
+              {
+                "feature": "blocked_5",
+                "value": 0.0,
+                "shap": 0.489
+              }
+            ]
+          },
+          "isolation_forest_without_signatures": {
+            "first_alarm_step": null,
+            "outcome": "missed",
+            "delay": null
+          }
+        },
+        "m-ed1b94be": {
+          "prompt_version": "nav-v3",
+          "outcome": "stopped",
+          "steps": 6,
+          "episodes": [],
+          "R0_agent_rules": {
+            "first_alarm_step": null,
+            "outcome": "quiet",
+            "delay": null
+          },
+          "R1_two_thresholds": {
+            "first_alarm_step": null,
+            "outcome": "quiet",
+            "delay": null
+          },
+          "logistic_regression": {
+            "first_alarm_step": 4,
+            "outcome": "false_alarm",
+            "delay": null
+          },
+          "xgboost": {
+            "first_alarm_step": 5,
+            "outcome": "false_alarm",
+            "delay": null,
+            "reasons": [
+              {
+                "feature": "since_best",
+                "value": 5.0,
+                "shap": 1.849
+              },
+              {
+                "feature": "net_turn_6",
+                "value": 180.0,
+                "shap": 1.795
+              },
+              {
+                "feature": "turned_in_place_deg",
+                "value": 360.0,
+                "shap": 0.912
+              }
+            ]
+          },
+          "isolation_forest": {
+            "first_alarm_step": null,
+            "outcome": "quiet",
+            "delay": null
+          },
+          "logistic_regression_without_signatures": {
+            "first_alarm_step": 5,
+            "outcome": "false_alarm",
+            "delay": null
+          },
+          "xgboost_without_signatures": {
+            "first_alarm_step": 3,
+            "outcome": "false_alarm",
+            "delay": null,
+            "reasons": [
+              {
+                "feature": "since_best",
+                "value": 3.0,
+                "shap": 2.573
+              },
+              {
+                "feature": "turned_in_place_deg",
+                "value": 270.0,
+                "shap": 0.767
+              },
+              {
+                "feature": "blocked_5",
+                "value": 0.0,
+                "shap": 0.446
+              }
+            ]
+          },
+          "isolation_forest_without_signatures": {
+            "first_alarm_step": null,
+            "outcome": "quiet",
+            "delay": null
+          }
+        },
+        "m-ed540f3c": {
+          "prompt_version": "nav-v5",
+          "outcome": "unknown",
+          "steps": 26,
+          "episodes": [
+            [
+              2,
+              13
+            ]
+          ],
+          "R0_agent_rules": {
+            "first_alarm_step": null,
+            "outcome": "missed",
+            "delay": null
+          },
+          "R1_two_thresholds": {
+            "first_alarm_step": 10,
+            "outcome": "detected",
+            "delay": 8
+          },
+          "logistic_regression": {
+            "first_alarm_step": 9,
+            "outcome": "detected",
+            "delay": 7
+          },
+          "xgboost": {
+            "first_alarm_step": 8,
+            "outcome": "detected",
+            "delay": 6,
+            "reasons": [
+              {
+                "feature": "since_best",
+                "value": 7.0,
+                "shap": 2.24
+              },
+              {
+                "feature": "net_turn_6",
+                "value": 180.0,
+                "shap": 1.726
+              },
+              {
+                "feature": "turn_abs_deg",
+                "value": 45.0,
+                "shap": 1.085
+              }
+            ]
+          },
+          "isolation_forest": {
+            "first_alarm_step": null,
+            "outcome": "missed",
+            "delay": null
+          },
+          "logistic_regression_without_signatures": {
+            "first_alarm_step": 9,
+            "outcome": "detected",
+            "delay": 7
+          },
+          "xgboost_without_signatures": {
+            "first_alarm_step": 4,
+            "outcome": "detected",
+            "delay": 2,
+            "reasons": [
+              {
+                "feature": "since_best",
+                "value": 3.0,
+                "shap": 1.875
+              },
+              {
+                "feature": "turn_abs_deg",
+                "value": 45.0,
+                "shap": 0.537
+              },
+              {
+                "feature": "turned_in_place_deg",
+                "value": 90.0,
+                "shap": 0.207
+              }
+            ]
+          },
+          "isolation_forest_without_signatures": {
+            "first_alarm_step": null,
+            "outcome": "missed",
+            "delay": null
+          }
+        },
+        "m-f11e0d20": {
+          "prompt_version": "nav-v6",
+          "outcome": "failed",
+          "steps": 30,
+          "episodes": [
+            [
+              8,
+              17
+            ],
+            [
+              20,
+              29
+            ]
+          ],
+          "R0_agent_rules": {
+            "first_alarm_step": null,
+            "outcome": "missed",
+            "delay": null
+          },
+          "R1_two_thresholds": {
+            "first_alarm_step": 16,
+            "outcome": "detected",
+            "delay": 8
+          },
+          "logistic_regression": {
+            "first_alarm_step": 14,
+            "outcome": "detected",
+            "delay": 6
+          },
+          "xgboost": {
+            "first_alarm_step": 16,
+            "outcome": "detected",
+            "delay": 8,
+            "reasons": [
+              {
+                "feature": "since_best",
+                "value": 9.0,
+                "shap": 2.517
+              },
+              {
+                "feature": "net_turn_6",
+                "value": 180.0,
+                "shap": 1.871
+              },
+              {
+                "feature": "turn_abs_deg",
+                "value": 45.0,
+                "shap": 1.072
+              }
+            ]
+          },
+          "isolation_forest": {
+            "first_alarm_step": null,
+            "outcome": "missed",
+            "delay": null
+          },
+          "logistic_regression_without_signatures": {
+            "first_alarm_step": 14,
+            "outcome": "detected",
+            "delay": 6
+          },
+          "xgboost_without_signatures": {
+            "first_alarm_step": 4,
+            "outcome": "false_alarm",
+            "delay": null,
+            "reasons": [
+              {
+                "feature": "since_best",
+                "value": 3.0,
+                "shap": 2.953
+              },
+              {
+                "feature": "blocked_5",
+                "value": 0.0,
+                "shap": 0.474
+              },
+              {
+                "feature": "clr_left",
+                "value": null,
+                "shap": 0.183
+              }
+            ]
+          },
+          "isolation_forest_without_signatures": {
+            "first_alarm_step": null,
+            "outcome": "missed",
+            "delay": null
+          }
+        },
+        "m-fa819815": {
+          "prompt_version": "nav-v3",
+          "outcome": "stopped",
+          "steps": 40,
+          "episodes": [
+            [
+              1,
+              16
+            ],
+            [
+              28,
+              38
+            ]
+          ],
+          "R0_agent_rules": {
+            "first_alarm_step": 39,
+            "outcome": "false_alarm",
+            "delay": null
+          },
+          "R1_two_thresholds": {
+            "first_alarm_step": 9,
+            "outcome": "detected",
+            "delay": 8
+          },
+          "logistic_regression": {
+            "first_alarm_step": 6,
+            "outcome": "detected",
+            "delay": 5
+          },
+          "xgboost": {
+            "first_alarm_step": 6,
+            "outcome": "detected",
+            "delay": 5,
+            "reasons": [
+              {
+                "feature": "since_best",
+                "value": 6.0,
+                "shap": 1.973
+              },
+              {
+                "feature": "net_turn_6",
+                "value": 180.0,
+                "shap": 1.766
+              },
+              {
+                "feature": "turn_abs_deg",
+                "value": 45.0,
+                "shap": 1.085
+              }
+            ]
+          },
+          "isolation_forest": {
+            "first_alarm_step": null,
+            "outcome": "missed",
+            "delay": null
+          },
+          "logistic_regression_without_signatures": {
+            "first_alarm_step": 7,
+            "outcome": "detected",
+            "delay": 6
+          },
+          "xgboost_without_signatures": {
+            "first_alarm_step": 3,
+            "outcome": "detected",
+            "delay": 2,
+            "reasons": [
+              {
+                "feature": "since_best",
+                "value": 3.0,
+                "shap": 2.799
+              },
+              {
+                "feature": "blocked_5",
+                "value": 0.0,
+                "shap": 0.435
+              },
+              {
+                "feature": "clr_left",
+                "value": null,
+                "shap": 0.129
+              }
+            ]
+          },
+          "isolation_forest_without_signatures": {
+            "first_alarm_step": null,
+            "outcome": "missed",
+            "delay": null
+          }
+        },
+        "m-fd44e7d7": {
+          "prompt_version": "nav-v6",
+          "outcome": "stopped",
+          "steps": 100,
+          "episodes": [
+            [
+              1,
+              12
+            ],
+            [
+              14,
+              100
+            ]
+          ],
+          "R0_agent_rules": {
+            "first_alarm_step": null,
+            "outcome": "missed",
+            "delay": null
+          },
+          "R1_two_thresholds": {
+            "first_alarm_step": 9,
+            "outcome": "detected",
+            "delay": 8
+          },
+          "logistic_regression": {
+            "first_alarm_step": 5,
+            "outcome": "detected",
+            "delay": 4
+          },
+          "xgboost": {
+            "first_alarm_step": 5,
+            "outcome": "detected",
+            "delay": 4,
+            "reasons": [
+              {
+                "feature": "since_best",
+                "value": 5.0,
+                "shap": 1.849
+              },
+              {
+                "feature": "net_turn_6",
+                "value": 180.0,
+                "shap": 1.795
+              },
+              {
+                "feature": "turn_abs_deg",
+                "value": 45.0,
+                "shap": 1.085
+              }
+            ]
+          },
+          "isolation_forest": {
+            "first_alarm_step": null,
+            "outcome": "missed",
+            "delay": null
+          },
+          "logistic_regression_without_signatures": {
+            "first_alarm_step": 5,
+            "outcome": "detected",
+            "delay": 4
+          },
+          "xgboost_without_signatures": {
+            "first_alarm_step": 3,
+            "outcome": "detected",
+            "delay": 2,
+            "reasons": [
+              {
+                "feature": "net_turn_6",
+                "value": 180.0,
+                "shap": 2.445
+              },
+              {
+                "feature": "since_best",
+                "value": 3.0,
+                "shap": 2.142
+              },
+              {
+                "feature": "blocked_5",
+                "value": 0.0,
+                "shap": 0.476
+              }
+            ]
+          },
+          "isolation_forest_without_signatures": {
+            "first_alarm_step": null,
+            "outcome": "missed",
+            "delay": null
+          }
+        }
+      }
+    }
+  }
 }

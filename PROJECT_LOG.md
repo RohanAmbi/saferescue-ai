@@ -788,3 +788,124 @@ What changed, and when. Reasoning, failures and evaluations are in `ENGINEERING_
 - **Verification:** Watchdog tests 48/48; backend tests 145/145; no-look-ahead check on 30 real simulated logs (150 random cuts, no row changed); EVAL-060.
 - **Engineering References:** DEC-037, EVAL-060, EVAL-059
 - **Next Action:** The owner's decisions before the one-time live test: whether the variant without driver signatures is reported too, and whether the label rule, mission list and code are committed first (as DEC-037 says) or the file hashes recorded in EVAL-060 stand in for the commit.
+
+### PROJ-073 — Pre-test commit; one-time live test of the monitors: no transfer to real missions
+- **Timestamp (IST):** owner's decisions about 14:10 IST; commit `1ce4bca` 25-12-2026 14:11:50 IST; live test 14:12:04 – 14:12:18 IST · Logged 25-12-2026 14:13:44 IST
+- **Phase:** 7 · **Category:** Milestone · **Status:** Verified (the test ran as specified; its result is negative)
+- **Change:** By the owner's decisions: all pending work since `9e55e7b` (PROJ-052 … PROJ-072) committed locally as `1ce4bca` (109 files; line-ending-only `.mat` files, `ProjectAuditorSettings.asset`, `backend/.env`, `data/external/` and the 7.5 MB frozen-monitor file left out, the last added to `.gitignore`; not pushed). Then, after the frozen files' SHA-256 matched EVAL-060, the one-time live test of the five monitors and the variant without driver signatures.
+- **Previous State:** Monitors frozen; live test pending (PROJ-072); several days of work uncommitted.
+- **New State:** Work committed locally. The learned monitors do not carry over to real missions: on the 9 nav-v8 missions they alarmed in 4 of 5 clean missions; the agent's own rules raised no false alarm but caught 2 of 4 troubled missions; XGBoost caught 3 of 4, earliest (EVAL-061). Cause found: the real VLM is corrected by the agent's rules about 13 times as often as the simulated good driver (FAIL-027).
+- **Files/Components Affected:** `.gitignore`; `research/watchdog/results/monitor_results.json` (`real_test` added); `research/watchdog/README.md`; `ENGINEERING_LOG.md` (DEC-037 status, FAIL-027, EVAL-061); `PROJECT_CHARTER.md` (status, E3 row, roadmap row 7, section H)
+- **Verification:** `git log -1` (author Rohan Ambokar, no trailers; clean working tree after the commit); SHA-256 check before the test (7 of 7 files matched); EVAL-061.
+- **Engineering References:** EVAL-061, FAIL-027, DEC-037, EVAL-060
+- **Next Action:** The owner's decision on FAIL-027: report the gap as the Phase 7 result and move to Phase 6, or a second round with realistic simulated good missions and new live missions for a fresh test.
+
+### PROJ-074 — Phase 7 round 2 designed (DEC-039)
+- **Timestamp (IST):** owner's request ("Draft round 2 design") 25-12-2026, received before 15:00 IST; measurements and design 25-12-2026, design stamped 15:00:43 IST · Logged 25-12-2026 15:00:43 IST
+- **Phase:** 7 · **Category:** Documentation · **Status:** Planned (awaiting the owner's approval)
+- **Change:** Measured how the agent corrects the real VLM in the 9 nav-v8 live missions against the simulated good driver (read-only scripts in the session scratchpad): in the corridor the VLM's first proposal is rejected in 31% of steps (simulated 1.7%), mostly early right turns toward Room B, and rejections cluster. Designed round 2 on that basis: a realistic mode for the good behaviour calibrated on these numbers, a check run, a new 300-mission batch, the DEC-037 monitors unchanged, and a fresh test on 12 new live missions with the round-1 monitors as a control and a primary outcome fixed in advance.
+- **Previous State:** Round 1 done; its live test negative (PROJ-073, FAIL-027).
+- **New State:** Round 2 proposed; no code changed.
+- **Files/Components Affected:** `ENGINEERING_LOG.md` (DEC-039; FAIL-027 note); `PROJECT_CHARTER.md` (status, roadmap row 7, section H)
+- **Verification:** Not applicable (design only).
+- **Engineering References:** DEC-039, FAIL-027, EVAL-061, DEC-037
+- **Next Action:** The owner's approval of DEC-039; then the driver's realistic mode and its check run.
+
+### PROJ-075 — Round 2 built: live calibration, realistic driver mode, live-mission mode, scoring with a control; check failed on the hard layout
+- **Timestamp (IST):** owner's approval ("Do round 2") received before 15:36:36 IST; code 25-12-2026 15:36 – 15:46 IST; check 15:42:30 – 15:56:41 IST · Logged 25-12-2026 15:58:40 IST
+- **Phase:** 7 · **Category:** Feature · **Status:** Blocked (check failed; the fix awaits the owner's approval)
+- **Change:** After the owner approved DEC-039: `measure_live.py` writes `data/live_calibration.json` from the 9 nav-v8 live missions; `drivers.py` gained the realistic mode (a switch; off reproduces round 1); `generate_data.py` gained `--realistic` and `--plan live --vlm live` (the real VLM from seeded start poses, frames kept); `build_table.py` applies DEC-039's inclusion rule to real-VLM runs and writes their test-mission list; `train_monitor.py real` takes any live table and mission list and scores a control set (round 1's monitors) next to the main one; tests for the realistic mode, including a replay of 202 logged round-1 driver decisions; README section. The check (EVAL-062) passed every rate criterion but the hard layout reached the station 8 of 10 times (at least 9 required): the lobby line-up became imprecise (FAIL-028).
+- **Previous State:** Round 2 designed (PROJ-074).
+- **New State:** Round-2 tooling built and tested; the batch is on hold until FAIL-028 is fixed and the check passes.
+- **Files/Components Affected:** `research/watchdog/measure_live.py`, `data/live_calibration.json`, `tests/test_realistic.py`, `tests/make_replay_fixture.py`, `tests/data/round1_replay.json.gz`, `data/sim2check_*` (new); `research/watchdog/drivers.py`, `generate_data.py`, `build_table.py`, `train_monitor.py`, `README.md`; `.gitignore`; `ENGINEERING_LOG.md` (DEC-039 status, EVAL-062, FAIL-028); `PROJECT_CHARTER.md`
+- **Verification:** Watchdog tests 59/59; the generalised scoring reproduced every recorded round-1 live score (0 mismatches over 16 monitor sets); the round-1 step table rebuilt with identical content; EVAL-062.
+- **Engineering References:** DEC-039, EVAL-062, FAIL-028
+- **Next Action:** The owner's OK for the FAIL-028 fix (exact turns for the lobby line-up only); then the whole check again.
+
+### PROJ-076 — Lobby line-up fix (FIX-025); second check: cone-1 trap gone, correction rates below the live range
+- **Timestamp (IST):** owner's OK ("Fix and rerun") received before 16:38:13 IST; code 16:38:13 IST; check 16:38:54 – 16:49:52 IST · Logged 25-12-2026 16:52:59 IST
+- **Phase:** 7 · **Category:** Bug Fix · **Status:** Blocked (second check failed on the rate criteria; next fix awaits the owner's approval)
+- **Change:** FIX-025: in realistic mode the lobby line-up turns by exact angles (round 1's rule); a test for it. Second check (EVAL-063): every layout 9/10 and no robot trapped at cone 1, but three rate criteria missed (0.22 rejections per corridor step; first proposal rejected in 17% of steps; second rejections 16%), because some "mistake" turns now end within the lane allowance and are accepted (FAIL-029).
+- **Previous State:** First check failed on the hard layout (PROJ-075, FAIL-028).
+- **New State:** FAIL-028 resolved; batch still on hold (FAIL-029).
+- **Files/Components Affected:** `research/watchdog/drivers.py`, `tests/test_realistic.py`; `research/watchdog/data/sim2check2_*` (new); `ENGINEERING_LOG.md` (FIX-025, EVAL-063, FAIL-029, FAIL-028 status); `PROJECT_CHARTER.md`
+- **Verification:** Watchdog tests 60/60 (round-1 replay unchanged); EVAL-063.
+- **Engineering References:** FIX-025, EVAL-063, FAIL-029, FAIL-028, DEC-039
+- **Next Action:** The owner's OK for the FAIL-029 fix (mistakes always ones the lane rule rejects); then a third check.
+
+### PROJ-077 — Mistake-turn fix (FIX-026); third check close to the live pattern but two rate criteria missed
+- **Timestamp (IST):** owner's OK ("Fix and rerun") received before 18:24:50 IST; code 18:24:50 IST; check 18:26 – 18:38:20 IST · Logged 25-12-2026 18:40:15 IST
+- **Phase:** 7 · **Category:** Bug Fix · **Status:** Blocked (the owner's decision on FAIL-030)
+- **Change:** FIX-026: each mistake turn is one lane-keeping rejects (the next larger VLM size when needed); tests that the driver's 30° allowance equals the agent's and that every mistake is rejected. Third check (EVAL-064): 10/10, 9/10, 10/10 reached the station; rejections per corridor step 0.26 (in range); first proposal rejected in 20% of steps (bar 22%) and second rejections 18.5% (bar 15%) missed. The round-1 false-alarm pattern now appears in 10.6% of normal practice steps (live 14.4%; round 1 2.2%).
+- **Previous State:** Second check failed (PROJ-076, FAIL-029).
+- **New State:** FAIL-029 resolved; two remaining causes found (FAIL-030); batch still on hold.
+- **Files/Components Affected:** `research/watchdog/drivers.py`, `tests/test_realistic.py`; `research/watchdog/data/sim2check3_*` (new); `ENGINEERING_LOG.md` (FIX-026, EVAL-064, FAIL-030, FAIL-029 status); `PROJECT_CHARTER.md`
+- **Verification:** Watchdog tests 66/66; EVAL-064.
+- **Engineering References:** FIX-026, EVAL-064, FAIL-030, FAIL-029, DEC-039
+- **Next Action:** The owner's choice (FAIL-030): adjust (start facing the corridor; mistake rate x1.39) and check a fourth time, proceed with this driver as a recorded deviation, or stop round 2.
+
+### PROJ-078 — Straight starts and the mistake factor (FIX-027); fourth check passed; round-2 batch started
+- **Timestamp (IST):** owner's OK ("Adjust and test 4") received before 19:02:45 IST; code 19:02:45 – 19:03:14 IST; check 19:04 – 19:30:33 IST; batch started about 19:31 IST · Logged 25-12-2026 19:31:22 IST
+- **Phase:** 7 · **Category:** Feature · **Status:** In Progress (batch running)
+- **Change:** FIX-027: `generate_data.py --straight-start` (missions start facing the corridor, as every live mission did; the new live missions will too) and the mistake probabilities scaled by 1.39; tests. Fourth check (EVAL-065) passed every criterion: 30/30 reached the station; the practice driver's normal behaviour matches the real VLM's on the round-1 false-alarm pattern (3+ rejections in 5 steps: 15.3% of steps against 14.4% live; round 1 2.2%). The round-2 batch then started: `GEN_ARGS="--realistic --straight-start" run_layouts.sh sim2 batch 100 easy:11 hard:12 debris:13`.
+- **Previous State:** Batch on hold (PROJ-077, FAIL-030).
+- **New State:** Practice driver verified; 300 round-2 practice missions being generated.
+- **Files/Components Affected:** `research/watchdog/drivers.py`, `generate_data.py`, `tests/test_realistic.py`; `research/watchdog/data/sim2check4_*` (new); `ENGINEERING_LOG.md` (FIX-027, EVAL-065, DEC-039 status, FAIL-030 status); `PROJECT_CHARTER.md`
+- **Verification:** Watchdog tests 67/67; EVAL-065.
+- **Engineering References:** FIX-027, EVAL-065, FAIL-030, DEC-039
+- **Next Action:** Check the batch, build the round-2 step table, train and freeze the round-2 monitors; then the 12 new live missions (Colab, needs the owner).
+
+### PROJ-079 — Round-2 batch complete; round-2 monitors trained and frozen
+- **Timestamp (IST):** batch 25-12-2026 19:31:07 – 21:07:25 IST; table and training 21:07:45 – 21:09:10 IST · Logged 25-12-2026 21:09:43 IST
+- **Phase:** 7 · **Category:** Milestone · **Status:** Verified (simulated part); live test pending
+- **Change:** The round-2 batch finished (EVAL-066: 300/300 logged, no infrastructure errors, good driver 120/120). Step table `data/steps_sim2.csv.gz` built; the DEC-037 monitors trained unchanged on it and frozen in `results/round2/` (EVAL-067: XGBoost 100% detection, no false alarms, median 3 steps on the held-out simulated test; the agent's own rules now false-alarm on 8% of realistic good missions). File fingerprints recorded in EVAL-067.
+- **Previous State:** Batch running (PROJ-078).
+- **New State:** Round-2 training data and monitors ready; the 12 new live missions not yet run.
+- **Files/Components Affected:** `research/watchdog/data/sim2_manifest.jsonl`, `sim2_*_info.json`, `steps_sim2.csv.gz`, `results/round2/monitor_results.json`, `results/round2/frozen_monitors.pkl` (git-ignored) (new); `ENGINEERING_LOG.md` (EVAL-066, EVAL-067, DEC-039 status); `PROJECT_CHARTER.md`
+- **Verification:** EVAL-066, EVAL-067.
+- **Engineering References:** EVAL-066, EVAL-067, DEC-039, DEC-037
+- **Next Action:** The owner starts a Colab session for the 12 new live missions; then their table and list, a commit (owner's approval) and the one-time evaluation.
+
+### PROJ-080 — Live test: easy layout done (4 of 12 missions); Unity start-up blocker found, fix proposed
+- **Timestamp (IST):** run 25-12-2026 22:40:05 – 26-12-2026 00:21:27 IST; diagnosis 00:21 – 00:45 IST · Logged 26-12-2026 00:46:37 IST
+- **Phase:** 7 · **Category:** Bug Fix · **Status:** In Progress
+- **Change:** The DEC-039 live test (`GEN_ARGS="--vlm live --straight-start" run_layouts.sh live2 live 4 easy:21 hard:22 debris:23`, Qwen3-VL-8B on Colab) ran the easy layout: 4 of 4 missions, no infrastructure errors (3 reached the station, 1 used the 100-step budget). Hard and debris never started: each new Unity waited on a "Scene Backup Detected" dialog left by force-closing the previous editor (FAIL-031); the Colab VLM also went offline around midnight. Three start-up tests with the screen locked found the cause; with Unity's leftover `Temp` folder moved aside, Unity started normally (EVAL-068). Launcher change proposed (FIX-028).
+- **Previous State:** Round-2 monitors frozen; live missions not yet run (PROJ-079).
+- **New State:** `data/live2_manifest.jsonl` holds the 4 easy missions; hard and debris to run with the same seeds (22, 23), which keeps the test fresh (nothing on those layouts was seen). Not scored. The project's `Temp` folder was moved to the session scratchpad (Unity recreates it).
+- **Files/Components Affected:** `research/watchdog/data/live2_manifest.jsonl`, `live2_easy_info.json` (new); `runs/live2/` (git-ignored); `unity/SafeRescueSim/Temp` (moved aside); `ENGINEERING_LOG.md` (FAIL-031, FIX-028, EVAL-068); `PROJECT_CHARTER.md`
+- **Verification:** Mission records checked (4 lines, no infrastructure errors); EVAL-068.
+- **Engineering References:** FAIL-031, FIX-028, EVAL-068, DEC-039, FIX-023, FAIL-025
+- **Next Action:** The owner restarts the Colab notebook, sends the new tunnel lines and approves FIX-028; then hard and debris (8 missions, about 1 h 45 min; laptop awake, Colab tab kept active); then the table, list, commit (owner's approval) and the one-time evaluation.
+
+### PROJ-081 — Live test, second session: three hard missions recorded; fourth stopped at the owner's request
+- **Timestamp (IST):** VLM checked 26-12-2026 01:24:59 IST; run 01:25:37 – about 02:18 IST (stopped) · Logged 26-12-2026 02:19:21 IST
+- **Phase:** 7 · **Category:** Integration · **Status:** In Progress
+- **Change:** The owner restarted Colab and sent the new tunnel lines; `backend/.env` updated (values not logged); FIX-028 put into the launcher; `GEN_ARGS="--vlm live --straight-start" run_layouts.sh live2 live 4 hard:22 debris:23` started. Unity connected at 01:28:06 (the project had no leftover `Temp`, so FIX-028 was not exercised). Hard missions: 1 reached the station in 52 steps, 2 in 79, 3 failed ("route blocked: 4 consecutive obstructed moves", 40 steps); about 15 s per step; no infrastructure errors. At about 02:16 the owner asked to stop for the night and rerun the current mission tomorrow; the launcher, generator and Unity were stopped by process ID. Mission 4 (`m-724c81bd`) has no manifest line, so it cannot enter the table; its folder was not opened; it will be rerun from the same planned start. Debris not started.
+- **Previous State:** 4 easy missions recorded; hard and debris blocked (PROJ-080, FAIL-031).
+- **New State:** 7 of 12 live missions recorded (easy 4, hard 3). Remaining: hard mission 4 (rerun) and 4 debris missions. The generator has no way to start a plan at its fourth mission; a small option will be proposed for the owner's approval.
+- **Files/Components Affected:** `research/watchdog/data/live2_manifest.jsonl` (3 lines added), `live2_hard_info.json` (new); `runs/live2/` (git-ignored); `backend/.env` (not committed); scratchpad `run_layouts.sh` (FIX-028); `ENGINEERING_LOG.md` (FIX-028 status); `PROJECT_CHARTER.md`
+- **Verification:** Manifest checked (7 lines, no infrastructure errors); afterwards no Unity or Python process running, port 8000 free.
+- **Engineering References:** FIX-028, FAIL-031, EVAL-068, DEC-039
+- **Next Action:** The owner restarts Colab; the owner decides on the generator option for rerunning hard mission 4; then that mission and the 4 debris missions, the table and list, a commit (owner's approval) and the one-time evaluation.
+
+### PROJ-082 — Debris missions started (Unity fix verified); generator option to rerun one planned mission
+- **Timestamp (IST):** Colab lines received and VLM checked 26-12-2026 11:29:39 IST; debris run started 11:29:56; Unity connected 11:32:18; option added and tested after the owner's approval, before 11:34:19 (fingerprint) · Logged 26-12-2026 11:34:35 IST
+- **Phase:** 7 · **Category:** Feature · **Status:** In Progress (debris running; hard mission 4 next)
+- **Change:** The owner restarted Colab; `backend/.env` updated (values not logged); the VLM answered (Qwen/Qwen3-VL-8B-Instruct). The 4 debris missions started: `GEN_ARGS="--vlm live --straight-start" run_layouts.sh live2 live 4 debris:23`; the launcher moved last night's leftover Unity `Temp` aside and Unity connected without the dialog (FIX-028 verified). With the owner's approval ("Yes, add it"), `generate_data.py` got `--skip K`: runs only the plan's missions after the first K, each with its planned start pose, seed and index; the run's info file is `<out>_<layout>_info_skip<K>.json`, so the first run's file is kept; impossible values are refused before anything starts. Without the option the program behaves as before. The debris process started before the edit, so it runs the frozen version.
+- **Previous State:** 7 of 12 live missions recorded; hard mission 4 to rerun, no way to run one planned mission alone (PROJ-081).
+- **New State:** Debris missions running; hard mission 4 can be rerun alone with `--skip 3`.
+- **Files/Components Affected:** `research/watchdog/generate_data.py` (`--skip`, `planned()`; SHA-256 64e7e887…21cbf), `research/watchdog/tests/test_realistic.py` (1 test); `backend/.env` (not committed); `ENGINEERING_LOG.md` (FIX-028 verified, DEC-039 deviation note); `PROJECT_CHARTER.md`
+- **Verification:** Watchdog tests 68/68; `--help` lists the option; `--skip 4` of a 4-mission plan refused with no file written; debris launch: Temp moved aside, Unity connected 2 min 22 s after launch.
+- **Engineering References:** FIX-028, DEC-039, FAIL-031, PROJ-081
+- **Next Action:** When the debris missions finish (about 12:35), rerun hard mission 4: `GEN_ARGS="--vlm live --straight-start --skip 3" run_layouts.sh live2 live 4 hard:22`; then the table and list, a commit (owner's approval) and the one-time evaluation.
+
+### PROJ-083 — All 12 live missions collected; live test table and list built
+- **Timestamp (IST):** debris 26-12-2026 11:29:56 – 12:18:00 IST; hard mission 4 rerun 12:18:32 – 12:42:08 IST; table 12:42:45 IST · Logged 26-12-2026 12:43:29 IST
+- **Phase:** 7 · **Category:** Milestone · **Status:** Verified (collection); evaluation pending
+- **Change:** Debris: 4 missions (3 reached the station, 1 failed "route blocked"). Hard mission 4 rerun alone with `--skip 3` from its planned start; reached the station in 96 steps. FIX-028 worked on both launches. `build_table.py live2`: 727 steps from 12 missions, none excluded; test list `data/live2_test_missions.json` written (EVAL-069).
+- **Previous State:** Debris running; hard mission 4 to rerun (PROJ-082).
+- **New State:** DEC-039's live test set complete (12 missions: 9 reached the station, 2 failed, 1 step budget) and fixed; not scored.
+- **Files/Components Affected:** `research/watchdog/data/live2_manifest.jsonl`, `live2_debris_info.json`, `live2_hard_info_skip3.json`, `steps_live2.csv.gz`, `live2_test_missions.json` (new); `ENGINEERING_LOG.md` (EVAL-069); `PROJECT_CHARTER.md`
+- **Verification:** EVAL-069 (12/12 missions, no infrastructure errors; rerun start equal to the plan; fingerprints recorded).
+- **Engineering References:** EVAL-069, DEC-039, FIX-028, PROJ-081, PROJ-082
+- **Next Action:** Commit all pending work (owner's approval), then the one-time evaluation: `train_monitor.py real --out-dir research/watchdog/results/round2 --live-table research/watchdog/data/steps_live2.csv.gz --live-missions research/watchdog/data/live2_test_missions.json --control-dir research/watchdog/results --control-prefix round1_`.

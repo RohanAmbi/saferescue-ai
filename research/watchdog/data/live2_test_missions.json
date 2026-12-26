@@ -1,0 +1,20 @@
+{
+  "created": "26-12-2026 12:42:45 IST",
+  "design": "DEC-039",
+  "rule": "every mission of the run counts, except infrastructure failures before step 5",
+  "main": [
+    "m-057620d9",
+    "m-29179104",
+    "m-2c76df6b",
+    "m-3b4f668b",
+    "m-4a36d5f6",
+    "m-4c549f1d",
+    "m-88b9d696",
+    "m-c569334b",
+    "m-cd5295fb",
+    "m-d77df155",
+    "m-f194a814",
+    "m-f59fb3b7"
+  ],
+  "excluded": []
+}

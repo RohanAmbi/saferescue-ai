@@ -215,13 +215,18 @@ def write(df: pd.DataFrame, path: Path) -> None:
     df.to_csv(path, index=False, compression={"method": "gzip", "mtime": 0})   # mtime 0: same data, same bytes
 
 
+LIVE_MIN_STEPS = 5   # DEC-039: live missions count unless an infrastructure failure ended them before this step
+
+
 def build_sim(name: str) -> tuple[pd.DataFrame, list[str]]:
-    """Rows of every simulated mission in data/<name>_manifest.jsonl (logs in runs/<name>/); also the skipped ids."""
+    """Rows of every mission in data/<name>_manifest.jsonl (logs in runs/<name>/), and the ids left out. Scripted runs
+    leave out every infrastructure failure; real-VLM runs (generator --vlm live) only those before LIVE_MIN_STEPS."""
     rows, skipped = [], []
     for line in (DATA / f"{name}_manifest.jsonl").read_text(encoding="utf-8").splitlines():
         m = json.loads(line)
         log = ROOT / "runs" / name / m["mission_id"] / "steps.jsonl"
-        if m.get("infra_error") or not log.exists():
+        live = m.get("vlm") == "live"
+        if not log.exists() or (m.get("infra_error") and (not live or (m.get("steps") or 0) < LIVE_MIN_STEPS)):
             skipped.append(m["mission_id"])
             continue
         rows += mission_rows(log, {"mission": m["mission_id"], "source": name, "layout": m["layout"],
@@ -269,6 +274,14 @@ def main(argv: list[str] | None = None) -> None:
         df, skipped = build_sim(args.source)
         write(df, out)
         print(f"{len(df)} rows from {df['mission'].nunique()} missions -> {out}; skipped {skipped or 'none'}")
+        if (df["driver"] == "live").all() and len(df):     # a real-VLM run: write its fixed test-mission list
+            stamp = datetime.now(IST).strftime("%d-%m-%Y %H:%M:%S IST")
+            listing = DATA / f"{args.source}_test_missions.json"
+            listing.write_text(json.dumps(
+                {"created": stamp, "design": "DEC-039",
+                 "rule": f"every mission of the run counts, except infrastructure failures before step {LIVE_MIN_STEPS}",
+                 "main": sorted(df["mission"].unique().tolist()), "excluded": skipped}, indent=2), encoding="utf-8")
+            print(f"test missions -> {listing}")
 
 
 if __name__ == "__main__":

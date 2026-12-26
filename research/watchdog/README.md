@@ -97,8 +97,59 @@ The one mission every monitor missed was a bumper whose fault began two steps be
 Simulated faults are easy to see, so these numbers are optimistic; the learned monitors' gain here is speed. XGBoost's
 alarms rest mostly on the agent's own reactions (rejections in the last 5 steps, recoveries) and on steps without
 progress. Two inputs tell the scripted drivers apart rather than trouble (faulty missions always run to the step
-limit; the bumper always drives 1.5 m), so a variant without them was trained too: it does as well. The live test on
-the 9 nav-v8 missions is pending.
+limit; the bumper always drives 1.5 m), so a variant without them was trained too: it does as well.
+
+**Live test, run once** (EVAL-061; label rule and mission list committed beforehand in `1ce4bca`). 9 nav-v8 live
+missions, 4 with a trouble episode and 5 without:
+
+| Monitor | Troubled missions detected (of 4) | Clean missions with a false alarm (of 5) |
+|---|---|---|
+| R0: the agent's own rules | 2 | 0 |
+| R1: two thresholds | 2 | 4 |
+| Logistic regression | 2 | 4 |
+| XGBoost | 3 | 4 |
+| Isolation Forest | 2 | 1 |
+
+The learned monitors did not carry over to real missions (FAIL-027). The real VLM is corrected by the agent's rules
+about 13 times as often as the scripted good driver, even in missions that go well (0.22 rejections per step against
+0.017), so thresholds set on simulated good missions are too low. The scores still rank trouble steps above normal ones
+(step-level ROC-AUC 0.92 for XGBoost and the Isolation Forest); it is the alarm thresholds that fail. Lesson: simulated
+"normal" behaviour must match the real system's normal behaviour, including how often it gets corrected.
+
+## Round 2 (DEC-039): normal behaviour like the real VLM's
+
+`measure_live.py` measures how the agent corrects the real VLM in the 9 nav-v8 live missions (normal steps only) and
+writes `data/live_calibration.json`. In the corridor the VLM's first proposal is rejected in 31% of steps (the round-1
+good driver: 1.7%), mostly early turns toward Room B; a rejection is followed by another 62% of the time. The drivers'
+realistic mode (`--realistic`) uses these rates: in the corridor the good behaviour sometimes makes such a turn first,
+leaves centring to the agent's centre-keeping rule, and moves and turns by the VLM's usual amounts (1.0 / 0.25 / 0.5 m;
+30, 45, 60 or 90°). Faulty drivers behave the same way before their fault starts. With the mode off, the drivers
+reproduce round 1 exactly (a test replays 202 logged round-1 decisions).
+
+Steps: a check (10 good missions per layout; pass: at least 9 of 10 reach the station and the corridor rejection
+rates fall in the live range), a new 300-mission batch, the DEC-037 monitors retrained unchanged, then a one-time test
+on 12 new live missions with seeded start poses (`generate_data.py --plan live --vlm live`), scored together with the
+round-1 monitors as a control.
+
+```
+python -P -E research/watchdog/measure_live.py                       # data/live_calibration.json
+python -P -E research/watchdog/measure_live.py --check sim2check     # the check against DEC-039's criteria
+python -P -E research/watchdog/build_table.py sim2                   # data/steps_sim2.csv.gz
+python -P -E research/watchdog/build_table.py live2                  # data/steps_live2.csv.gz, data/live2_test_missions.json
+```
+
+The check took four runs (EVAL-062 – EVAL-065): the lobby line-up had to keep exact turns (FIX-025), every mistake had to
+be one lane-keeping rejects (FIX-026), and missions had to start facing the corridor, as the live missions did, with the
+mistake rate scaled for the driver's fewer chances to err (FIX-027). The passing driver matches the real VLM on the
+pattern behind round 1's false alarms: 3 or more rejections in the last 5 steps in 15.3% of normal steps (live 14.4%;
+round 1 2.2%).
+
+**Round 2 on simulated missions** (EVAL-066, EVAL-067; 300 new missions, the DEC-037 monitors unchanged). Held-out test:
+XGBoost caught 36 of 36 troubled missions with no false alarms, a median 3 steps after onset; logistic regression 35,
+no false alarms, 4 steps; the Isolation Forest 35, one false alarm, 11 steps; the two-threshold rule 31, one false alarm;
+the agent's own rules 35 but with false alarms in 2 of 24 good missions. With realistic normal behaviour, rejection
+counts alone stop meaning trouble; XGBoost now relies most on recoveries and steps without progress. The live test on
+12 new missions is next.
 
 ## Files
 
@@ -107,5 +158,7 @@ the 9 nav-v8 missions is pending.
 - `labels.py`: the label rule and the route geometry.
 - `build_table.py`: mission logs to step table.
 - `train_monitor.py`: the monitors, the training protocol and the tests on simulated and live missions.
+- `measure_live.py`: how the agent corrects the real VLM (round 2's calibration) and the check against it.
 - `tests/`: the prompt reader (on prompts from the agent's own prompt builder), every feature and the label rule on
-  hand-made logs (`loglines.py`), and the alarm logic.
+  hand-made logs (`loglines.py`), the alarm logic, and the realistic mode (`test_realistic.py`, with a replay of
+  round-1 decisions made by `make_replay_fixture.py`).

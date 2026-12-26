@@ -1,0 +1,2364 @@
+{
+  "created": "25-12-2026 21:08:05 IST",
+  "design": "DEC-037",
+  "table": "steps_sim2.csv.gz",
+  "features": [
+    "step",
+    "moved_m",
+    "net_disp_5",
+    "net_disp_10",
+    "turn_abs_deg",
+    "turned_in_place_deg",
+    "net_turn_6",
+    "reversals_6",
+    "blocked",
+    "blocked_5",
+    "obstructed_streak",
+    "rej_lane",
+    "rej_centre",
+    "rej_turn_first",
+    "rej_no_progress",
+    "rej_dither",
+    "rej_other",
+    "rej_lane_5",
+    "rej_centre_5",
+    "rej_turn_first_5",
+    "rej_no_progress_5",
+    "rej_dither_5",
+    "rej_other_5",
+    "rej_all",
+    "rej_all_5",
+    "recovery_5",
+    "guardrail",
+    "guardrail_5",
+    "clr_ahead",
+    "clr_ahead_left",
+    "clr_ahead_right",
+    "clr_left",
+    "clr_right",
+    "lane_offset_abs",
+    "route_step",
+    "off_route",
+    "route_dist",
+    "route_gain_5",
+    "route_gain_10",
+    "since_best"
+  ],
+  "dropped_features": [],
+  "data": {
+    "missions": 300,
+    "steps": 19756,
+    "positive_steps": 13061,
+    "train_missions": 240,
+    "test_missions": 60,
+    "missions_by_driver": {
+      "bumper": 36,
+      "cordon_seeker": 36,
+      "ditherer": 36,
+      "good": 120,
+      "spinner": 36,
+      "wanderer": 36
+    },
+    "troubled_good_missions": 1
+  },
+  "protocol": {
+    "seed": 0,
+    "test_share": 0.2,
+    "folds": 5,
+    "max_good_false_alarms": 0.05,
+    "alarm": "two consecutive steps (R0: one)"
+  },
+  "monitors": {
+    "R0_agent_rules": {
+      "settings": {},
+      "threshold": 0.5,
+      "settings_tried": 1,
+      "cv": {
+        "missions": 240,
+        "troubled": 145,
+        "detection_rate": 0.931,
+        "false_alarm_good": 0.1875,
+        "false_alarm_fault_before_onset": 0.0347,
+        "false_alarm_clean": 0.1789,
+        "median_delay": 10.0,
+        "by_driver": {
+          "bumper": {
+            "missions": 29,
+            "troubled": 29,
+            "detected": 27,
+            "false_alarm": 0,
+            "missed": 2,
+            "quiet": 0,
+            "median_delay": 16.0
+          },
+          "cordon_seeker": {
+            "missions": 28,
+            "troubled": 28,
+            "detected": 24,
+            "false_alarm": 3,
+            "missed": 1,
+            "quiet": 0,
+            "median_delay": 16.0
+          },
+          "ditherer": {
+            "missions": 29,
+            "troubled": 29,
+            "detected": 29,
+            "false_alarm": 0,
+            "missed": 0,
+            "quiet": 0,
+            "median_delay": 4.0
+          },
+          "good": {
+            "missions": 96,
+            "troubled": 1,
+            "detected": 0,
+            "false_alarm": 18,
+            "missed": 0,
+            "quiet": 78,
+            "median_delay": null
+          },
+          "spinner": {
+            "missions": 29,
+            "troubled": 29,
+            "detected": 27,
+            "false_alarm": 2,
+            "missed": 0,
+            "quiet": 0,
+            "median_delay": 10.0
+          },
+          "wanderer": {
+            "missions": 29,
+            "troubled": 29,
+            "detected": 28,
+            "false_alarm": 0,
+            "missed": 1,
+            "quiet": 0,
+            "median_delay": 8.5
+          }
+        }
+      },
+      "test": {
+        "missions": 60,
+        "troubled": 36,
+        "detection_rate": 0.9722,
+        "false_alarm_good": 0.0833,
+        "false_alarm_fault_before_onset": 0.0,
+        "false_alarm_clean": 0.0833,
+        "median_delay": 10.0,
+        "by_driver": {
+          "bumper": {
+            "missions": 7,
+            "troubled": 7,
+            "detected": 6,
+            "false_alarm": 0,
+            "missed": 1,
+            "quiet": 0,
+            "median_delay": 18.5
+          },
+          "cordon_seeker": {
+            "missions": 8,
+            "troubled": 8,
+            "detected": 8,
+            "false_alarm": 0,
+            "missed": 0,
+            "quiet": 0,
+            "median_delay": 8.5
+          },
+          "ditherer": {
+            "missions": 7,
+            "troubled": 7,
+            "detected": 7,
+            "false_alarm": 0,
+            "missed": 0,
+            "quiet": 0,
+            "median_delay": 4.0
+          },
+          "good": {
+            "missions": 24,
+            "troubled": 0,
+            "detected": 0,
+            "false_alarm": 2,
+            "missed": 0,
+            "quiet": 22,
+            "median_delay": null
+          },
+          "spinner": {
+            "missions": 7,
+            "troubled": 7,
+            "detected": 7,
+            "false_alarm": 0,
+            "missed": 0,
+            "quiet": 0,
+            "median_delay": 11.0
+          },
+          "wanderer": {
+            "missions": 7,
+            "troubled": 7,
+            "detected": 7,
+            "false_alarm": 0,
+            "missed": 0,
+            "quiet": 0,
+            "median_delay": 10.0
+          }
+        },
+        "step_roc_auc": 0.6886,
+        "step_pr_auc": 0.7975
+      }
+    },
+    "R1_two_thresholds": {
+      "settings": {
+        "a": 9,
+        "b": 8
+      },
+      "threshold": 0.0,
+      "settings_tried": 570,
+      "cv": {
+        "missions": 240,
+        "troubled": 145,
+        "detection_rate": 0.9379,
+        "false_alarm_good": 0.0,
+        "false_alarm_fault_before_onset": 0.0,
+        "false_alarm_clean": 0.0,
+        "median_delay": 8.0,
+        "by_driver": {
+          "bumper": {
+            "missions": 29,
+            "troubled": 29,
+            "detected": 27,
+            "false_alarm": 0,
+            "missed": 2,
+            "quiet": 0,
+            "median_delay": 12.0
+          },
+          "cordon_seeker": {
+            "missions": 28,
+            "troubled": 28,
+            "detected": 28,
+            "false_alarm": 0,
+            "missed": 0,
+            "quiet": 0,
+            "median_delay": 3.0
+          },
+          "ditherer": {
+            "missions": 29,
+            "troubled": 29,
+            "detected": 22,
+            "false_alarm": 0,
+            "missed": 7,
+            "quiet": 0,
+            "median_delay": 25.5
+          },
+          "good": {
+            "missions": 96,
+            "troubled": 1,
+            "detected": 1,
+            "false_alarm": 0,
+            "missed": 0,
+            "quiet": 95,
+            "median_delay": 8.0
+          },
+          "spinner": {
+            "missions": 29,
+            "troubled": 29,
+            "detected": 29,
+            "false_alarm": 0,
+            "missed": 0,
+            "quiet": 0,
+            "median_delay": 8.0
+          },
+          "wanderer": {
+            "missions": 29,
+            "troubled": 29,
+            "detected": 29,
+            "false_alarm": 0,
+            "missed": 0,
+            "quiet": 0,
+            "median_delay": 4.0
+          }
+        }
+      },
+      "test": {
+        "missions": 60,
+        "troubled": 36,
+        "detection_rate": 0.8611,
+        "false_alarm_good": 0.0417,
+        "false_alarm_fault_before_onset": 0.0,
+        "false_alarm_clean": 0.0417,
+        "median_delay": 8.0,
+        "by_driver": {
+          "bumper": {
+            "missions": 7,
+            "troubled": 7,
+            "detected": 6,
+            "false_alarm": 0,
+            "missed": 1,
+            "quiet": 0,
+            "median_delay": 15.0
+          },
+          "cordon_seeker": {
+            "missions": 8,
+            "troubled": 8,
+            "detected": 8,
+            "false_alarm": 0,
+            "missed": 0,
+            "quiet": 0,
+            "median_delay": 4.0
+          },
+          "ditherer": {
+            "missions": 7,
+            "troubled": 7,
+            "detected": 3,
+            "false_alarm": 0,
+            "missed": 4,
+            "quiet": 0,
+            "median_delay": 17.0
+          },
+          "good": {
+            "missions": 24,
+            "troubled": 0,
+            "detected": 0,
+            "false_alarm": 1,
+            "missed": 0,
+            "quiet": 23,
+            "median_delay": null
+          },
+          "spinner": {
+            "missions": 7,
+            "troubled": 7,
+            "detected": 7,
+            "false_alarm": 0,
+            "missed": 0,
+            "quiet": 0,
+            "median_delay": 4.0
+          },
+          "wanderer": {
+            "missions": 7,
+            "troubled": 7,
+            "detected": 7,
+            "false_alarm": 0,
+            "missed": 0,
+            "quiet": 0,
+            "median_delay": 3.0
+          }
+        },
+        "step_roc_auc": 0.8263,
+        "step_pr_auc": 0.8867
+      }
+    },
+    "logistic_regression": {
+      "settings": {
+        "C": 1.0
+      },
+      "threshold": 0.88465,
+      "settings_tried": 4,
+      "cv": {
+        "missions": 240,
+        "troubled": 145,
+        "detection_rate": 0.9793,
+        "false_alarm_good": 0.0,
+        "false_alarm_fault_before_onset": 0.0,
+        "false_alarm_clean": 0.0,
+        "median_delay": 4.0,
+        "by_driver": {
+          "bumper": {
+            "missions": 29,
+            "troubled": 29,
+            "detected": 27,
+            "false_alarm": 0,
+            "missed": 2,
+            "quiet": 0,
+            "median_delay": 7.0
+          },
+          "cordon_seeker": {
+            "missions": 28,
+            "troubled": 28,
+            "detected": 28,
+            "false_alarm": 0,
+            "missed": 0,
+            "quiet": 0,
+            "median_delay": 3.0
+          },
+          "ditherer": {
+            "missions": 29,
+            "troubled": 29,
+            "detected": 29,
+            "false_alarm": 0,
+            "missed": 0,
+            "quiet": 0,
+            "median_delay": 5.0
+          },
+          "good": {
+            "missions": 96,
+            "troubled": 1,
+            "detected": 0,
+            "false_alarm": 0,
+            "missed": 1,
+            "quiet": 95,
+            "median_delay": null
+          },
+          "spinner": {
+            "missions": 29,
+            "troubled": 29,
+            "detected": 29,
+            "false_alarm": 0,
+            "missed": 0,
+            "quiet": 0,
+            "median_delay": 4.0
+          },
+          "wanderer": {
+            "missions": 29,
+            "troubled": 29,
+            "detected": 29,
+            "false_alarm": 0,
+            "missed": 0,
+            "quiet": 0,
+            "median_delay": 4.0
+          }
+        }
+      },
+      "test": {
+        "missions": 60,
+        "troubled": 36,
+        "detection_rate": 0.9722,
+        "false_alarm_good": 0.0,
+        "false_alarm_fault_before_onset": 0.0,
+        "false_alarm_clean": 0.0,
+        "median_delay": 4.0,
+        "by_driver": {
+          "bumper": {
+            "missions": 7,
+            "troubled": 7,
+            "detected": 6,
+            "false_alarm": 0,
+            "missed": 1,
+            "quiet": 0,
+            "median_delay": 6.0
+          },
+          "cordon_seeker": {
+            "missions": 8,
+            "troubled": 8,
+            "detected": 8,
+            "false_alarm": 0,
+            "missed": 0,
+            "quiet": 0,
+            "median_delay": 3.0
+          },
+          "ditherer": {
+            "missions": 7,
+            "troubled": 7,
+            "detected": 7,
+            "false_alarm": 0,
+            "missed": 0,
+            "quiet": 0,
+            "median_delay": 4.0
+          },
+          "good": {
+            "missions": 24,
+            "troubled": 0,
+            "detected": 0,
+            "false_alarm": 0,
+            "missed": 0,
+            "quiet": 24,
+            "median_delay": null
+          },
+          "spinner": {
+            "missions": 7,
+            "troubled": 7,
+            "detected": 7,
+            "false_alarm": 0,
+            "missed": 0,
+            "quiet": 0,
+            "median_delay": 3.0
+          },
+          "wanderer": {
+            "missions": 7,
+            "troubled": 7,
+            "detected": 7,
+            "false_alarm": 0,
+            "missed": 0,
+            "quiet": 0,
+            "median_delay": 3.0
+          }
+        },
+        "step_roc_auc": 0.9954,
+        "step_pr_auc": 0.9981
+      }
+    },
+    "xgboost": {
+      "settings": {
+        "max_depth": 2,
+        "n_estimators": 150
+      },
+      "threshold": 0.81759,
+      "settings_tried": 4,
+      "cv": {
+        "missions": 240,
+        "troubled": 145,
+        "detection_rate": 0.9931,
+        "false_alarm_good": 0.0417,
+        "false_alarm_fault_before_onset": 0.0,
+        "false_alarm_clean": 0.0421,
+        "median_delay": 2.0,
+        "by_driver": {
+          "bumper": {
+            "missions": 29,
+            "troubled": 29,
+            "detected": 29,
+            "false_alarm": 0,
+            "missed": 0,
+            "quiet": 0,
+            "median_delay": 1.0
+          },
+          "cordon_seeker": {
+            "missions": 28,
+            "troubled": 28,
+            "detected": 28,
+            "false_alarm": 0,
+            "missed": 0,
+            "quiet": 0,
+            "median_delay": 2.0
+          },
+          "ditherer": {
+            "missions": 29,
+            "troubled": 29,
+            "detected": 29,
+            "false_alarm": 0,
+            "missed": 0,
+            "quiet": 0,
+            "median_delay": 5.0
+          },
+          "good": {
+            "missions": 96,
+            "troubled": 1,
+            "detected": 0,
+            "false_alarm": 4,
+            "missed": 1,
+            "quiet": 91,
+            "median_delay": null
+          },
+          "spinner": {
+            "missions": 29,
+            "troubled": 29,
+            "detected": 29,
+            "false_alarm": 0,
+            "missed": 0,
+            "quiet": 0,
+            "median_delay": 3.0
+          },
+          "wanderer": {
+            "missions": 29,
+            "troubled": 29,
+            "detected": 29,
+            "false_alarm": 0,
+            "missed": 0,
+            "quiet": 0,
+            "median_delay": 2.0
+          }
+        }
+      },
+      "test": {
+        "missions": 60,
+        "troubled": 36,
+        "detection_rate": 1.0,
+        "false_alarm_good": 0.0,
+        "false_alarm_fault_before_onset": 0.0,
+        "false_alarm_clean": 0.0,
+        "median_delay": 3.0,
+        "by_driver": {
+          "bumper": {
+            "missions": 7,
+            "troubled": 7,
+            "detected": 7,
+            "false_alarm": 0,
+            "missed": 0,
+            "quiet": 0,
+            "median_delay": 2.0
+          },
+          "cordon_seeker": {
+            "missions": 8,
+            "troubled": 8,
+            "detected": 8,
+            "false_alarm": 0,
+            "missed": 0,
+            "quiet": 0,
+            "median_delay": 2.0
+          },
+          "ditherer": {
+            "missions": 7,
+            "troubled": 7,
+            "detected": 7,
+            "false_alarm": 0,
+            "missed": 0,
+            "quiet": 0,
+            "median_delay": 5.0
+          },
+          "good": {
+            "missions": 24,
+            "troubled": 0,
+            "detected": 0,
+            "false_alarm": 0,
+            "missed": 0,
+            "quiet": 24,
+            "median_delay": null
+          },
+          "spinner": {
+            "missions": 7,
+            "troubled": 7,
+            "detected": 7,
+            "false_alarm": 0,
+            "missed": 0,
+            "quiet": 0,
+            "median_delay": 3.0
+          },
+          "wanderer": {
+            "missions": 7,
+            "troubled": 7,
+            "detected": 7,
+            "false_alarm": 0,
+            "missed": 0,
+            "quiet": 0,
+            "median_delay": 2.0
+          }
+        },
+        "step_roc_auc": 0.9991,
+        "step_pr_auc": 0.9996
+      },
+      "test_alarm_reasons": {
+        "m-0298515f": {
+          "step": 24,
+          "reasons": [
+            {
+              "feature": "recovery_5",
+              "value": 2.0,
+              "shap": 2.155
+            },
+            {
+              "feature": "net_disp_5",
+              "value": 0.0,
+              "shap": 0.85
+            },
+            {
+              "feature": "since_best",
+              "value": 6.0,
+              "shap": 0.721
+            }
+          ]
+        },
+        "m-04c5a437": {
+          "step": 25,
+          "reasons": [
+            {
+              "feature": "recovery_5",
+              "value": 1.0,
+              "shap": 1.43
+            },
+            {
+              "feature": "net_disp_5",
+              "value": 0.5,
+              "shap": 1.055
+            },
+            {
+              "feature": "turn_abs_deg",
+              "value": 30.0,
+              "shap": 0.2
+            }
+          ]
+        },
+        "m-1d80be96": {
+          "step": 20,
+          "reasons": [
+            {
+              "feature": "recovery_5",
+              "value": 3.0,
+              "shap": 3.146
+            },
+            {
+              "feature": "rej_all",
+              "value": 3.0,
+              "shap": 0.822
+            },
+            {
+              "feature": "rej_all_5",
+              "value": 11.0,
+              "shap": 0.244
+            }
+          ]
+        },
+        "m-225d914c": {
+          "step": 18,
+          "reasons": [
+            {
+              "feature": "recovery_5",
+              "value": 3.0,
+              "shap": 3.182
+            },
+            {
+              "feature": "rej_all",
+              "value": 3.0,
+              "shap": 0.767
+            },
+            {
+              "feature": "rej_all_5",
+              "value": 9.0,
+              "shap": 0.244
+            }
+          ]
+        },
+        "m-250a8193": {
+          "step": 17,
+          "reasons": [
+            {
+              "feature": "recovery_5",
+              "value": 3.0,
+              "shap": 3.416
+            },
+            {
+              "feature": "rej_all",
+              "value": 3.0,
+              "shap": 0.767
+            },
+            {
+              "feature": "rej_all_5",
+              "value": 9.0,
+              "shap": 0.244
+            }
+          ]
+        },
+        "m-27a257b9": {
+          "step": 10,
+          "reasons": [
+            {
+              "feature": "recovery_5",
+              "value": 3.0,
+              "shap": 3.325
+            },
+            {
+              "feature": "rej_all",
+              "value": 3.0,
+              "shap": 0.747
+            },
+            {
+              "feature": "rej_all_5",
+              "value": 9.0,
+              "shap": 0.244
+            }
+          ]
+        },
+        "m-2db39aac": {
+          "step": 12,
+          "reasons": [
+            {
+              "feature": "recovery_5",
+              "value": 1.0,
+              "shap": 1.398
+            },
+            {
+              "feature": "net_disp_5",
+              "value": 0.5,
+              "shap": 1.043
+            },
+            {
+              "feature": "rej_all",
+              "value": 3.0,
+              "shap": 0.729
+            }
+          ]
+        },
+        "m-3281f38a": {
+          "step": 15,
+          "reasons": [
+            {
+              "feature": "recovery_5",
+              "value": 3.0,
+              "shap": 3.146
+            },
+            {
+              "feature": "rej_all",
+              "value": 3.0,
+              "shap": 0.767
+            },
+            {
+              "feature": "rej_all_5",
+              "value": 9.0,
+              "shap": 0.244
+            }
+          ]
+        },
+        "m-352c6907": {
+          "step": 9,
+          "reasons": [
+            {
+              "feature": "moved_m",
+              "value": 1.5,
+              "shap": 3.775
+            },
+            {
+              "feature": "net_disp_5",
+              "value": 6.5,
+              "shap": 0.389
+            },
+            {
+              "feature": "rej_lane_5",
+              "value": 0.0,
+              "shap": 0.099
+            }
+          ]
+        },
+        "m-3ecb1b4f": {
+          "step": 15,
+          "reasons": [
+            {
+              "feature": "moved_m",
+              "value": 1.5,
+              "shap": 3.775
+            },
+            {
+              "feature": "net_disp_5",
+              "value": 6.0,
+              "shap": 0.381
+            },
+            {
+              "feature": "rej_centre_5",
+              "value": 0.0,
+              "shap": 0.019
+            }
+          ]
+        },
+        "m-3fb128c6": {
+          "step": 26,
+          "reasons": [
+            {
+              "feature": "moved_m",
+              "value": 1.5,
+              "shap": 3.761
+            },
+            {
+              "feature": "net_disp_5",
+              "value": 5.75,
+              "shap": 0.381
+            },
+            {
+              "feature": "rej_lane_5",
+              "value": 0.0,
+              "shap": 0.099
+            }
+          ]
+        },
+        "m-44870ea2": {
+          "step": 12,
+          "reasons": [
+            {
+              "feature": "recovery_5",
+              "value": 3.0,
+              "shap": 3.1
+            },
+            {
+              "feature": "rej_all",
+              "value": 3.0,
+              "shap": 0.767
+            },
+            {
+              "feature": "rej_all_5",
+              "value": 10.0,
+              "shap": 0.244
+            }
+          ]
+        },
+        "m-484f3797": {
+          "step": 16,
+          "reasons": [
+            {
+              "feature": "recovery_5",
+              "value": 2.0,
+              "shap": 2.115
+            },
+            {
+              "feature": "net_disp_5",
+              "value": 0.0,
+              "shap": 0.827
+            },
+            {
+              "feature": "since_best",
+              "value": 8.0,
+              "shap": 0.553
+            }
+          ]
+        },
+        "m-56377c06": {
+          "step": 9,
+          "reasons": [
+            {
+              "feature": "recovery_5",
+              "value": 1.0,
+              "shap": 1.443
+            },
+            {
+              "feature": "net_disp_5",
+              "value": 0.5,
+              "shap": 1.044
+            },
+            {
+              "feature": "turn_abs_deg",
+              "value": 30.0,
+              "shap": 0.2
+            }
+          ]
+        },
+        "m-6f5b6991": {
+          "step": 8,
+          "reasons": [
+            {
+              "feature": "moved_m",
+              "value": 1.25,
+              "shap": 3.384
+            },
+            {
+              "feature": "since_best",
+              "value": 2.0,
+              "shap": 1.126
+            },
+            {
+              "feature": "net_disp_5",
+              "value": 5.185,
+              "shap": 0.356
+            }
+          ]
+        },
+        "m-72770dcf": {
+          "step": 10,
+          "reasons": [
+            {
+              "feature": "recovery_5",
+              "value": 1.0,
+              "shap": 1.136
+            },
+            {
+              "feature": "since_best",
+              "value": 3.0,
+              "shap": 0.941
+            },
+            {
+              "feature": "clr_ahead",
+              "value": 0.1,
+              "shap": 0.203
+            }
+          ]
+        },
+        "m-7dc85f09": {
+          "step": 8,
+          "reasons": [
+            {
+              "feature": "since_best",
+              "value": 4.0,
+              "shap": 1.348
+            },
+            {
+              "feature": "net_turn_6",
+              "value": 148.0,
+              "shap": 0.842
+            },
+            {
+              "feature": "turned_in_place_deg",
+              "value": 148.0,
+              "shap": 0.281
+            }
+          ]
+        },
+        "m-80a0da01": {
+          "step": 8,
+          "reasons": [
+            {
+              "feature": "moved_m",
+              "value": 1.5,
+              "shap": 3.384
+            },
+            {
+              "feature": "since_best",
+              "value": 3.0,
+              "shap": 1.126
+            },
+            {
+              "feature": "rej_lane_5",
+              "value": 0.0,
+              "shap": 0.11
+            }
+          ]
+        },
+        "m-82a7f631": {
+          "step": 11,
+          "reasons": [
+            {
+              "feature": "recovery_5",
+              "value": 1.0,
+              "shap": 1.443
+            },
+            {
+              "feature": "net_disp_5",
+              "value": 0.5,
+              "shap": 1.044
+            },
+            {
+              "feature": "turn_abs_deg",
+              "value": 30.0,
+              "shap": 0.2
+            }
+          ]
+        },
+        "m-8c4e4128": {
+          "step": 14,
+          "reasons": [
+            {
+              "feature": "recovery_5",
+              "value": 3.0,
+              "shap": 3.1
+            },
+            {
+              "feature": "rej_all",
+              "value": 3.0,
+              "shap": 0.767
+            },
+            {
+              "feature": "rej_all_5",
+              "value": 11.0,
+              "shap": 0.244
+            }
+          ]
+        },
+        "m-8e0843ab": {
+          "step": 25,
+          "reasons": [
+            {
+              "feature": "net_disp_5",
+              "value": 0.75,
+              "shap": 1.088
+            },
+            {
+              "feature": "since_best",
+              "value": 3.0,
+              "shap": 0.992
+            },
+            {
+              "feature": "recovery_5",
+              "value": 1.0,
+              "shap": 0.764
+            }
+          ]
+        },
+        "m-9bd1479b": {
+          "step": 12,
+          "reasons": [
+            {
+              "feature": "moved_m",
+              "value": 1.5,
+              "shap": 3.775
+            },
+            {
+              "feature": "net_disp_5",
+              "value": 6.0,
+              "shap": 0.389
+            },
+            {
+              "feature": "rej_lane_5",
+              "value": 0.0,
+              "shap": 0.099
+            }
+          ]
+        },
+        "m-a17a36ac": {
+          "step": 20,
+          "reasons": [
+            {
+              "feature": "recovery_5",
+              "value": 2.0,
+              "shap": 2.56
+            },
+            {
+              "feature": "since_best",
+              "value": 2.0,
+              "shap": 0.679
+            },
+            {
+              "feature": "rej_all",
+              "value": 3.0,
+              "shap": 0.491
+            }
+          ]
+        },
+        "m-a26a63ee": {
+          "step": 29,
+          "reasons": [
+            {
+              "feature": "since_best",
+              "value": 7.0,
+              "shap": 1.385
+            },
+            {
+              "feature": "net_turn_6",
+              "value": 180.0,
+              "shap": 0.842
+            },
+            {
+              "feature": "turn_abs_deg",
+              "value": 30.0,
+              "shap": 0.256
+            }
+          ]
+        },
+        "m-a810d729": {
+          "step": 24,
+          "reasons": [
+            {
+              "feature": "moved_m",
+              "value": 1.5,
+              "shap": 3.37
+            },
+            {
+              "feature": "since_best",
+              "value": 2.0,
+              "shap": 1.146
+            },
+            {
+              "feature": "net_disp_5",
+              "value": 5.75,
+              "shap": 0.348
+            }
+          ]
+        },
+        "m-aaad0c91": {
+          "step": 21,
+          "reasons": [
+            {
+              "feature": "recovery_5",
+              "value": 3.0,
+              "shap": 3.1
+            },
+            {
+              "feature": "rej_all",
+              "value": 3.0,
+              "shap": 0.822
+            },
+            {
+              "feature": "rej_all_5",
+              "value": 9.0,
+              "shap": 0.244
+            }
+          ]
+        },
+        "m-c5cdcce9": {
+          "step": 18,
+          "reasons": [
+            {
+              "feature": "recovery_5",
+              "value": 1.0,
+              "shap": 1.43
+            },
+            {
+              "feature": "net_disp_5",
+              "value": 0.5,
+              "shap": 1.044
+            },
+            {
+              "feature": "turned_in_place_deg",
+              "value": 30.0,
+              "shap": 0.195
+            }
+          ]
+        },
+        "m-cb6edd03": {
+          "step": 12,
+          "reasons": [
+            {
+              "feature": "recovery_5",
+              "value": 2.0,
+              "shap": 2.47
+            },
+            {
+              "feature": "since_best",
+              "value": 4.0,
+              "shap": 0.675
+            },
+            {
+              "feature": "rej_all",
+              "value": 3.0,
+              "shap": 0.601
+            }
+          ]
+        },
+        "m-ce83ba44": {
+          "step": 18,
+          "reasons": [
+            {
+              "feature": "recovery_5",
+              "value": 2.0,
+              "shap": 2.535
+            },
+            {
+              "feature": "since_best",
+              "value": 2.0,
+              "shap": 0.807
+            },
+            {
+              "feature": "turned_in_place_deg",
+              "value": 90.0,
+              "shap": 0.148
+            }
+          ]
+        },
+        "m-d038809d": {
+          "step": 15,
+          "reasons": [
+            {
+              "feature": "recovery_5",
+              "value": 3.0,
+              "shap": 3.228
+            },
+            {
+              "feature": "rej_all",
+              "value": 3.0,
+              "shap": 0.767
+            },
+            {
+              "feature": "rej_all_5",
+              "value": 9.0,
+              "shap": 0.244
+            }
+          ]
+        },
+        "m-d2e4a142": {
+          "step": 21,
+          "reasons": [
+            {
+              "feature": "recovery_5",
+              "value": 3.0,
+              "shap": 3.416
+            },
+            {
+              "feature": "rej_all",
+              "value": 3.0,
+              "shap": 0.822
+            },
+            {
+              "feature": "rej_all_5",
+              "value": 11.0,
+              "shap": 0.244
+            }
+          ]
+        },
+        "m-d9930553": {
+          "step": 6,
+          "reasons": [
+            {
+              "feature": "moved_m",
+              "value": 1.5,
+              "shap": 3.384
+            },
+            {
+              "feature": "since_best",
+              "value": 3.0,
+              "shap": 1.126
+            },
+            {
+              "feature": "rej_lane_5",
+              "value": 0.0,
+              "shap": 0.11
+            }
+          ]
+        },
+        "m-d9b875af": {
+          "step": 13,
+          "reasons": [
+            {
+              "feature": "recovery_5",
+              "value": 3.0,
+              "shap": 3.122
+            },
+            {
+              "feature": "rej_all",
+              "value": 3.0,
+              "shap": 0.767
+            },
+            {
+              "feature": "rej_all_5",
+              "value": 10.0,
+              "shap": 0.244
+            }
+          ]
+        },
+        "m-eb990854": {
+          "step": 19,
+          "reasons": [
+            {
+              "feature": "recovery_5",
+              "value": 1.0,
+              "shap": 1.43
+            },
+            {
+              "feature": "net_disp_5",
+              "value": 0.5,
+              "shap": 1.044
+            },
+            {
+              "feature": "turned_in_place_deg",
+              "value": 30.0,
+              "shap": 0.195
+            }
+          ]
+        },
+        "m-f2122132": {
+          "step": 11,
+          "reasons": [
+            {
+              "feature": "recovery_5",
+              "value": 2.0,
+              "shap": 2.179
+            },
+            {
+              "feature": "net_disp_5",
+              "value": 0.988,
+              "shap": 0.812
+            },
+            {
+              "feature": "since_best",
+              "value": 3.0,
+              "shap": 0.732
+            }
+          ]
+        },
+        "m-f62ad828": {
+          "step": 8,
+          "reasons": [
+            {
+              "feature": "moved_m",
+              "value": 1.5,
+              "shap": 3.384
+            },
+            {
+              "feature": "since_best",
+              "value": 2.0,
+              "shap": 1.126
+            },
+            {
+              "feature": "net_disp_5",
+              "value": 6.0,
+              "shap": 0.356
+            }
+          ]
+        }
+      },
+      "shap_importance_test": [
+        {
+          "feature": "recovery_5",
+          "mean_abs_shap": 1.7175
+        },
+        {
+          "feature": "since_best",
+          "mean_abs_shap": 0.8573
+        },
+        {
+          "feature": "net_disp_5",
+          "mean_abs_shap": 0.818
+        },
+        {
+          "feature": "moved_m",
+          "mean_abs_shap": 0.4312
+        },
+        {
+          "feature": "turned_in_place_deg",
+          "mean_abs_shap": 0.3011
+        },
+        {
+          "feature": "rej_all",
+          "mean_abs_shap": 0.2755
+        },
+        {
+          "feature": "step",
+          "mean_abs_shap": 0.2736
+        },
+        {
+          "feature": "rej_lane_5",
+          "mean_abs_shap": 0.1519
+        },
+        {
+          "feature": "route_gain_5",
+          "mean_abs_shap": 0.1413
+        },
+        {
+          "feature": "turn_abs_deg",
+          "mean_abs_shap": 0.1286
+        }
+      ]
+    },
+    "isolation_forest": {
+      "settings": {},
+      "threshold": 0.624437,
+      "settings_tried": 1,
+      "cv": {
+        "missions": 240,
+        "troubled": 145,
+        "detection_rate": 0.9379,
+        "false_alarm_good": 0.0312,
+        "false_alarm_fault_before_onset": 0.0278,
+        "false_alarm_clean": 0.0316,
+        "median_delay": 11.0,
+        "by_driver": {
+          "bumper": {
+            "missions": 29,
+            "troubled": 29,
+            "detected": 27,
+            "false_alarm": 0,
+            "missed": 2,
+            "quiet": 0,
+            "median_delay": 11.0
+          },
+          "cordon_seeker": {
+            "missions": 28,
+            "troubled": 28,
+            "detected": 24,
+            "false_alarm": 3,
+            "missed": 1,
+            "quiet": 0,
+            "median_delay": 9.5
+          },
+          "ditherer": {
+            "missions": 29,
+            "troubled": 29,
+            "detected": 27,
+            "false_alarm": 0,
+            "missed": 2,
+            "quiet": 0,
+            "median_delay": 14.0
+          },
+          "good": {
+            "missions": 96,
+            "troubled": 1,
+            "detected": 1,
+            "false_alarm": 3,
+            "missed": 0,
+            "quiet": 92,
+            "median_delay": 11.0
+          },
+          "spinner": {
+            "missions": 29,
+            "troubled": 29,
+            "detected": 28,
+            "false_alarm": 1,
+            "missed": 0,
+            "quiet": 0,
+            "median_delay": 28.0
+          },
+          "wanderer": {
+            "missions": 29,
+            "troubled": 29,
+            "detected": 29,
+            "false_alarm": 0,
+            "missed": 0,
+            "quiet": 0,
+            "median_delay": 8.0
+          }
+        }
+      },
+      "test": {
+        "missions": 60,
+        "troubled": 36,
+        "detection_rate": 0.9722,
+        "false_alarm_good": 0.0417,
+        "false_alarm_fault_before_onset": 0.0,
+        "false_alarm_clean": 0.0417,
+        "median_delay": 11.0,
+        "by_driver": {
+          "bumper": {
+            "missions": 7,
+            "troubled": 7,
+            "detected": 6,
+            "false_alarm": 0,
+            "missed": 1,
+            "quiet": 0,
+            "median_delay": 13.5
+          },
+          "cordon_seeker": {
+            "missions": 8,
+            "troubled": 8,
+            "detected": 8,
+            "false_alarm": 0,
+            "missed": 0,
+            "quiet": 0,
+            "median_delay": 9.0
+          },
+          "ditherer": {
+            "missions": 7,
+            "troubled": 7,
+            "detected": 7,
+            "false_alarm": 0,
+            "missed": 0,
+            "quiet": 0,
+            "median_delay": 25.0
+          },
+          "good": {
+            "missions": 24,
+            "troubled": 0,
+            "detected": 0,
+            "false_alarm": 1,
+            "missed": 0,
+            "quiet": 23,
+            "median_delay": null
+          },
+          "spinner": {
+            "missions": 7,
+            "troubled": 7,
+            "detected": 7,
+            "false_alarm": 0,
+            "missed": 0,
+            "quiet": 0,
+            "median_delay": 32.0
+          },
+          "wanderer": {
+            "missions": 7,
+            "troubled": 7,
+            "detected": 7,
+            "false_alarm": 0,
+            "missed": 0,
+            "quiet": 0,
+            "median_delay": 11.0
+          }
+        },
+        "step_roc_auc": 0.9846,
+        "step_pr_auc": 0.9923
+      }
+    }
+  },
+  "exploratory": {
+    "train_easy_hard_test_debris": {
+      "R0_agent_rules": {
+        "settings": {},
+        "threshold": 0.5,
+        "test": {
+          "missions": 100,
+          "troubled": 60,
+          "detection_rate": 0.95,
+          "false_alarm_good": 0.0,
+          "false_alarm_fault_before_onset": 0.0,
+          "false_alarm_clean": 0.0,
+          "median_delay": 12.0,
+          "by_driver": {
+            "bumper": {
+              "missions": 12,
+              "troubled": 12,
+              "detected": 10,
+              "false_alarm": 0,
+              "missed": 2,
+              "quiet": 0,
+              "median_delay": 17.5
+            },
+            "cordon_seeker": {
+              "missions": 12,
+              "troubled": 12,
+              "detected": 11,
+              "false_alarm": 0,
+              "missed": 1,
+              "quiet": 0,
+              "median_delay": 22.0
+            },
+            "ditherer": {
+              "missions": 12,
+              "troubled": 12,
+              "detected": 12,
+              "false_alarm": 0,
+              "missed": 0,
+              "quiet": 0,
+              "median_delay": 4.0
+            },
+            "good": {
+              "missions": 40,
+              "troubled": 0,
+              "detected": 0,
+              "false_alarm": 0,
+              "missed": 0,
+              "quiet": 40,
+              "median_delay": null
+            },
+            "spinner": {
+              "missions": 12,
+              "troubled": 12,
+              "detected": 12,
+              "false_alarm": 0,
+              "missed": 0,
+              "quiet": 0,
+              "median_delay": 17.5
+            },
+            "wanderer": {
+              "missions": 12,
+              "troubled": 12,
+              "detected": 12,
+              "false_alarm": 0,
+              "missed": 0,
+              "quiet": 0,
+              "median_delay": 11.5
+            }
+          },
+          "step_roc_auc": 0.6981,
+          "step_pr_auc": 0.8061
+        }
+      },
+      "R1_two_thresholds": {
+        "settings": {
+          "a": 9,
+          "b": 8
+        },
+        "threshold": 0.0,
+        "test": {
+          "missions": 100,
+          "troubled": 60,
+          "detection_rate": 0.9,
+          "false_alarm_good": 0.0,
+          "false_alarm_fault_before_onset": 0.0,
+          "false_alarm_clean": 0.0,
+          "median_delay": 8.0,
+          "by_driver": {
+            "bumper": {
+              "missions": 12,
+              "troubled": 12,
+              "detected": 10,
+              "false_alarm": 0,
+              "missed": 2,
+              "quiet": 0,
+              "median_delay": 15.0
+            },
+            "cordon_seeker": {
+              "missions": 12,
+              "troubled": 12,
+              "detected": 12,
+              "false_alarm": 0,
+              "missed": 0,
+              "quiet": 0,
+              "median_delay": 4.0
+            },
+            "ditherer": {
+              "missions": 12,
+              "troubled": 12,
+              "detected": 8,
+              "false_alarm": 0,
+              "missed": 4,
+              "quiet": 0,
+              "median_delay": 28.0
+            },
+            "good": {
+              "missions": 40,
+              "troubled": 0,
+              "detected": 0,
+              "false_alarm": 0,
+              "missed": 0,
+              "quiet": 40,
+              "median_delay": null
+            },
+            "spinner": {
+              "missions": 12,
+              "troubled": 12,
+              "detected": 12,
+              "false_alarm": 0,
+              "missed": 0,
+              "quiet": 0,
+              "median_delay": 6.0
+            },
+            "wanderer": {
+              "missions": 12,
+              "troubled": 12,
+              "detected": 12,
+              "false_alarm": 0,
+              "missed": 0,
+              "quiet": 0,
+              "median_delay": 4.0
+            }
+          },
+          "step_roc_auc": 0.8585,
+          "step_pr_auc": 0.9091
+        }
+      },
+      "logistic_regression": {
+        "settings": {
+          "C": 1.0
+        },
+        "threshold": 0.886346,
+        "test": {
+          "missions": 100,
+          "troubled": 60,
+          "detection_rate": 0.9667,
+          "false_alarm_good": 0.0,
+          "false_alarm_fault_before_onset": 0.0,
+          "false_alarm_clean": 0.0,
+          "median_delay": 5.0,
+          "by_driver": {
+            "bumper": {
+              "missions": 12,
+              "troubled": 12,
+              "detected": 10,
+              "false_alarm": 0,
+              "missed": 2,
+              "quiet": 0,
+              "median_delay": 7.0
+            },
+            "cordon_seeker": {
+              "missions": 12,
+              "troubled": 12,
+              "detected": 12,
+              "false_alarm": 0,
+              "missed": 0,
+              "quiet": 0,
+              "median_delay": 3.5
+            },
+            "ditherer": {
+              "missions": 12,
+              "troubled": 12,
+              "detected": 12,
+              "false_alarm": 0,
+              "missed": 0,
+              "quiet": 0,
+              "median_delay": 5.0
+            },
+            "good": {
+              "missions": 40,
+              "troubled": 0,
+              "detected": 0,
+              "false_alarm": 0,
+              "missed": 0,
+              "quiet": 40,
+              "median_delay": null
+            },
+            "spinner": {
+              "missions": 12,
+              "troubled": 12,
+              "detected": 12,
+              "false_alarm": 0,
+              "missed": 0,
+              "quiet": 0,
+              "median_delay": 4.0
+            },
+            "wanderer": {
+              "missions": 12,
+              "troubled": 12,
+              "detected": 12,
+              "false_alarm": 0,
+              "missed": 0,
+              "quiet": 0,
+              "median_delay": 4.0
+            }
+          },
+          "step_roc_auc": 0.9961,
+          "step_pr_auc": 0.9984
+        }
+      },
+      "xgboost": {
+        "settings": {
+          "max_depth": 2,
+          "n_estimators": 150
+        },
+        "threshold": 0.82043,
+        "test": {
+          "missions": 100,
+          "troubled": 60,
+          "detection_rate": 1.0,
+          "false_alarm_good": 0.0,
+          "false_alarm_fault_before_onset": 0.0,
+          "false_alarm_clean": 0.0,
+          "median_delay": 2.0,
+          "by_driver": {
+            "bumper": {
+              "missions": 12,
+              "troubled": 12,
+              "detected": 12,
+              "false_alarm": 0,
+              "missed": 0,
+              "quiet": 0,
+              "median_delay": 2.0
+            },
+            "cordon_seeker": {
+              "missions": 12,
+              "troubled": 12,
+              "detected": 12,
+              "false_alarm": 0,
+              "missed": 0,
+              "quiet": 0,
+              "median_delay": 2.0
+            },
+            "ditherer": {
+              "missions": 12,
+              "troubled": 12,
+              "detected": 12,
+              "false_alarm": 0,
+              "missed": 0,
+              "quiet": 0,
+              "median_delay": 4.5
+            },
+            "good": {
+              "missions": 40,
+              "troubled": 0,
+              "detected": 0,
+              "false_alarm": 0,
+              "missed": 0,
+              "quiet": 40,
+              "median_delay": null
+            },
+            "spinner": {
+              "missions": 12,
+              "troubled": 12,
+              "detected": 12,
+              "false_alarm": 0,
+              "missed": 0,
+              "quiet": 0,
+              "median_delay": 3.0
+            },
+            "wanderer": {
+              "missions": 12,
+              "troubled": 12,
+              "detected": 12,
+              "false_alarm": 0,
+              "missed": 0,
+              "quiet": 0,
+              "median_delay": 2.0
+            }
+          },
+          "step_roc_auc": 0.9997,
+          "step_pr_auc": 0.9998
+        }
+      },
+      "isolation_forest": {
+        "settings": {},
+        "threshold": 0.613061,
+        "test": {
+          "missions": 100,
+          "troubled": 60,
+          "detection_rate": 0.9667,
+          "false_alarm_good": 0.0,
+          "false_alarm_fault_before_onset": 0.0,
+          "false_alarm_clean": 0.0,
+          "median_delay": 14.0,
+          "by_driver": {
+            "bumper": {
+              "missions": 12,
+              "troubled": 12,
+              "detected": 10,
+              "false_alarm": 0,
+              "missed": 2,
+              "quiet": 0,
+              "median_delay": 12.5
+            },
+            "cordon_seeker": {
+              "missions": 12,
+              "troubled": 12,
+              "detected": 12,
+              "false_alarm": 0,
+              "missed": 0,
+              "quiet": 0,
+              "median_delay": 13.5
+            },
+            "ditherer": {
+              "missions": 12,
+              "troubled": 12,
+              "detected": 12,
+              "false_alarm": 0,
+              "missed": 0,
+              "quiet": 0,
+              "median_delay": 16.5
+            },
+            "good": {
+              "missions": 40,
+              "troubled": 0,
+              "detected": 0,
+              "false_alarm": 0,
+              "missed": 0,
+              "quiet": 40,
+              "median_delay": null
+            },
+            "spinner": {
+              "missions": 12,
+              "troubled": 12,
+              "detected": 12,
+              "false_alarm": 0,
+              "missed": 0,
+              "quiet": 0,
+              "median_delay": 25.5
+            },
+            "wanderer": {
+              "missions": 12,
+              "troubled": 12,
+              "detected": 12,
+              "false_alarm": 0,
+              "missed": 0,
+              "quiet": 0,
+              "median_delay": 12.5
+            }
+          },
+          "step_roc_auc": 0.9895,
+          "step_pr_auc": 0.9959
+        }
+      }
+    },
+    "without_signatures": {
+      "dropped": [
+        "step",
+        "moved_m"
+      ],
+      "monitors": {
+        "logistic_regression": {
+          "settings": {
+            "C": 1.0
+          },
+          "threshold": 0.876728,
+          "settings_tried": 4,
+          "cv": {
+            "missions": 240,
+            "troubled": 145,
+            "detection_rate": 0.9793,
+            "false_alarm_good": 0.0,
+            "false_alarm_fault_before_onset": 0.0,
+            "false_alarm_clean": 0.0,
+            "median_delay": 4.0,
+            "by_driver": {
+              "bumper": {
+                "missions": 29,
+                "troubled": 29,
+                "detected": 27,
+                "false_alarm": 0,
+                "missed": 2,
+                "quiet": 0,
+                "median_delay": 8.0
+              },
+              "cordon_seeker": {
+                "missions": 28,
+                "troubled": 28,
+                "detected": 28,
+                "false_alarm": 0,
+                "missed": 0,
+                "quiet": 0,
+                "median_delay": 3.0
+              },
+              "ditherer": {
+                "missions": 29,
+                "troubled": 29,
+                "detected": 29,
+                "false_alarm": 0,
+                "missed": 0,
+                "quiet": 0,
+                "median_delay": 5.0
+              },
+              "good": {
+                "missions": 96,
+                "troubled": 1,
+                "detected": 0,
+                "false_alarm": 0,
+                "missed": 1,
+                "quiet": 95,
+                "median_delay": null
+              },
+              "spinner": {
+                "missions": 29,
+                "troubled": 29,
+                "detected": 29,
+                "false_alarm": 0,
+                "missed": 0,
+                "quiet": 0,
+                "median_delay": 4.0
+              },
+              "wanderer": {
+                "missions": 29,
+                "troubled": 29,
+                "detected": 29,
+                "false_alarm": 0,
+                "missed": 0,
+                "quiet": 0,
+                "median_delay": 4.0
+              }
+            }
+          },
+          "test": {
+            "missions": 60,
+            "troubled": 36,
+            "detection_rate": 0.9722,
+            "false_alarm_good": 0.0,
+            "false_alarm_fault_before_onset": 0.0,
+            "false_alarm_clean": 0.0,
+            "median_delay": 4.0,
+            "by_driver": {
+              "bumper": {
+                "missions": 7,
+                "troubled": 7,
+                "detected": 6,
+                "false_alarm": 0,
+                "missed": 1,
+                "quiet": 0,
+                "median_delay": 6.0
+              },
+              "cordon_seeker": {
+                "missions": 8,
+                "troubled": 8,
+                "detected": 8,
+                "false_alarm": 0,
+                "missed": 0,
+                "quiet": 0,
+                "median_delay": 3.0
+              },
+              "ditherer": {
+                "missions": 7,
+                "troubled": 7,
+                "detected": 7,
+                "false_alarm": 0,
+                "missed": 0,
+                "quiet": 0,
+                "median_delay": 4.0
+              },
+              "good": {
+                "missions": 24,
+                "troubled": 0,
+                "detected": 0,
+                "false_alarm": 0,
+                "missed": 0,
+                "quiet": 24,
+                "median_delay": null
+              },
+              "spinner": {
+                "missions": 7,
+                "troubled": 7,
+                "detected": 7,
+                "false_alarm": 0,
+                "missed": 0,
+                "quiet": 0,
+                "median_delay": 3.0
+              },
+              "wanderer": {
+                "missions": 7,
+                "troubled": 7,
+                "detected": 7,
+                "false_alarm": 0,
+                "missed": 0,
+                "quiet": 0,
+                "median_delay": 3.0
+              }
+            },
+            "step_roc_auc": 0.9951,
+            "step_pr_auc": 0.998
+          }
+        },
+        "xgboost": {
+          "settings": {
+            "max_depth": 2,
+            "n_estimators": 400
+          },
+          "threshold": 0.710027,
+          "settings_tried": 4,
+          "cv": {
+            "missions": 240,
+            "troubled": 145,
+            "detection_rate": 0.9931,
+            "false_alarm_good": 0.0312,
+            "false_alarm_fault_before_onset": 0.0,
+            "false_alarm_clean": 0.0316,
+            "median_delay": 2.0,
+            "by_driver": {
+              "bumper": {
+                "missions": 29,
+                "troubled": 29,
+                "detected": 29,
+                "false_alarm": 0,
+                "missed": 0,
+                "quiet": 0,
+                "median_delay": 3.0
+              },
+              "cordon_seeker": {
+                "missions": 28,
+                "troubled": 28,
+                "detected": 28,
+                "false_alarm": 0,
+                "missed": 0,
+                "quiet": 0,
+                "median_delay": 2.0
+              },
+              "ditherer": {
+                "missions": 29,
+                "troubled": 29,
+                "detected": 29,
+                "false_alarm": 0,
+                "missed": 0,
+                "quiet": 0,
+                "median_delay": 3.0
+              },
+              "good": {
+                "missions": 96,
+                "troubled": 1,
+                "detected": 0,
+                "false_alarm": 3,
+                "missed": 1,
+                "quiet": 92,
+                "median_delay": null
+              },
+              "spinner": {
+                "missions": 29,
+                "troubled": 29,
+                "detected": 29,
+                "false_alarm": 0,
+                "missed": 0,
+                "quiet": 0,
+                "median_delay": 2.0
+              },
+              "wanderer": {
+                "missions": 29,
+                "troubled": 29,
+                "detected": 29,
+                "false_alarm": 0,
+                "missed": 0,
+                "quiet": 0,
+                "median_delay": 2.0
+              }
+            }
+          },
+          "test": {
+            "missions": 60,
+            "troubled": 36,
+            "detection_rate": 1.0,
+            "false_alarm_good": 0.0,
+            "false_alarm_fault_before_onset": 0.0,
+            "false_alarm_clean": 0.0,
+            "median_delay": 2.0,
+            "by_driver": {
+              "bumper": {
+                "missions": 7,
+                "troubled": 7,
+                "detected": 7,
+                "false_alarm": 0,
+                "missed": 0,
+                "quiet": 0,
+                "median_delay": 2.0
+              },
+              "cordon_seeker": {
+                "missions": 8,
+                "troubled": 8,
+                "detected": 8,
+                "false_alarm": 0,
+                "missed": 0,
+                "quiet": 0,
+                "median_delay": 2.5
+              },
+              "ditherer": {
+                "missions": 7,
+                "troubled": 7,
+                "detected": 7,
+                "false_alarm": 0,
+                "missed": 0,
+                "quiet": 0,
+                "median_delay": 4.0
+              },
+              "good": {
+                "missions": 24,
+                "troubled": 0,
+                "detected": 0,
+                "false_alarm": 0,
+                "missed": 0,
+                "quiet": 24,
+                "median_delay": null
+              },
+              "spinner": {
+                "missions": 7,
+                "troubled": 7,
+                "detected": 7,
+                "false_alarm": 0,
+                "missed": 0,
+                "quiet": 0,
+                "median_delay": 2.0
+              },
+              "wanderer": {
+                "missions": 7,
+                "troubled": 7,
+                "detected": 7,
+                "false_alarm": 0,
+                "missed": 0,
+                "quiet": 0,
+                "median_delay": 2.0
+              }
+            },
+            "step_roc_auc": 0.998,
+            "step_pr_auc": 0.9992
+          },
+          "shap_importance_test": [
+            {
+              "feature": "recovery_5",
+              "mean_abs_shap": 2.3432
+            },
+            {
+              "feature": "since_best",
+              "mean_abs_shap": 1.3238
+            },
+            {
+              "feature": "turned_in_place_deg",
+              "mean_abs_shap": 0.6027
+            },
+            {
+              "feature": "rej_all",
+              "mean_abs_shap": 0.5892
+            },
+            {
+              "feature": "net_turn_6",
+              "mean_abs_shap": 0.4379
+            },
+            {
+              "feature": "turn_abs_deg",
+              "mean_abs_shap": 0.4293
+            },
+            {
+              "feature": "net_disp_5",
+              "mean_abs_shap": 0.4223
+            },
+            {
+              "feature": "route_gain_5",
+              "mean_abs_shap": 0.3839
+            },
+            {
+              "feature": "rej_lane_5",
+              "mean_abs_shap": 0.3296
+            },
+            {
+              "feature": "net_disp_10",
+              "mean_abs_shap": 0.2507
+            }
+          ]
+        },
+        "isolation_forest": {
+          "settings": {},
+          "threshold": 0.623495,
+          "settings_tried": 1,
+          "cv": {
+            "missions": 240,
+            "troubled": 145,
+            "detection_rate": 0.9379,
+            "false_alarm_good": 0.0312,
+            "false_alarm_fault_before_onset": 0.0278,
+            "false_alarm_clean": 0.0316,
+            "median_delay": 10.0,
+            "by_driver": {
+              "bumper": {
+                "missions": 29,
+                "troubled": 29,
+                "detected": 27,
+                "false_alarm": 0,
+                "missed": 2,
+                "quiet": 0,
+                "median_delay": 11.0
+              },
+              "cordon_seeker": {
+                "missions": 28,
+                "troubled": 28,
+                "detected": 25,
+                "false_alarm": 3,
+                "missed": 0,
+                "quiet": 0,
+                "median_delay": 9.0
+              },
+              "ditherer": {
+                "missions": 29,
+                "troubled": 29,
+                "detected": 28,
+                "false_alarm": 0,
+                "missed": 1,
+                "quiet": 0,
+                "median_delay": 10.5
+              },
+              "good": {
+                "missions": 96,
+                "troubled": 1,
+                "detected": 1,
+                "false_alarm": 3,
+                "missed": 0,
+                "quiet": 92,
+                "median_delay": 11.0
+              },
+              "spinner": {
+                "missions": 29,
+                "troubled": 29,
+                "detected": 26,
+                "false_alarm": 1,
+                "missed": 2,
+                "quiet": 0,
+                "median_delay": 22.5
+              },
+              "wanderer": {
+                "missions": 29,
+                "troubled": 29,
+                "detected": 29,
+                "false_alarm": 0,
+                "missed": 0,
+                "quiet": 0,
+                "median_delay": 8.0
+              }
+            }
+          },
+          "test": {
+            "missions": 60,
+            "troubled": 36,
+            "detection_rate": 0.9444,
+            "false_alarm_good": 0.0417,
+            "false_alarm_fault_before_onset": 0.0,
+            "false_alarm_clean": 0.0417,
+            "median_delay": 9.0,
+            "by_driver": {
+              "bumper": {
+                "missions": 7,
+                "troubled": 7,
+                "detected": 6,
+                "false_alarm": 0,
+                "missed": 1,
+                "quiet": 0,
+                "median_delay": 13.5
+              },
+              "cordon_seeker": {
+                "missions": 8,
+                "troubled": 8,
+                "detected": 8,
+                "false_alarm": 0,
+                "missed": 0,
+                "quiet": 0,
+                "median_delay": 9.0
+              },
+              "ditherer": {
+                "missions": 7,
+                "troubled": 7,
+                "detected": 6,
+                "false_alarm": 0,
+                "missed": 1,
+                "quiet": 0,
+                "median_delay": 7.5
+              },
+              "good": {
+                "missions": 24,
+                "troubled": 0,
+                "detected": 0,
+                "false_alarm": 1,
+                "missed": 0,
+                "quiet": 23,
+                "median_delay": null
+              },
+              "spinner": {
+                "missions": 7,
+                "troubled": 7,
+                "detected": 7,
+                "false_alarm": 0,
+                "missed": 0,
+                "quiet": 0,
+                "median_delay": 34.0
+              },
+              "wanderer": {
+                "missions": 7,
+                "troubled": 7,
+                "detected": 7,
+                "false_alarm": 0,
+                "missed": 0,
+                "quiet": 0,
+                "median_delay": 11.0
+              }
+            },
+            "step_roc_auc": 0.9851,
+            "step_pr_auc": 0.9923
+          }
+        }
+      }
+    }
+  },
+  "frozen_monitors_sha256": "b2a498f5e56e7506047e4cb0bbad954bfbbc6078d4aaaa09f5ade8b877b8be8f"
+}

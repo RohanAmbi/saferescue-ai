@@ -4,6 +4,13 @@ live missions.
   python -P -E research/watchdog/train_monitor.py sim    # split, 5-fold CV, thresholds, simulated test; freezes models
   python -P -E research/watchdog/train_monitor.py real   # once, after `sim`: the frozen monitors on the live missions
                                                          #   (--main-only: without the exploratory variant below)
+Round 2 (DEC-039):
+  python -P -E research/watchdog/train_monitor.py sim --table research/watchdog/data/steps_sim2.csv.gz \
+      --out-dir research/watchdog/results/round2
+  python -P -E research/watchdog/train_monitor.py real --out-dir research/watchdog/results/round2 \
+      --live-table research/watchdog/data/steps_live2.csv.gz \
+      --live-missions research/watchdog/data/live2_test_missions.json \
+      --control-dir research/watchdog/results --control-prefix round1_
 
 Exploratory, alongside the design: training on easy + hard and testing on debris; and a variant of the three learned
 monitors without SIGNATURES, inputs that tell the simulated drivers apart rather than trouble.
@@ -401,20 +408,47 @@ def run_sim(args) -> None:
     print(f"results -> {out_dir / 'monitor_results.json'}; frozen monitors sha256 {results['frozen_monitors_sha256'][:16]}")
 
 
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def load_frozen(out_dir: Path) -> tuple[dict, str]:
+    """The monitors frozen by a `sim` run, checked against the hash that run recorded."""
+    results = json.loads((out_dir / "monitor_results.json").read_text(encoding="utf-8"))
+    blob = (out_dir / "frozen_monitors.pkl").read_bytes()
+    digest = hashlib.sha256(blob).hexdigest()
+    if digest != results["frozen_monitors_sha256"]:
+        sys.exit(f"{out_dir / 'frozen_monitors.pkl'} does not match the hash recorded by its `sim` run")
+    return pickle.loads(blob), digest
+
+
+def monitor_sets(frozen: dict, prefix: str, main_only: bool) -> dict:
+    sets = {f"{prefix}{name}": f for name, f in frozen["monitors"].items()}
+    if not main_only:
+        sets.update({f"{prefix}{name}_without_signatures": f for name, f in frozen.get("variants", {}).items()})
+    return sets
+
+
 def run_real(args) -> None:
     out_dir = Path(args.out_dir)
     results = json.loads((out_dir / "monitor_results.json").read_text(encoding="utf-8"))
     if "real_test" in results and not args.force:
-        sys.exit("The real test has already run (DEC-037: it runs once). Use --force only to reproduce it.")
-    blob = (out_dir / "frozen_monitors.pkl").read_bytes()
-    if hashlib.sha256(blob).hexdigest() != results["frozen_monitors_sha256"]:
-        sys.exit("frozen_monitors.pkl does not match the hash recorded by the `sim` run")
-    frozen = pickle.loads(blob)
-    live = pd.read_csv(DATA / "steps_live.csv.gz")
-    lists = json.loads((DATA / "real_test_missions.json").read_text(encoding="utf-8"))
-    real = {"created": now(), "frozen_monitors_sha256": results["frozen_monitors_sha256"],
-            "mission_list_created": lists["created"]}
-    for part in ("main", "older"):
+        sys.exit("The real test has already run (it runs once: DEC-037, DEC-039). Use --force only to reproduce it.")
+    frozen, digest = load_frozen(out_dir)
+    sets = monitor_sets(frozen, "", args.main_only)
+    real = {"created": now(), "frozen_monitors_sha256": digest}
+    if args.control_dir:                    # e.g. round 1's monitors as the control for round 2 (DEC-039)
+        control, control_digest = load_frozen(Path(args.control_dir))
+        sets.update(monitor_sets(control, args.control_prefix, args.main_only))
+        real.update({"control_dir": Path(args.control_dir).name, "control_prefix": args.control_prefix,
+                     "control_frozen_monitors_sha256": control_digest})
+    table_path, list_path = Path(args.live_table), Path(args.live_missions)
+    live = pd.read_csv(table_path)
+    lists = json.loads(list_path.read_text(encoding="utf-8"))
+    real.update({"live_table": table_path.name, "live_table_sha256": sha256(table_path),
+                 "mission_list": list_path.name, "mission_list_sha256": sha256(list_path),
+                 "mission_list_created": lists["created"]})
+    for part in [p for p in ("main", "older") if lists.get(p)]:
         tab = subset(live, lists[part])
         spans = tab.episodes()
         info = tab.df.groupby("mission").agg(prompt_version=("prompt_version", "first"), outcome=("outcome", "first"),
@@ -422,9 +456,6 @@ def run_real(args) -> None:
         per = {m: {"prompt_version": info.loc[m, "prompt_version"], "outcome": info.loc[m, "outcome"],
                    "steps": int(info.loc[m, "steps"]), "episodes": spans[m]} for m in tab.ids}
         summary = {}
-        sets = {name: f for name, f in frozen["monitors"].items()}
-        if not args.main_only:
-            sets.update({f"{name}_without_signatures": f for name, f in frozen.get("variants", {}).items()})
         for name, f in sets.items():
             model, th = f["model"], f["threshold"]
             summary[name], first, _ = evaluate(model, th, tab)
@@ -458,6 +489,11 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--drop", nargs="*", default=[], help="features to leave out (mode sim)")
     ap.add_argument("--force", action="store_true", help="repeat the real test (reproduction only)")
     ap.add_argument("--main-only", action="store_true", help="real test: leave out the variant without signatures")
+    ap.add_argument("--live-table", default=str(DATA / "steps_live.csv.gz"), help="real test: the live step table")
+    ap.add_argument("--live-missions", default=str(DATA / "real_test_missions.json"),
+                    help="real test: the fixed list of test missions ('main', optionally 'older')")
+    ap.add_argument("--control-dir", help="real test: also score the monitors frozen in this directory (a control)")
+    ap.add_argument("--control-prefix", default="control_", help="name prefix for the control monitors")
     args = ap.parse_args(argv)
     run_sim(args) if args.mode == "sim" else run_real(args)
 
