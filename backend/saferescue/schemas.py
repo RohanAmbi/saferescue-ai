@@ -182,6 +182,9 @@ class MissionRequest(BaseModel):
     instruction: str = Field(min_length=3, max_length=500)
     exercise_id: str | None = None
     max_steps: int | None = Field(default=None, ge=1, le=200)
+    # DEC-041: the advisory watchdog. "ask": on an alarm the robot holds until the operator decides; "log": alarms
+    # are logged and shown only; "off": no watchdog (the default, so existing callers behave as before).
+    watchdog: Literal["off", "log", "ask"] = "off"
 
 
 class MissionStatus(BaseModel):
@@ -192,3 +195,9 @@ class MissionStatus(BaseModel):
     step: int = 0
     report: dict | None = None
     events: list[dict] = Field(default_factory=list)
+    watchdog: dict | None = None     # DEC-041: mode, latest score, threshold, waiting, latest alarm
+
+
+class WatchdogDecision(BaseModel):
+    """The operator's answer to a watchdog alarm (DEC-041)."""
+    decision: Literal["continue", "stop"]

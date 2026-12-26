@@ -22,17 +22,19 @@ from .prompts import INSPECTION_SYSTEM_PROMPT, SYSTEM_PROMPT, build_inspection_p
 from .rag.mission_docs import checklist_for, checklist_guidance_for, known_exercises, load_mission_docs
 from .run_logger import RunLogger
 from .safety import SafetyContext, validate_decision
-from .schemas import Action, DestinationResolution, MissionRequest, MissionStatus, VLMDecision
+from .schemas import Action, DestinationResolution, MissionRequest, MissionStatus, VLMDecision, WatchdogDecision
 from .vlm_client import HttpVLMClient, VLMClient, VLMError, parse_decision, parse_inspection
+from .watchdog import LinearModel, Watchdog
 
 log = logging.getLogger("saferescue")
 
 
 class Mission:
-    def __init__(self, mission_id: str, req: MissionRequest, logger: RunLogger):
+    def __init__(self, mission_id: str, req: MissionRequest, logger: RunLogger, watchdog: Watchdog | None = None):
         self.id = mission_id
         self.req = req
         self.logger = logger
+        self.watchdog = watchdog
         self.status = "queued"
         self.step = 0
         self.report: dict | None = None
@@ -43,7 +45,7 @@ class Mission:
         return MissionStatus(
             mission_id=self.id, status=self.status, instruction=self.req.instruction,
             exercise_id=self.req.exercise_id, step=self.step, report=self.report,
-            events=self.logger.events[-60:],
+            events=self.logger.events[-60:], watchdog=self.watchdog.view() if self.watchdog else None,
         )
 
 
@@ -120,8 +122,16 @@ def create_app(
     def start_mission(req: MissionRequest):
         if state["active"] and state["missions"][state["active"]].status in ("queued", "running"):
             raise HTTPException(409, f"mission {state['active']} is still running")
+        model = None
+        if req.watchdog != "off":      # DEC-041; loaded before anything is registered, so a failure leaves no mission
+            try:
+                model = LinearModel.load()
+            except (OSError, ValueError, KeyError) as e:
+                raise HTTPException(503, f"watchdog model unavailable: {e}") from e
         mission_id = f"m-{uuid.uuid4().hex[:8]}"
-        m = Mission(mission_id, req, RunLogger(s.runs_dir, mission_id))
+        logger = RunLogger(s.runs_dir, mission_id)
+        watchdog = Watchdog(req.watchdog, model=model, logger=logger) if model is not None else None
+        m = Mission(mission_id, req, logger, watchdog)
         state["missions"][mission_id] = m
         state["active"] = mission_id
 
@@ -130,7 +140,8 @@ def create_app(
                 m.step = patch["step"]
 
         tools = AgentTools(robot=B(), vlm=state["vlm"], mission_docs=state["docs"], settings=s,
-                           logger=m.logger, sop_retriever=state["sop"], cancel=m.cancel, on_update=on_update)
+                           logger=m.logger, sop_retriever=state["sop"], cancel=m.cancel, on_update=on_update,
+                           watchdog=m.watchdog)
 
         def worker() -> None:
             m.status = "running"
@@ -161,6 +172,19 @@ def create_app(
             raise HTTPException(404, "unknown mission")
         m.cancel.set()
         return {"cancelling": True}
+
+    @app.post("/missions/{mission_id}/watchdog")
+    def watchdog_decision(mission_id: str, body: WatchdogDecision):
+        """The operator's answer to a watchdog alarm (DEC-041): "continue" lets the robot carry on, "stop" ends the
+        mission. 409 if no alarm is waiting for an answer."""
+        m = state["missions"].get(mission_id)
+        if m is None:
+            raise HTTPException(404, "unknown mission")
+        if m.watchdog is None:
+            raise HTTPException(409, "this mission runs without a watchdog")
+        if not m.watchdog.decide(body.decision):
+            raise HTTPException(409, "the watchdog is not waiting for a decision")
+        return m.watchdog.view()
 
     @app.get("/missions/{mission_id}/frame")
     def mission_frame(mission_id: str):

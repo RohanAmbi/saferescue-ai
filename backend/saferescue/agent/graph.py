@@ -154,6 +154,7 @@ class AgentTools:
     cancel: threading.Event = field(default_factory=threading.Event)
     today: date | None = None
     on_update: Any = None      # optional callback(state_patch) for live status
+    watchdog: Any = None       # optional advisory watchdog (saferescue.watchdog.Watchdog, DEC-041); None: off
 
 
 def _fmt_cmd(cmd: dict) -> str:
@@ -565,6 +566,11 @@ def build_graph(t: AgentTools):
             return emit({**patch, "status": "failed", "reason": f"route blocked: {obstructed} consecutive obstructed moves", "next": "report"})
         if state["step"] >= state["max_steps"]:
             return emit({**patch, "status": "stopped", "reason": f"step budget ({state['max_steps']}) exhausted", "next": "report"})
+        if t.watchdog is not None and t.watchdog.after_step(log.events) and t.watchdog.mode == "ask":
+            # DEC-041: an advisory alarm holds the robot here (no VLM call, no move) until the operator decides
+            if t.watchdog.wait_for_decision(t.cancel) == "stop":
+                return emit({**patch, "status": "stopped", "reason": "stopped by the operator after a watchdog alarm",
+                             "next": "report"})
         if t.cancel.is_set():
             return emit({**patch, "status": "stopped", "reason": "cancelled by operator", "next": "report"})
         return emit({**patch, "next": "observe"})
@@ -699,6 +705,8 @@ def build_graph(t: AgentTools):
             "guardrails_enabled": guarded,
             "guardrails": state.get("guardrail_events", []),
         }
+        if t.watchdog is not None:
+            rep["watchdog"] = t.watchdog.summary()      # DEC-041: every alarm and the operator's decision
         log.event("report", f"mission {status}: {rep['reason']}")
         log.report(rep)
         return emit({"report": rep, "status": status})

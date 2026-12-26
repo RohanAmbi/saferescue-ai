@@ -1589,7 +1589,10 @@ identical, so the detector alone cannot tell the target from it.
   rerun alone from its planned start with the new `generate_data.py --skip 3` (owner's approval "Yes, add it",
   received 26-12-2026 before 11:34:19 IST, when the edited file was fingerprinted). That changes the generator's fingerprint to 64e7e887…21cbf; the other 11 live missions
   ran the version frozen in EVAL-067 (6f806f78…260e). Nothing the monitors or the scoring use was changed.
-- **Related Project Entry:** PROJ-074, PROJ-075, PROJ-076, PROJ-077, PROJ-078, PROJ-080, PROJ-081, PROJ-082
+  Implemented and evaluated 26-12-2026: with the owner's approval ("Please proceed", received before 16:32:15 IST) all
+  pending work was committed locally (`b0369393`, 16:32:52 IST) after the frozen files' fingerprints were checked; the
+  one-time evaluation ran 16:33:00 – 16:33:20 IST (EVAL-070): primary outcome not met (FAIL-032).
+- **Related Project Entry:** PROJ-074, PROJ-075, PROJ-076, PROJ-077, PROJ-078, PROJ-080, PROJ-081, PROJ-082, PROJ-083, PROJ-084
 
 **1. Problem / Context.** The monitors of DEC-037 did not transfer to real missions (EVAL-061, FAIL-027): their
 thresholds, set on simulated good missions, sit too low, because the scripted good driver is almost never corrected by
@@ -1665,6 +1668,214 @@ prompt version and 7 paths; 12 live missions give wide uncertainty, and trouble 
 few troubled missions); labels still come from the rule; one destination.
 **10. References.** FAIL-027, EVAL-061, EVAL-060, EVAL-059, EVAL-058, DEC-035, DEC-037; the measurement (session scratchpad
 scripts, to be committed as `measure_live.py`); live logs `runs/m-*` (local).
+
+---
+
+## DEC-040 — Phase 7 round 3: normal stay-in-place pauses in the practice driver; a fresh live test
+- **Timestamp (IST):** 26-12-2026 17:26:37 IST
+- **Status:** Deferred 26-12-2026 (owner's decision, received before 17:40:31 IST: false alarms are acceptable because
+  an operator decides on each alarm; the watchdog is to be connected as an advisory alarm, DEC-041). Kept as the
+  ready-made fix if false alarms burden the operator. Drafted at the owner's request ("Draft round 3 design"), after the
+  round-2 result. No code changed.
+- **Related Project Entry:** PROJ-085, PROJ-086
+
+**1. Problem / Context.** Round 2 (DEC-039) cut the main monitor's false alarms on clean live missions from 4 of 5 to
+2 of 5 but missed its bar of 1 (EVAL-070, FAIL-032). All four of XGBoost's false alarms came during short pauses in
+which the robot barely moved. Measured on normal steps (outside trouble episodes) of the 21 nav-v8 live missions (763
+steps: the 9 of EVAL-061 and the 12 of EVAL-070) and of round 2's 120 practice good missions (4,415 steps), counting a
+pause as a run of at least 3 steps without a new best route distance (a gain of at least 0.25 m, `labels.py`), "in
+place" when it ends within 0.25 m of where it began:
+- In-place pauses: real VLM 11 (1.44 per 100 normal steps; lengths 3–8, median 5); practice driver 5 (0.11 per 100).
+  Pauses with movement (going round something): 15 (2.0 per 100) against 55 (1.25 per 100), the practice driver's all on
+  the hard layout, at its obstacles.
+- Where: 22 of the real VLM's 26 pauses were in the corridor (route step 1); the 12 round-2 missions had them on all
+  three layouts (hard 10, easy 5, debris 4).
+- What the VLM does in an in-place pause: it turns on the spot in 0.83 of the steps (30° 26 times, 45° 11, 90° 7, 60° 2,
+  15° 2); 0.76 rejections per step (practice: 0.17); the agent's recovery 0.10 per step (practice: none); it ends
+  15–90° off its earlier heading (median 45°), then drives on.
+- Normal steps without movement (under 0.05 m): real VLM 22.5%, practice 15.9%. Normal steps with a recovery in the last
+  5: 11.7% against 5.2%.
+The label rule counts a stall as trouble only from 10 steps (`MIN_STALL_STEPS`), so these pauses are normal behaviour;
+in the practice data nearly every in-place pause came from a fault, so the monitors learned "staying in place means
+trouble". The 12 round-2 missions have now been seen and cannot test round 3.
+
+**2. Selected Approach (proposed).**
+- *Pause spells in the realistic mode* (`drivers.py`; a second switch on top of round 2's realistic mode; off reproduces
+  round 2 exactly). In the corridor, at a normal decision point (not during a correction or a recovery), the good
+  behaviour starts a pause spell with a probability set so that in-place pauses come at the live rate (1.44 per 100
+  normal steps; the per-corridor-step probability is computed by the committed script before any data is generated). A
+  spell's length is drawn from the 11 live in-place pauses (3–8 steps, including the steps needed to get going again).
+  During a spell the driver turns on the spot by the VLM's sizes (30, 45, 90, 60 and 15°, weighted 26 : 11 : 7 : 2 : 2)
+  and makes proposals the agent rejects, drawn from the kinds it rejected in live pauses, at the live rate (0.76
+  rejections per spell step), repeating one often enough that the agent's recovery takes over at the live rate (0.10
+  per spell step). The spell ends 15–90° off its starting heading (weights from the 11 live pauses); then round 2's
+  behaviour resumes and turns back toward the route. Faulty drivers behave the same way before their onset; faults
+  unchanged. Parameters from `measure_live.py` (new pause measures) in `data/live_calibration_r3.json` (round 2's file
+  kept).
+- *Check before the batch* (as EVAL-062 – EVAL-065: 10 good missions per layout, the same start poses). Pass, set now: at
+  least 9 of 10 reach the station on each layout; in-place pauses 0.8–2.2 per 100 normal steps (live 1.44; about two
+  standard deviations of the expected count); corridor rejections 0.25–0.45 per step (DEC-039's range, so round 2's fix
+  stays); at most 1 of the 30 good missions with a trouble episode. Reported, not criteria: pause lengths, rejections and
+  recoveries in pauses, the share of steps without movement. Stopping rule, set now: if a second check run misses only
+  rate criteria, the batch runs and the miss is recorded as a deviation.
+- *Data.* A new 300-mission batch with the same plan and new seeds (31, 32, 33): `runs/sim3`, `data/sim3_*`. Earlier
+  data kept.
+- *Monitors.* DEC-037 unchanged (features, label rule, models, protocol, the 5% limit), trained on the round-3 batch and
+  frozen in `results/round3/` before any new live mission exists.
+- *Fresh live test.* 12 new live missions as in DEC-039: Qwen3-VL-8B on Colab, prompt nav-v8, the unchanged agent, 4 per
+  layout, seeds 41, 42, 43, starts facing the corridor; the same inclusion rule (every mission counts except
+  infrastructure failures before step 5); the launcher with FIX-028. Before the evaluation: hashes recorded, mission list
+  written, all committed (with the owner's approval).
+- *Evaluation, once.* The round-3 monitors, with the round-2 and round-1 monitors (frozen in EVAL-067 and EVAL-060) as
+  controls. Primary outcome, set now: round-3 XGBoost raises a false alarm in at most 20% of clean missions and detects
+  at least as many troubled missions as R0. Second test, set now (round 2's lead, FAIL-032): the round-2 logistic
+  regression, as frozen, meets the same bar. Either is reported as inconclusive if the set has fewer than 3 clean or
+  fewer than 3 troubled missions. Secondary: every monitor of the three rounds, delays, step-level AUCs, and round 3's
+  simulated held-out results (detection may come later, since a pause must now be told apart from trouble).
+- *Deliverables.* `drivers.py` (pause spells), `measure_live.py` (pause measures, round-3 check), `generate_data.py`
+  (the switch), tests; `data/live_calibration_r3.json`, `data/sim3check*`, `data/sim3_*`, `data/live3_*`, their step
+  tables; `results/round3/`; README and logs. The agent, backend, Unity, label rule, features and training protocol are
+  not changed.
+- *Effort (this project's pace).* About 1 h of code and tests; check runs of about 20 min each (round 2 needed four);
+  batch about 1.6 h, unattended; training a minute; live missions about 3 h of Colab (the owner starts Colab and sends
+  the tunnel lines; then unattended); evaluation and logs about 30 min. About 3.5–4 h from approval to frozen monitors
+  if the check passes within two runs.
+**3. Alternatives Considered.** Re-setting the round-2 thresholds on the 12 seen live missions (5 clean missions are too
+few to set a threshold, and it teaches the monitors nothing about normal behaviour). A longer alarm rule, such as 4 steps
+above the threshold instead of 2 (every warning comes later, and 3–8-step pauses would still trip it). Dropping the
+stall inputs (steps without progress, net movement, turning in place: they carry most of the trouble signal, EVAL-067's
+top SHAP reasons). Only the confirmation test of round 2's logistic regression (cheaper, but the cause stays; it is
+included here as the second test at no extra cost). The real VLM driving the practice missions (about 15 s a step: about
+20 h of Colab for 120 good missions) or a driver learned from the logs (21 missions are too few), as in DEC-039.
+**4. Decision Rationale.** It removes FAIL-032's measured cause with one change and keeps everything else as in round
+2, so a difference between rounds 2 and 3 traces to the pauses. The same live missions give round 2's logistic
+regression its fresh test. The round-1 and round-2 monitors are built-in controls: if round 2's false alarms recur on
+the new missions and round 3's do not, the pause model worked.
+**5. Trade-offs.** Another batch and another live session (about 3 h of Colab, with the owner present to start it). The
+pause model is a hand-written approximation from 11 live pauses. Monitors that must tell a pause from trouble may warn
+later (the label rule calls a stall trouble only at 10 steps, so an early alarm is a guess either way). Spells could
+push some practice good missions into 10-step stalls, labelled as trouble; the check limits this.
+**6. Lower-Complexity Alternative.** No new simulated data: the round-2 logistic regression and R1 rule, already frozen,
+tested once on 12 new live missions (no code; about 3 h of Colab); or thresholds re-set on the 12 seen missions and
+tested on new ones. Loses: the cause stays, so a success would rest on a smoother model rather than better training
+data. Choose it if time or Colab is short, or if the pause spells fail the check twice.
+**7. Higher-Complexity Alternative.** More live missions (18–24), to calibrate per layout and to test with less
+uncertainty; a calibration and a test split of live missions, to set thresholds on real data; a driver learned from the
+logs once about 50 live missions exist; the monitor running live in the agent, logging only, to see alarms as they
+happen. Justified if round 3 still raises false alarms, or before the monitor is wired to act (stop the robot or call an
+operator).
+**8. Validation Strategy.** Unit tests: with the pause switch off, decisions identical to round 2's realistic mode for
+the same seed; with it on, over many corridor prompts, spell frequency, lengths, turn sizes and end headings within
+sampling error of the parameters; no spell outside the corridor, during a correction or after a fault's onset. Then the
+check (criteria above), the batch check (as EVAL-066), DEC-037's unchanged protocol, pre-registration and a single
+evaluation, as in rounds 1 and 2.
+**9. Known Limitations.** 11 in-place pauses in 21 missions is thin for a behaviour model; the VLM's pauses may depend on
+what it sees (obstacles, the door), which the spells ignore; other differences may remain (a recovery in the last 5
+steps: 11.7% of normal steps live, 5.2% in practice, partly outside pauses); 12 live missions give wide uncertainty, and
+how many are clean cannot be planned; labels still come from the rule; one prompt version; one destination.
+**10. References.** FAIL-032, EVAL-070, DEC-039, FAIL-027, EVAL-061, EVAL-067, DEC-037; `labels.py` (`MIN_STALL_STEPS`,
+`MIN_GAIN_M`), `drivers.py` (`Realism`, `Driver.good`, `draw_mistake`), `measure_live.py` (`measure`, `calibrate`,
+`check`); the measurement on the saved step tables, 26-12-2026 before 17:26:37 IST (inline, to be committed as part of
+`measure_live.py`); live logs `runs/m-*` and `runs/live2/` (local).
+
+---
+
+## DEC-041 — Phase 7: the watchdog connected to the agent as an advisory alarm; the operator decides
+- **Timestamp (IST):** 26-12-2026 17:40:31 IST
+- **Status:** Implemented 26-12-2026 (owner's approval "Approve DEC-041", received before 18:00:15 IST); checked
+  without Unity (EVAL-071); demonstrated live the same night (EVAL-072: alarms, reasons, the hold and Continue worked;
+  Stop not shown live, because the second mission raised no alarm). The direction is the owner's decision (received 26-12-2026
+  before 17:40:31 IST: "We will connect the watchdog to the bot, and a false alarm is fine. A human can decide whether
+  to stop the bot or let it continue"). Implementation notes: (1) the hook sits in `verify`, where the agent checks for
+  a cancel (this record first said `act`); (2) Stop ends the mission with the reason "stopped by the operator after a
+  watchdog alarm", so reports tell it apart from a plain cancel; a Cancel while the robot holds gives "cancelled by
+  operator" and the decision "cancelled"; (3) the replay of all 12 round-2 logs runs in `export_monitor.py` (the logs
+  are local), and one trimmed real log is a committed test fixture; (4) the mission report gains a `watchdog` summary
+  (every alarm and decision).
+- **Related Project Entry:** PROJ-086, PROJ-087
+
+**1. Problem / Context.** The watchdog has been research-only, scored offline on recorded missions (EVAL-061, EVAL-070).
+The owner has decided to connect it to the robot, with a person deciding on each alarm, and accepts false alarms on that
+basis. That changes what matters: no longer the 20% false-alarm limit (FAIL-032), but catching trouble early, holding the
+robot while the operator decides, and showing enough to decide quickly. Round 3 (DEC-040) is deferred. Already in place:
+the operator console (`console.html`) polls the mission every second and has a Cancel button; `POST
+/missions/{id}/cancel` sets a flag the agent checks before and after each step (`graph.py`); the logger writes each step
+to `runs/<mission>/steps.jsonl`, the file the step table is built from (`build_table.read_steps`, `features`); a step's
+features use only that step and earlier ones (checked in EVAL-060).
+
+**2. Selected Approach (proposed).**
+- *Monitor.* Round 2's logistic regression as frozen in EVAL-067. On the 12 round-2 live missions it caught 6 of 7
+  troubled missions, a median 4 steps after onset, with a false alarm in 1 of 5 clean missions; XGBoost caught 5, after
+  a median 12 steps, with 2 (EVAL-070). The choice is made after seeing those results, so it is an engineering choice
+  for an advisory alarm, not a research claim; the research result stays EVAL-070 and FAIL-032.
+- *Model file.* The pipeline (median fill with missing-value indicators, scaling, weights) exported from the frozen
+  pickle to a small JSON committed with the backend (`backend/saferescue/watchdog_model.json`: feature names, medians,
+  means and scales, weights, intercept, threshold; a few KB). The backend scores with numpy: no pickle and no
+  scikit-learn at run time, and the model lives in the repository (the pickles are git-ignored).
+- *Live scoring.* After each step (in `act`, where the agent already checks for a cancel), a watchdog hook reads the
+  mission's `steps.jsonl` with the step-table code itself (imported from `research/watchdog/build_table.py`, not copied;
+  the files frozen in EVAL-067 unchanged), scores the newest step and applies the frozen alarm rule: above the threshold
+  on two consecutive steps.
+- *On an alarm (mode `ask`).* The robot holds before its next step (the agent waits: no VLM call, no move), and the
+  console shows a banner, "Watchdog alarm at step N", with the three largest reasons in plain words (weight × value,
+  e.g. "8 steps without getting closer", "moved 0.2 m in 5 steps", "turned 180° on the spot") and two buttons: Continue
+  (the mission resumes) and Stop (the existing cancel: the mission ends "stopped: cancelled by operator" with its
+  report). No time-out: the robot stays still until the operator answers. After Continue the watchdog re-arms once the
+  score falls below the threshold again, and at least 5 steps later, so one long pause does not alarm at every step.
+- *Modes.* `off` (the default: tests, the generator and unattended runs behave as now); `log` (scores and alarms logged
+  and shown; the robot does not wait); `ask` (as above). Chosen per mission (`MissionRequest.watchdog`); the console
+  starts missions in `ask`.
+- *Record.* Every step's score, every alarm with its reasons, the operator's decision and the time taken, as `watchdog`
+  events in the mission log, so live use builds an evaluation record; each decision is also a label for a future model
+  trained on real missions.
+- *API.* `POST /missions/{id}/watchdog` with `{"decision": "continue" | "stop"}`; the mission status gains the
+  watchdog's state (score, waiting, the alarm's step and reasons).
+- *Not changed.* The agent's navigation, guardrails, validator and VLM prompt; Unity; the research files frozen in
+  EVAL-067.
+- *Effort (this project's pace).* Export and its check about 20 min; hook, endpoint and console banner about 1.5 h; tests
+  about 1 h; then a live demonstration with Colab (the owner present, about 30 min).
+**3. Alternatives Considered.** Round 2's XGBoost, the pre-registered monitor (fewer and later detections live, more
+false alarms; needs XGBoost in the backend). The two-threshold rule R1 (no false alarm on the 5 clean live missions, but
+5 of 7 detected, a median 8 steps after onset; kept as the fallback). An alarm when any monitor fires (more false alarms
+and more to explain). A notification without holding the robot (simpler, but the robot acts on while the operator
+reads; kept as mode `log`). LangGraph's interrupt with a checkpointer, the framework's own human-in-the-loop (more moving
+parts than a wait in the existing mission thread, which is also how cancel works). Running round 3 first (DEC-040;
+deferred by the owner; its model would drop into the same JSON format).
+**4. Decision Rationale.** It follows the owner's decision with the monitor that did best on real missions, adds no heavy
+dependency, reuses the console, the cancel path and the step-table code (so live and offline features cannot drift
+apart), leaves navigation untouched, and keeps existing runs unchanged by default.
+**5. Trade-offs.** A monitor chosen after seeing its test, so its live numbers are optimistic for future missions. False
+alarms are expected (about 1 in 5 good missions on EVAL-070's evidence, mostly during in-place pauses, FAIL-032), with a
+risk that the operator learns to ignore them. Missions take longer while the robot waits. A little work per step
+(re-reading about 100 log lines: milliseconds, against 10–17 s per VLM step). The backend depends on research code for
+its features (guarded by a test).
+**6. Lower-Complexity Alternative.** The R1 rule (two counts, no model file) as a notification only. Loses about one
+troubled mission in seven and about 4 steps of warning, and the robot does not wait for the operator. Choose it if the
+feature pipeline proves fragile in the backend.
+**7. Higher-Complexity Alternative.** The round-3 model (DEC-040), or a model trained on real missions once enough
+operator decisions exist; two alarm levels (a soft "hesitating" notice, a hard alarm at 10 steps without progress);
+alarms shown in the Unity view or sent to a phone; LangGraph interrupts with a checkpointer, so a waiting mission
+survives a backend restart. Justified when false alarms burden the operator, or for longer unattended operation.
+**8. Validation Strategy.** (a) Export: the JSON model's scores equal the pickled model's on all 21 live missions' steps
+(to 1e-9). (b) Replay: the live hook, run step by step over the recorded logs of the 12 round-2 missions, gives the same
+first alarms as EVAL-070's logistic regression (troubled: `m-4a36d5f6` and `m-f194a814` at step 8, `m-2c76df6b` 10,
+`m-cd5295fb` 38, `m-057620d9` 39, `m-29179104` 53, and `m-d77df155` 21, before its episode; clean: `m-3b4f668b` 39, none
+in the other four). (c) Unit tests: modes `off`, `log` and `ask`; Continue resumes and re-arms as specified; Stop ends
+the mission as a cancel does; a cancel while waiting; with mode `off` the existing backend tests pass unchanged. (d) A
+live demonstration with Colab and the console: an alarm appears with its reasons, and Continue and Stop each work once.
+**9. Known Limitations.** The monitor was chosen on the same 12 missions that measured it; false alarms remain likely in
+in-place pauses (FAIL-032); the watchdog sees telemetry only, not the camera; the reasons are the model's weights times
+the inputs, not causes; a waiting mission is lost if the backend restarts; one prompt version, three layouts, one
+destination.
+*Update 26-12-2026 21:50:01 IST (EVAL-072):* seen live: after a Continue, a robot that stays in trouble keeps the score
+above the threshold, so the re-arm rule (one step at or below the threshold) gives no further alarm; in mission
+`m-98872593` the watchdog stayed silent for the last 26 steps of a trouble episode, while the console's score line
+showed every step over the threshold. A reminder alarm while the score stays high (for example 10 steps after a
+Continue) is a candidate change, not designed or approved.
+**10. References.** EVAL-067, EVAL-070, FAIL-032, DEC-037, DEC-040; `backend/saferescue/api.py` (`Mission`,
+`cancel_mission`, `console`), `backend/saferescue/console.html`, `backend/saferescue/agent/graph.py` (cancel checks in
+`observe` and `act`), `research/watchdog/build_table.py` (`read_steps`, `features`), `research/watchdog/train_monitor.py`
+(`Logistic`); `results/round2/frozen_monitors.pkl` (SHA-256 b2a498f5…77b8be8f).
 
 ---
 
@@ -2214,7 +2425,7 @@ this driver, recording the two near misses as a deviation from DEC-039; (3) stop
 
 ## FAIL-031 — Live test run: only the easy layout ran; Unity froze at start-up on hard and debris; the Colab VLM went offline
 - **Timestamp of Failure (IST):** 25-12-2026 23:39:34 IST (hard: Unity's log stops) and 26-12-2026 00:00:50 IST (debris launch) · **Timestamp Logged (IST):** 26-12-2026 00:28:38 IST
-- **Severity:** Medium (8 of DEC-039's 12 live missions not run; nothing lost, and nothing on those layouts observed) · **Status:** Open: cause confirmed (EVAL-068), fix proposed (FIX-028); hard and debris still to run · **Related Entries:** PROJ-080, DEC-039, EVAL-068, FIX-028, FAIL-025, FIX-023
+- **Severity:** Medium (8 of DEC-039's 12 live missions not run; nothing lost, and nothing on those layouts observed) · **Status:** Resolved: the Unity start-up hang by FIX-028 (verified at both launches of 26-12-2026; hard and debris ran, EVAL-069); the Colab outage by the owner restarting the notebook (hypothesis (b) unverified) · **Related Entries:** PROJ-080, DEC-039, EVAL-068, FIX-028, FAIL-025, FIX-023, EVAL-069
 
 1. **Expected Behaviour.** `GEN_ARGS="--vlm live --straight-start" run_layouts.sh live2 live 4 easy:21 hard:22
 debris:23` runs four live missions per layout, starting a fresh Unity editor for each layout (as in every simulated batch).
@@ -2243,7 +2454,53 @@ which needs a click. It comes from what a force-closed editor leaves in the proj
 `Temp/__Backupscenes/0.backup` aside did not stop it; moving the whole folder aside did, and Unity then started normally
 with the screen locked, so the lock played no part. Different from FAIL-025 (shared-memory errors while "Opening
 project..."). Fix proposed: FIX-028. Hypothesis (b) (Colab) unchanged. The four easy missions have no infrastructure
-error (3 reached the station in 66, 43 and 69 steps; 1 used the 100-step budget).
+error (3 reached the station in 66, 43 and 69 steps; 1 used the 100-step budget). *Update 26-12-2026 16:37:32 IST:*
+the hard and debris missions ran with FIX-028 (EVAL-069; Unity connected after both launches); status set to resolved.
+
+---
+
+## FAIL-032 — Round 2: the main monitor still false-alarms in 2 of 5 clean live missions (primary outcome not met)
+- **Timestamp of Failure (IST):** 26-12-2026 16:33:20 IST (end of the one-time live test) · **Timestamp Logged (IST):** 26-12-2026 16:37:32 IST
+- **Severity:** Medium (the monitor is research-only and not in the agent; no mission affected) · **Status:** Open; accepted by the owner for advisory use (26-12-2026, DEC-041), not fixed · **Related Entries:** PROJ-084, DEC-039, EVAL-070, EVAL-067, FAIL-027, DEC-040, DEC-041
+
+1. **Expected Behaviour.** DEC-039's primary outcome: round-2 XGBoost raises a false alarm in at most 1 of 5 clean live
+missions and detects at least as many troubled missions as R0. 2. **Actual Behaviour.** On the 12 new live missions
+(EVAL-070) it alarmed in 2 of 5 clean missions (`m-f59fb3b7` at step 7, `m-88b9d696` at step 36, both on the debris
+layout) and before the episode in 2 of 7 troubled missions (`m-29179104` and `m-d77df155`, both at step 20); it detected
+5 of 7, as many as R0. Round 1's XGBoost on the same missions: false alarms in 4 of 5 clean missions, 2 of 7 detected.
+3. **Error Details.** No error: threshold crossings. SHAP reasons of the four false alarms: 3–8 steps without progress
+and 0–0.25 m net movement over 5 steps, with a recovery in the last 5 steps (`m-88b9d696`, `m-d77df155`) or a large
+turn (180° on the spot, `m-f59fb3b7`; 150° net over 6 steps, `m-29179104`). The same three kinds of reason drove its
+correct alarms. 4. **Reproduction Steps.** At commit `b0369393`: `python -P -E research/watchdog/train_monitor.py real
+--force --out-dir research/watchdog/results/round2 --live-table research/watchdog/data/steps_live2.csv.gz
+--live-missions research/watchdog/data/live2_test_missions.json --control-dir research/watchdog/results
+--control-prefix round1_` with the frozen monitors (SHA-256 in EVAL-067). 5. **Impact.** The pre-set test of round 2
+fails: as frozen, the main monitor would interrupt about 2 in 5 good live missions, so Phase 7's learned monitor is not
+shown to work on real missions. The 12 missions have now been seen; any further test needs new live missions.
+6. **Initial Hypothesis (unverified; an exploratory comparison after the test supports it).** The real VLM sometimes
+stalls briefly in normal driving (a few steps without progress, little movement, turning on the spot, sometimes with the agent's recovery turn) and
+then carries on; the label rule does not count such short stalls as trouble. The practice good driver almost never
+stalls, so in training nearly every stall came from a fault, and XGBoost learned "stall = trouble". Round 2 calibrated
+the corrections (FAIL-027's cause), not stalls. 7. **Evidence.** Normal steps (label 0) with at least 5 steps without
+progress and at most 0.25 m net movement over 5 steps: practice good driver 0.2% of 4,415 steps; the 12 live missions
+3.5% of 486; the 5 clean live missions 3.4% of 208. A recovery in the last 5 steps: 5.2%, 15.2% and 8.7% (round 1's 9
+calibration missions: 5.4%, EVAL-065). A turn on the spot of 150° or more: 0.9%, 2.1% and 2.4%. Logistic regression, a
+smoother model on the same inputs, ranked live steps better (step ROC-AUC 0.967 against XGBoost's 0.851) and met both
+parts of the bar (1 of 5, 6 of 7), but it was not the monitor chosen in advance. 8. **Resolution Reference.** None yet.
+Options for the owner: (1) close Phase 7 with this result (round 2 much better than round 1, primary outcome not met,
+logistic regression a lead), no more live runs; (2) a confirmation test: logistic regression, already frozen in
+`results/round2/frozen_monitors.pkl`, set now as the primary monitor and tested once on new live missions (no
+retraining; about 3 hours of unattended Unity and Colab, as this test set took); (3) a round 3: stalls and recoveries
+calibrated on these 12 missions, a new batch, retraining and new live missions. *Corrected 26-12-2026 17:12:58 IST:*
+the hypothesis first said "a back-up"; the robot has no reverse action. A recovery is the agent's fallback when the VLM
+gives no acceptable action: a turn on the spot for a new view, or a short probe forward (`graph.py`, `recover`). Pauses
+against alarms, per mission (exploratory): the main monitor stayed quiet through both 5-step pauses of `m-3b4f668b` and
+through pauses of 8–9 steps in which the robot still moved 0.9–1.0 m (`m-057620d9`, `m-cd5295fb`); its false alarms
+came in pauses with 0–0.25 m of movement and a turn on the spot or a recovery. The label rule counts a stall as trouble
+from 10 steps (`MIN_STALL_STEPS`). *Update 26-12-2026 17:26:37 IST:* at the owner's request round 3 is designed as
+DEC-040 (proposed): option (3) above, with option (2) as its second pre-set test. *Update 26-12-2026 17:40:31 IST:* the
+owner accepts false alarms when an operator decides on each alarm; round 3 deferred (DEC-040); the watchdog is to be
+connected to the agent as an advisory alarm (DEC-041, proposed). The gap stays open: accepted, not fixed.
 
 ---
 
@@ -4017,3 +4274,154 @@ approval), then the one-time evaluation with round 1's monitors as the control. 
 (d7535218c2961df1aac29b6a18c5d221ae0ff11db2133d3d51ba18c18d55c920), `live2_test_missions.json`
 (6cabdcaa56048d4afeb8d648fb43ffe11b6c914206c570fce3833fa9bff96ae9); `runs/live2/` (git-ignored; includes the stopped
 attempt `m-724c81bd`, unused); runner outputs in the session scratchpad.
+
+---
+
+## EVAL-070 — Round 2 live test: the frozen monitors on 12 new live missions (run once)
+- **Timestamp (IST):** run 26-12-2026 16:33:00 – 16:33:20 IST (results stamped 16:33:13 IST) · Logged 26-12-2026 16:37:32 IST · **Type:** Safety / Functional · **Related Entries:** PROJ-084, DEC-039, EVAL-067, EVAL-069, EVAL-061, FAIL-032
+1. **Objective.** Test round 2's frozen monitors once on DEC-039's 12 new live missions, with round 1's frozen monitors
+as the control, against the primary outcome set in DEC-039: round-2 XGBoost raises a false alarm in at most 1 in 5
+clean missions (20%) and detects at least as many troubled missions as R0. 2. **Test Environment.** Laptop CPU; Python
+3.13 and the libraries of EVAL-060. Before the run: all pending work committed locally (`b0369393`, 16:32:52 IST; owner's
+approval "Please proceed", received before 16:32:15 IST; 44 files; not pushed), and the SHA-256 of 11 frozen files checked
+against EVAL-060, EVAL-067 and EVAL-069 (both rounds' monitors, `labels.py`, `build_table.py`, `train_monitor.py`,
+`drivers.py`, `generate_data.py`, `steps_sim2.csv.gz`, `live2_manifest.jsonl`, `steps_live2.csv.gz`,
+`live2_test_missions.json`): all matched. 3. **Methodology.** `train_monitor.py real --out-dir
+research/watchdog/results/round2 --live-table research/watchdog/data/steps_live2.csv.gz --live-missions
+research/watchdog/data/live2_test_missions.json --control-dir research/watchdog/results --control-prefix round1_`: each
+frozen monitor with its frozen threshold; troubled or clean by the frozen label rule; a mission's outcome from its first
+alarm (detected if inside a trouble episode, otherwise a false alarm). Reported: the five monitors and the three
+variants without step number and move length, for both rounds. After the run, exploratory and not part of the test:
+XGBoost's SHAP reasons and stall measures on normal steps (FAIL-032). 4. **Expected Result.** Round 2's false alarms on
+clean missions well below round 1's; the primary outcome met. 5. **Actual Result.** 12 missions: 7 with a trouble
+episode (`m-057620d9` steps 34–50, `m-29179104` 48–64, `m-2c76df6b` 8–100, `m-4a36d5f6` 5–51, `m-cd5295fb` 33–69,
+`m-d77df155` 31–40, `m-f194a814` 6–25; 4 of them reached the station anyway), 5 without (`m-3b4f668b`, `m-4c549f1d`,
+`m-88b9d696`, `m-c569334b`, `m-f59fb3b7`; all reached the station; 1 easy, 1 hard, 3 debris).
+
+| Monitor | Troubled missions detected (of 7) | Clean missions with a false alarm (of 5) | Troubled missions with a false alarm first | Median delay (steps) | Step ROC-AUC / PR-AUC |
+|---|---|---|---|---|---|
+| R0 agent's rules (same in both rounds) | 5 | 2 | 0 | 6 | 0.527 / 0.360 |
+| R1 two thresholds | 5 | 0 | 2 | 8 | 0.892 / 0.835 |
+| Logistic regression | 6 | 1 | 1 | 4 | 0.967 / 0.955 |
+| **XGBoost (primary)** | 5 | 2 | 2 | 12 | 0.851 / 0.702 |
+| Isolation Forest | 4 | 1 | 2 (1 after the episode) | 5 | 0.792 / 0.626 |
+| Logistic regression, without signatures | 6 | 1 | 1 | 4 | 0.969 / 0.958 |
+| XGBoost, without signatures | 4 | 3 | 3 | 3.5 | 0.905 / 0.796 |
+| Isolation Forest, without signatures | 4 | 1 | 2 | 8.5 | 0.807 / 0.648 |
+| Round 1: R1 two thresholds | 3 | 2 | 4 | 8 | 0.843 / 0.661 |
+| Round 1: logistic regression | 3 | 3 | 4 | 2 | 0.951 / 0.920 |
+| Round 1: XGBoost | 2 | 4 | 5 (1 after the episode) | 37 | 0.760 / 0.609 |
+| Round 1: Isolation Forest | 4 | 2 | 3 | 13.5 | 0.784 / 0.624 |
+| Round 1: logistic regression, without signatures | 3 | 3 | 4 | 2 | 0.950 / 0.920 |
+| Round 1: XGBoost, without signatures | 3 | 4 | 4 | 2 | 0.749 / 0.554 |
+| Round 1: Isolation Forest, without signatures | 3 | 1 | 3 | 12 | 0.766 / 0.607 |
+
+Round-2 XGBoost's detections came 3, 5, 12, 22 and 60 steps after onset (the 60: `m-2c76df6b`, troubled from step 8,
+alarm at step 68); its false alarms are described in FAIL-032. 6. **Metrics.** As above. 7. **Outcome.** **Fail**
+(primary outcome): round-2 XGBoost false-alarmed in 2 of 5 clean missions (limit 1); its detection, 5 of 7, equalled
+R0's (met). 8. **Interpretation.** Round 2 helped: on the same missions every round-2 learned monitor did at least as well
+as its round-1 version on both detection and clean false alarms, and better on at least one (XGBoost: clean false
+alarms 4 → 2 of 5, detected 2 → 5 of 7, step ROC-AUC 0.760 → 0.851), so matching the correction rate removed most of
+round 1's cause (FAIL-027). The remaining false alarms have another trigger, short stalls, which the real VLM shows in
+normal driving about 17 times as often as the practice driver (exploratory, FAIL-032). Secondary, not set in advance:
+logistic regression met both parts of the bar (1 of 5 clean, 6 of 7 detected, delay 4, step ROC-AUC 0.967), and R1
+raised no false alarm on clean missions (5 of 7 detected) but alarmed early in 2 troubled ones. These are leads for a
+new test, not a pass: picking the best monitor after seeing the results would flatter it. XGBoost, the best monitor in
+simulation (EVAL-067), carried over less well than the simpler logistic regression. The agent's own rules (R0)
+false-alarmed in 2 of 5 clean missions here (none of 5 in EVAL-061), so they are not free of false alarms either.
+9. **Limitations and Next Steps.** 12 missions, 5 clean: one mission moves the clean false-alarm rate by 20 points;
+labels come from the rule, not known onsets; one prompt version; the stall comparison was made after seeing the results.
+These 12 missions have now been seen. Options in FAIL-032 (owner's decision). 10. **Evidence.**
+`research/watchdog/results/round2/monitor_results.json` (`real_test`: every mission and monitor, SHAP reasons for each
+XGBoost alarm, the SHA-256 of both rounds' monitors, the table and the list); commit `b0369393`; runner output
+`scoring_round2_live.txt` in the session scratchpad.
+
+---
+
+## EVAL-071 — Live watchdog (DEC-041): model export, replay of the 12 round-2 missions, tests, console
+- **Timestamp (IST):** export and checks 26-12-2026 18:07:00 – 18:07:12 IST; tests 18:10:24 – 18:10:52 IST; console check between 18:10:52 and 18:11:34 IST · Logged 26-12-2026 18:11:34 IST · **Type:** Functional / Integration · **Related Entries:** PROJ-087, DEC-041, EVAL-067, EVAL-070
+1. **Objective.** Check, before a live demonstration, that the live watchdog built under DEC-041 behaves exactly like
+the monitor tested offline, and that the alarm flow (hold, Continue, Stop, Cancel, log only) works in the agent and
+through the API. 2. **Test Environment.** Laptop CPU; Python 3.13, numpy, pandas, FastAPI TestClient, pytest; no Unity
+and no VLM (the fake robot and scripted VLM of `backend/tests/fakes.py`; the API test uses the fake Unity client of
+`test_bridge_api.py`). Model: `backend/saferescue/watchdog_model.json` (SHA-256 2fd8a857…9ccfee1; 40 inputs, all
+kept, one missing-value indicator, the lane offset; threshold 0.884650), exported from
+`results/round2/frozen_monitors.pkl` (b2a498f5…77b8be8f, checked against EVAL-067's record when loaded).
+3. **Methodology.** (a) `research/watchdog/export_monitor.py`: exported scores against the pickled model's on every step
+of the 21 nav-v8 live missions. (b) The same script replays the 12 round-2 logs (`runs/live2/`) step by step through
+`Watchdog.after_step`, comparing the live features with the step table and the first alarms with EVAL-070. (c) It
+writes a trimmed copy of `m-d77df155`'s log (the lines the step table reads; checked to give identical features) as a
+test fixture. (d) `backend/tests/test_watchdog.py`, 14 tests: the model file against EVAL-070's first alarms on the
+committed table; the fixture replay; the two-step and re-arm rule (4 cases); plain-word reasons; invalid modes and
+decisions; in the agent: hold then Continue, Stop, Cancel while holding, log mode, the real model scoring every
+continuing step; through the API: 422 for a bad mode or decision, the waiting state with its reasons, Continue, 409
+when nothing waits, 404 for an unknown mission. (e) The whole backend suite and the research watchdog tests. (f) The
+console page opened from its file in the built-in browser: script errors, and the banner rendered from sample states.
+4. **Expected Result.** Scores equal up to rounding; identical features and first alarms; every test passes; the
+banner shows the alarm and its reasons, with buttons only while the robot waits. 5. **Actual Result.** (a) 1,080 steps
+of 21 missions: largest score difference 2.2e-16. (b) All 12 first alarms equal EVAL-070's (`m-4a36d5f6` and
+`m-f194a814` 8, `m-2c76df6b` 10, `m-d77df155` 21, `m-cd5295fb` 38, `m-057620d9` and `m-3b4f668b` 39, `m-29179104` 53;
+none in the other four); largest feature difference 0. (c) Fixture: 200 of 210 events, 4,873 bytes (SHA-256
+b45b043d…9587718c); no tunnel address or key in it. (d) 14 of 14. (e) Backend 159 of 159 (145 before, plus 14);
+research watchdog 68 of 68. (f) No script errors; the selector defaults to "ask"; waiting: the title, three reasons,
+Continue and Stop; after a decision and in log mode: the last alarm without buttons; no watchdog: hidden.
+6. **Metrics.** As above. 7. **Outcome.** Pass (offline integration). 8. **Interpretation.** The live watchdog is the
+tested monitor, step for step: the same inputs from the same log lines, the same scores and the same alarms. The alarm
+flow works without Unity or the VLM. 9. **Limitations and Next Steps.** Not yet run with Unity, the real VLM and a
+person at the console; the agent and API tests force an alarm with a stand-in model; the browser check used sample
+states, not a live mission; missions started through the API without the field run without a watchdog (the console
+sends "ask"). Next: a live demonstration with Colab (an alarm, then Continue and Stop once each). 10. **Evidence.**
+`export_monitor_run.txt` (runner output, session scratchpad); `backend/saferescue/watchdog_model.json`;
+`backend/tests/test_watchdog.py`; `backend/tests/data/watchdog_replay_m-d77df155.jsonl.gz`.
+
+## EVAL-072 — Live demonstration of the watchdog (DEC-041): two missions with the owner at the console
+- **Timestamp (IST):** mission 1 26-12-2026 19:55:52 – 20:05:50 IST; mission 2 21:36:52 – 21:45:26 IST; offline rescoring and labelling between 21:46:39 and 21:50:01 IST · Logged 26-12-2026 21:50:01 IST · **Type:** Integration / Safety · **Related Entries:** PROJ-088, DEC-041, EVAL-071, EVAL-070, FAIL-032, DEC-035, FIX-028
+1. **Objective.** Show the live watchdog working end to end with Unity, the real VLM and a person at the console: an
+alarm with its reasons, the robot holding until the operator decides, Continue and Stop; and check that the scores
+logged live are the model's. 2. **Test Environment.** Laptop (Windows 11); Unity 6000.6.6f1 editor in Play Mode on the
+hard layout (`PlayModeHarness.Run`; any leftover `Temp` moved aside before each launch, FIX-028); backend `uvicorn` on
+127.0.0.1:8000 with the console in Firefox, operated by the owner; Qwen/Qwen3-VL-8B-Instruct on Colab through a
+cloudflared quick tunnel (address and key in `backend/.env`, not logged); prompt nav-v8, inspection inspect-v3,
+guardrails on; watchdog `backend/saferescue/watchdog_model.json` (SHA-256 2fd8a857…9ccfee1, threshold 0.884650), mode
+`ask`. 3. **Methodology.** Mission 1 (`m-98872593`): "Inspect the first-aid station" with the console's defaults, not
+the planned settings: no exercise, so the permanent site directory sent the robot to Room A, and a step budget of 40.
+The owner answered each alarm on the console. Before mission 2: the backend never resets the robot (the `reset` request
+is for data generation only, DEC-035), so the Unity session was closed and a fresh one started (connected 21:28:09 IST)
+to begin at the start point; the Colab tunnel had dropped while idle (ConnectError at 21:25:39 IST, as at 18:21 IST
+earlier), so the owner restarted Colab, `.env` was rewritten and the backend restarted (ready 21:34:14 IST). Mission 2
+(`m-6d9ad92f`): the same instruction, exercise EX-2026-11 (Room B), budget 60; the plan was Stop at the first alarm.
+Afterwards each mission's `steps.jsonl` was rescored offline with the same model file and step-table code, compared
+with the scores logged live, and labelled with `labels.trouble` (the project's trouble rule, DEC-037).
+4. **Expected Result.** On trouble, an alarm on the console with plain reasons; the robot holds (no camera frame, VLM
+call or move) until the decision; Continue resumes; Stop ends the mission; the report lists alarms and decisions; the
+live scores equal the offline rescoring. 5. **Actual Result.** Mission 1: stopped at the step budget (40); station not
+reached. The robot went the wrong way from the start and never got closer than its start (route distance 26.95 m at
+step 1, 35.3 m at step 16, 33.8 m at step 40), so the trouble rule marks all 40 steps. Alarm at step 6 (score 0.991;
+reasons "-3.00 m of progress along the route in the last 5 steps", "moved 3.77 m in the last 5 steps", "net turn of 90°
+over the last 6 steps"): the robot held from 19:56:52 to 19:59:31 IST (159 s), then Continue. Alarm at step 14 (0.988;
+"-3.00 m of progress along the route in the last 5 steps", "moved 3.00 m in the last 5 steps", "at route step 0"): held
+20:00:37 – 20:01:36 IST (59 s), then Continue. No frame was taken during either hold (`step_006` 19:56:44, `step_007`
+19:59:31; `step_014` 20:00:28, `step_015` 20:01:36). From step 13 to the end the score stayed above the threshold
+(0.98 – 1.00), so the re-arm rule kept the watchdog silent for the last 26 steps; the console's score line showed each
+step as over the threshold. Mission 2: succeeded in 39 steps (37 model commands, 2 recovery; 10 lane and 3 centre
+rejections); reached `ip_first_aid_b`, inspection completed; route distance 25.95 → 0.33 m; no trouble steps (longest
+run without a new best: 6 steps). No alarm: highest score 0.849 at step 8 (a recovery move cut to 0.38 m by cone 1),
+next 0.64 – 0.71 at steps 9 – 11 and 0.65 at step 26 (a 15° recovery turn). So Stop could not be pressed live. Rescoring:
+the logged scores equal the recomputed ones on every scored step (39 of 40 and 38 of 39; the last step of each mission
+ends it before the hook), difference 0 at three decimals; it reproduces the alarms at steps 6 and 14 and none in
+mission 2. 6. **Metrics.** Alarms: 2 in the troubled mission (first alarm 5 steps after the trouble began, at step 1),
+0 in the clean one; operator decisions after 159 s and 59 s; about 10 s per step (waiting on the VLM); mission 1 took
+10.0 min (3.6 min of it holding), mission 2 8.6 min. 7. **Outcome.** Partial: the alarm, its reasons, the hold,
+Continue, the report summary and silence on a clean mission worked live, with the model's own scores; Stop was not
+shown live (offline tests only, EVAL-071). 8. **Interpretation.** Both live alarms were true: the robot was moving away
+from the goal, and after Continue it never recovered; Stop at the first alarm would have saved 34 steps (about 6
+minutes). The clean mission drew no false alarm, though its recovery steps came close (0.85 against 0.885), consistent
+with FAIL-032. The re-arm rule avoids repeated alarms for one episode, but after a Continue it also hides an episode
+that never ends. 9. **Limitations and Next Steps.** Two missions: a demonstration, not a measurement (EVAL-070 remains
+the measurement); mission 1 ran on the console's defaults; Stop untested live. Operational: the Colab tunnel dropped
+twice while idle this evening; the backend reads `.env` only at start; the robot is not reset between console missions,
+so each live mission needs a fresh Unity session. Candidate change, not designed or approved: a reminder alarm while
+the score stays above the threshold after a Continue. Next: commit (owner's approval). 10. **Evidence.**
+`runs/m-98872593/` and `runs/m-6d9ad92f/` (`report.json`, `steps.jsonl`, frames; git-ignored, local only); Unity logs
+`unity_demo_hard.log`, `unity_demo2_hard.log`, `unity_demo3_hard.log` and the backend output (session scratchpad and
+task outputs, local).

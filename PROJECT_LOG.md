@@ -909,3 +909,58 @@ What changed, and when. Reasoning, failures and evaluations are in `ENGINEERING_
 - **Verification:** EVAL-069 (12/12 missions, no infrastructure errors; rerun start equal to the plan; fingerprints recorded).
 - **Engineering References:** EVAL-069, DEC-039, FIX-028, PROJ-081, PROJ-082
 - **Next Action:** Commit all pending work (owner's approval), then the one-time evaluation: `train_monitor.py real --out-dir research/watchdog/results/round2 --live-table research/watchdog/data/steps_live2.csv.gz --live-missions research/watchdog/data/live2_test_missions.json --control-dir research/watchdog/results --control-prefix round1_`.
+
+### PROJ-084 — Round 2 committed and live-tested once: primary outcome not met, though much better than round 1
+- **Timestamp (IST):** owner's approval received 26-12-2026 before 16:32:15 IST; commit 16:32:52 IST; evaluation 16:33:00 – 16:33:20 IST · Logged 26-12-2026 16:37:32 IST
+- **Phase:** 7 · **Category:** Milestone · **Status:** Verified (evaluation run once; outcome: fail)
+- **Change:** With the owner's approval ("Please proceed"), the fingerprints of 11 frozen files were checked (all matched) and all pending round-2 work was committed locally as `b0369393` (44 files: code, tests, calibration, check and batch data, the 12 live missions with their table and test list, logs); not pushed. The one-time evaluation then ran (EVAL-070): round-2 XGBoost detected 5 of 7 troubled missions (R0: 5) but false-alarmed in 2 of 5 clean missions (limit 1), so DEC-039's primary outcome was not met (FAIL-032). Round 1's XGBoost on the same missions: 2 of 7 detected, 4 of 5 false alarms. Round-2 logistic regression: 6 of 7 and 1 of 5 (secondary, not set in advance). FAIL-031 marked resolved.
+- **Previous State:** 12 live missions collected, not scored; round-2 work uncommitted (PROJ-083).
+- **New State:** DEC-039's live test done once. Round 2 improves every learned monitor over round 1 but misses its pre-set bar; the remaining false alarms come from short stalls of the real VLM that the practice driver lacks (exploratory). The 12 missions have now been seen. The results file and these log updates are not committed.
+- **Files/Components Affected:** commit `b0369393` (44 files); `research/watchdog/results/round2/monitor_results.json` (`real_test` added); `ENGINEERING_LOG.md` (EVAL-070, FAIL-032, DEC-039 status, FAIL-031 status); `PROJECT_CHARTER.md`; `research/watchdog/README.md`
+- **Verification:** Fingerprints matched before the commit; 44 files staged and none excluded (`backend/.env` and the frozen pickles git-ignored); working tree clean after the commit; evaluation exit 0; the results file records the SHA-256 of both rounds' monitors, the live table and the test list.
+- **Engineering References:** EVAL-070, FAIL-032, DEC-039, EVAL-067, EVAL-069, FAIL-031
+- **Next Action:** The owner chooses among FAIL-032's options: close Phase 7 with this result; a confirmation test of the frozen logistic regression on new live missions; or a round 3. Then DEC-038 (Phase 6). Committing the results and pushing need the owner's approval.
+
+### PROJ-085 — Round 3 design drafted (DEC-040, proposed): normal pauses in the practice driver
+- **Timestamp (IST):** 26-12-2026 17:26:37 IST (design) · Logged 26-12-2026 17:28:09 IST
+- **Phase:** 7 · **Category:** Documentation · **Status:** Planned (awaiting the owner's approval)
+- **Change:** At the owner's request ("Draft round 3 design"), the real VLM's normal pauses were measured on the 21 live missions (saved step tables, read-only): stay-in-place pauses 1.44 per 100 normal steps against 0.11 for the practice driver, mostly in the corridor, turning on the spot with frequent rejections. Round 3 drafted as DEC-040: pause spells in the realistic driver at the live rate, a check with criteria set in advance, a new 300-mission batch, the DEC-037 monitors retrained unchanged, 12 new live missions, one evaluation (primary: round-3 XGBoost; second pre-set test: round 2's frozen logistic regression). Earlier this hour, "a back-up" in FAIL-032 and the README was corrected: the robot has no reverse action; a recovery is a turn on the spot or a short probe forward.
+- **Previous State:** Round 2 evaluated, primary outcome not met (PROJ-084, FAIL-032); next step undecided.
+- **New State:** Round 3 designed, not approved; no code changed.
+- **Files/Components Affected:** `ENGINEERING_LOG.md` (DEC-040; FAIL-032 correction and update notes); `research/watchdog/README.md` (wording); `PROJECT_CHARTER.md`
+- **Verification:** Not applicable (design). Measurements: counts from `steps_live.csv.gz`, `steps_live2.csv.gz` and `steps_sim2.csv.gz` with their test lists; the recovery count reconstructed per step from `recovery_5` without anomalies.
+- **Engineering References:** DEC-040, FAIL-032, EVAL-070, DEC-039
+- **Next Action:** The owner approves, changes or rejects DEC-040. If approved: implement (no other code changes), run the check, then the batch.
+
+### PROJ-086 — Owner decision: the watchdog will be connected to the robot as an advisory alarm; round 3 deferred
+- **Timestamp (IST):** owner's decision received 26-12-2026 before 17:40:31 IST; design 17:40:31 IST · Logged 26-12-2026 17:41:53 IST
+- **Phase:** 7 · **Category:** Scope Change · **Status:** Planned (design awaiting the owner's approval)
+- **Change:** The owner decided to connect the watchdog to the robot, accepting false alarms because an operator decides on each alarm whether to stop the robot or let it continue. Recorded: round 3 deferred (DEC-040); FAIL-032 accepted for advisory use, not fixed. The connection is designed as DEC-041 (proposed): round 2's logistic regression (best on the live test) exported to a small JSON; scored after every step from the mission's own `steps.jsonl` with the step-table code; on an alarm the robot holds and the console shows the reasons with Continue and Stop; modes `off` (default), `log` and `ask`; every score, alarm and decision logged.
+- **Previous State:** Watchdog research-only, scored offline; round 3 proposed (PROJ-085).
+- **New State:** The watchdog is to become part of the system as an advisory alarm with a human decision; design proposed; no code changed.
+- **Files/Components Affected:** `ENGINEERING_LOG.md` (DEC-041; DEC-040 and FAIL-032 status); `PROJECT_CHARTER.md` (scope, architecture, roadmap, status)
+- **Verification:** Not applicable (design).
+- **Engineering References:** DEC-041, DEC-040, FAIL-032, EVAL-070
+- **Next Action:** The owner approves, changes or rejects DEC-041. If approved: export and check the model, build the hook, endpoint and console banner with tests, then a live demonstration with Colab.
+
+### PROJ-087 — Watchdog connected to the agent (DEC-041 implemented); checked without Unity
+- **Timestamp (IST):** owner's approval received 26-12-2026 before 18:00:15 IST; export and checks 18:07:00 – 18:07:12 IST; tests 18:10:24 – 18:10:52 IST · Logged 26-12-2026 18:11:34 IST
+- **Phase:** 7 · **Category:** Integration · **Status:** Implemented; verified offline (EVAL-071); live demonstration pending
+- **Change:** New `backend/saferescue/watchdog.py` (the exported model, live features from the step-table code, the two-step alarm and re-arm rule, plain-word reasons, holding for the operator), `backend/saferescue/watchdog_model.json` (round 2's logistic regression as plain numbers) and `research/watchdog/export_monitor.py` (export and checks). The agent scores every continuing step in `verify`; in mode `ask` it holds after an alarm until the operator answers (Continue resumes; Stop ends the mission); the report lists alarms and decisions. API: `MissionRequest.watchdog` (`off` by default, `log`, `ask`), the watchdog's state in the mission status, `POST /missions/{id}/watchdog`. Console: a watchdog selector (default "ask"), a score line, and an alarm banner with reasons and Continue / Stop buttons. Tests: 14 new, with one trimmed real mission log as a fixture.
+- **Previous State:** Watchdog research-only; connection designed (PROJ-086).
+- **New State:** The watchdog runs inside the agent as an advisory alarm when a mission asks for it; existing callers unchanged (mode `off` by default).
+- **Files/Components Affected:** `backend/saferescue/watchdog.py`, `backend/saferescue/watchdog_model.json` (new); `backend/saferescue/schemas.py`, `backend/saferescue/agent/graph.py`, `backend/saferescue/api.py`, `backend/saferescue/console.html`; `backend/tests/test_watchdog.py`, `backend/tests/data/watchdog_replay_m-d77df155.jsonl.gz` (new); `research/watchdog/export_monitor.py` (new), `research/watchdog/README.md`; `ENGINEERING_LOG.md` (DEC-041 status, EVAL-071); `PROJECT_CHARTER.md`
+- **Verification:** EVAL-071: exported scores equal the pickled model's (largest difference 2.2e-16 on 1,080 steps); the 12 round-2 logs replay with identical features and EVAL-070's first alarms; backend tests 159/159, research watchdog tests 68/68; console checked in the browser with sample states.
+- **Engineering References:** DEC-041, EVAL-071, EVAL-070, EVAL-067
+- **Next Action:** A live demonstration with Colab and the owner at the console: an alarm, then Continue and Stop once each. Committing needs the owner's approval.
+
+### PROJ-088 — Live demonstration of the watchdog: two missions with the owner at the console
+- **Timestamp (IST):** mission 1 26-12-2026 19:55:52 – 20:05:50 IST; mission 2 21:36:52 – 21:45:26 IST · Logged 26-12-2026 21:50:01 IST
+- **Phase:** 7 · **Category:** Milestone · **Status:** Verified live in part (EVAL-072): alarms, the hold and Continue; Stop covered by offline tests only
+- **Change:** The watchdog ran live with Unity (hard layout), Qwen3-VL-8B on Colab and the owner at the console (mode `ask`). Mission 1 (`m-98872593`, console defaults: Room A, 40 steps) went the wrong way from the start; alarms at steps 6 and 14 each held the robot until the owner chose Continue (after 159 s and 59 s); it stopped at the step budget without reaching the station. Mission 2 (`m-6d9ad92f`, EX-2026-11, 60 steps) reached the station in Room B in 39 steps with the inspection completed and no alarm. The scores logged live equal the offline recomputation on every step. Between the missions Unity was restarted (the backend does not reset the robot) and, after the Colab tunnel dropped, `.env` was rewritten and the backend restarted. No code changed.
+- **Previous State:** Watchdog connected and checked offline only (PROJ-087, EVAL-071).
+- **New State:** Watchdog demonstrated live. Observed: after a Continue, a robot that stays in trouble gets no further alarm under the re-arm rule (26 silent steps in mission 1); a reminder alarm is a candidate change, not designed.
+- **Files/Components Affected:** `ENGINEERING_LOG.md` (EVAL-072; DEC-041 status and note); `PROJECT_CHARTER.md` (status); `research/watchdog/README.md`; mission logs in `runs/` (git-ignored)
+- **Verification:** EVAL-072: mission reports and logs; offline rescoring (difference 0) and the trouble rule (mission 1 troubled from step 1, mission 2 clean).
+- **Engineering References:** EVAL-072, DEC-041, EVAL-071, DEC-035, FIX-028
+- **Next Action:** Commit the watchdog connection, results and logs (owner's approval). Optional: a reminder-alarm design. Then DEC-038 (Phase 6).

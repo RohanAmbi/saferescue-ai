@@ -148,8 +148,56 @@ round 1 2.2%).
 XGBoost caught 36 of 36 troubled missions with no false alarms, a median 3 steps after onset; logistic regression 35,
 no false alarms, 4 steps; the Isolation Forest 35, one false alarm, 11 steps; the two-threshold rule 31, one false alarm;
 the agent's own rules 35 but with false alarms in 2 of 24 good missions. With realistic normal behaviour, rejection
-counts alone stop meaning trouble; XGBoost now relies most on recoveries and steps without progress. The live test on
-12 new missions is next.
+counts alone stop meaning trouble; XGBoost now relies most on recoveries and steps without progress.
+
+**Round 2 live test, run once** (EVAL-070; code, missions and test list committed beforehand in `b0369393`). 12 new
+live missions (4 per layout), 7 with a trouble episode and 5 without; round 1's frozen monitors scored on the same
+missions as the control:
+
+| Monitor | Troubled missions detected (of 7): round 2 / round 1 | Clean missions with a false alarm (of 5): round 2 / round 1 |
+|---|---|---|
+| R0: the agent's own rules (unchanged) | 5 / 5 | 2 / 2 |
+| R1: two thresholds | 5 / 3 | 0 / 2 |
+| Logistic regression | 6 / 3 | 1 / 3 |
+| XGBoost (primary) | 5 / 2 | 2 / 4 |
+| Isolation Forest | 4 / 4 | 1 / 2 |
+
+The bar set in advance (XGBoost: a false alarm in at most 1 of 5 clean missions, and at least as many detections as R0)
+was not met: 2 of 5 (FAIL-032). Round 2 helped every learned monitor. The remaining false alarms come from short stalls
+(a few steps without progress, turning on the spot, sometimes with the agent's recovery turn), which the real VLM shows in normal driving about 17
+times as often as the practice driver (a check made after the test). Logistic regression met the bar here: a lead for a
+new test rather than a result, since it was not the monitor chosen in advance. Lesson: matching one part of normal
+behaviour (corrections) is not enough; every signal a monitor relies on needs a realistic normal range in training.
+
+## The live watchdog (DEC-041)
+
+The owner decided to connect the watchdog to the robot as an advisory alarm: false alarms are acceptable because a
+person decides. Round 2's logistic regression, the best monitor on the live test, runs inside the agent
+(`backend/saferescue/watchdog.py`):
+
+- after every step that does not end the mission it builds the step's features with this folder's step-table code from
+  the mission's own log, scores them and applies the tested rule (above the threshold, 0.885, on two consecutive steps);
+- mode `ask` (the console's default): the robot holds, and the console shows the alarm with its three main reasons in
+  plain words and Continue / Stop buttons; mode `log`: alarms are logged and shown only; mode `off` (the API's
+  default): no watchdog;
+- after an alarm it re-arms once the score has been back at or below the threshold and 5 steps have passed;
+- every score, alarm and decision goes into the mission log, and the mission report lists the alarms and decisions.
+
+```
+python -P -E research/watchdog/export_monitor.py    # backend/saferescue/watchdog_model.json, and its checks
+```
+
+`export_monitor.py` writes the frozen model as plain numbers (no pickle or scikit-learn in the backend), checks its
+scores against the pickled model on the 21 live missions (largest difference 2.2e-16), replays the 12 round-2 logs step
+by step (the same first alarms as the live test) and writes one trimmed log as a backend test fixture (EVAL-071).
+
+**Live demonstration** (EVAL-072, 26-12-2026: hard layout, Qwen3-VL-8B, the owner at the console). Mission 1 went the
+wrong way from the start: alarms at steps 6 and 14 ("-3.00 m of progress along the route in the last 5 steps") held the
+robot until the owner chose Continue, and the mission ended at its step budget. Mission 2 reached the station in Room B
+in 39 steps with no alarm (highest score 0.85, at a recovery move). The scores logged live equal the offline
+recomputation. Seen live: after a Continue, a robot that stays in trouble keeps the score above the threshold, so the
+re-arm rule raises no further alarm (26 silent steps in mission 1). The backend does not reset the robot between
+missions, so start each live mission from a fresh Unity session.
 
 ## Files
 
@@ -159,6 +207,7 @@ counts alone stop meaning trouble; XGBoost now relies most on recoveries and ste
 - `build_table.py`: mission logs to step table.
 - `train_monitor.py`: the monitors, the training protocol and the tests on simulated and live missions.
 - `measure_live.py`: how the agent corrects the real VLM (round 2's calibration) and the check against it.
+- `export_monitor.py`: exports round 2's logistic regression for the live watchdog (DEC-041) and checks it.
 - `tests/`: the prompt reader (on prompts from the agent's own prompt builder), every feature and the label rule on
   hand-made logs (`loglines.py`), the alarm logic, and the realistic mode (`test_realistic.py`, with a replay of
   round-1 decisions made by `make_replay_fixture.py`).
