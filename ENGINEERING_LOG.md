@@ -1522,8 +1522,24 @@ good driver is hand-written; a small real test gives wide uncertainty.
 
 ## DEC-038 — Phase 6 (E2): a fine-tuned YOLO detector for the first-aid station
 - **Timestamp (IST):** 25-12-2026 11:52:03 IST
-- **Status:** Proposed (owner's direction in chat on 24-12-2026: a detector for the first-aid station, not for obstacles; fine-tuning confirmed. Written during the good-driver check, as agreed on 25-12-2026; awaiting approval)
-- **Related Project Entry:** PROJ-070
+- **Status:** Accepted 27-12-2026 (owner's approval in chat: "Approve DEC-038", received before 00:17:17 IST, when the
+  first pilot render started); implementation in progress: data built and checked (PROJ-091, EVAL-075), both models trained on
+  Colab and evaluated (PROJ-093, EVAL-076), rechecked on the laptop (PROJ-094, EVAL-077); YOLO11n kept (DEC-043); its use
+  in the agent proposed as DEC-044.
+  Earlier: proposed (owner's direction in chat on 24-12-2026: a detector for the first-aid station, not for
+  obstacles; fine-tuning confirmed; written during the good-driver check, as agreed on 25-12-2026). Implementation
+  notes (27-12-2026): (1) visibility is read from a mask render of the same view (every object flat black, each
+  station's parts in its own colour) instead of ray casts, which miss the parts drawn without colliders (cabinet trim,
+  crosses, signs, the debris layout's wall crack); the 30% grid rule is kept; (2) after the first pilot's eye check
+  (EVAL-075), the station is its cabinet and the red-cross board on the wall above it (not the name sign), labelled
+  when at least 30% of either grid (cabinet front 7 x 6, board 5 x 5) is visible: the cabinet-only rule labelled views
+  with the board in sight and the cabinet hidden as "no station", where a person or the VLM would call the station
+  visible; (3) the box encloses the station's visible pixels rather than the projected 3D box, so it does not extend
+  over what hides the station; (4) live test frames: the 14 live missions whose layout is recorded (12 round-2, 2
+  demonstration; 806 frames), not the 1,543 frames of the 39 earlier runs, whose layouts were not logged; (5) "near
+  misses" (a station visible but under 30%, so unlabelled) are left out of train and val; (6) "YOLO nano" is YOLO11n,
+  the current Ultralytics nano model.
+- **Related Project Entry:** PROJ-070, PROJ-091, PROJ-093, PROJ-094, PROJ-095
 
 **1. Problem / Context.** The VLM's "target visible" claims are unreliable. In the live logs it made the claim 86 times:
 33 in Room B, 27 in the corridor, 11 inside Room A (the hard layout's old station), 7 at Room B's door, 3 in the lobby
@@ -1784,7 +1800,8 @@ how many are clean cannot be planned; labels still come from the rule; one promp
 - **Timestamp (IST):** 26-12-2026 17:40:31 IST
 - **Status:** Implemented 26-12-2026 (owner's approval "Approve DEC-041", received before 18:00:15 IST); checked
   without Unity (EVAL-071); demonstrated live the same night (EVAL-072: alarms, reasons, the hold and Continue worked;
-  Stop not shown live, because the second mission raised no alarm). The direction is the owner's decision (received 26-12-2026
+  Stop not shown live, because the second mission raised no alarm); Stop verified live 28-12-2026 (EVAL-079: pressed at an
+  alarm, it ended the mission in the same second). The direction is the owner's decision (received 26-12-2026
   before 17:40:31 IST: "We will connect the watchdog to the bot, and a false alarm is fine. A human can decide whether
   to stop the bot or let it continue"). Implementation notes: (1) the hook sits in `verify`, where the agent checks for
   a cancel (this record first said `act`); (2) Stop ends the mission with the reason "stopped by the operator after a
@@ -1872,10 +1889,201 @@ above the threshold, so the re-arm rule (one step at or below the threshold) giv
 `m-98872593` the watchdog stayed silent for the last 26 steps of a trouble episode, while the console's score line
 showed every step over the threshold. A reminder alarm while the score stays high (for example 10 steps after a
 Continue) is a candidate change, not designed or approved.
+*Update 26-12-2026 23:49:14 IST (EVAL-073):* the reminder is now designed as DEC-042 (proposed, awaiting the owner's
+approval) and was replayed offline on the 14 recorded live missions.
 **10. References.** EVAL-067, EVAL-070, FAIL-032, DEC-037, DEC-040; `backend/saferescue/api.py` (`Mission`,
 `cancel_mission`, `console`), `backend/saferescue/console.html`, `backend/saferescue/agent/graph.py` (cancel checks in
 `observe` and `act`), `research/watchdog/build_table.py` (`read_steps`, `features`), `research/watchdog/train_monitor.py`
 (`Logistic`); `results/round2/frozen_monitors.pkl` (SHA-256 b2a498f5…77b8be8f).
+
+---
+
+## DEC-042 — Watchdog reminder: alarm again while the robot stays in trouble after a Continue
+- **Timestamp (IST):** 26-12-2026 23:49:14 IST
+- **Status:** Implemented 27-12-2026 (owner's approval in chat: "Makr changes to the code. We will test this along
+  with completed phase 6", received before 27-12-2026 00:00:53 IST, when the tests of the change ran); checked offline
+  (EVAL-074); live test deferred by the owner to the Phase 6 live run, and passed there on 28-12-2026 (EVAL-079: reminders
+  at steps 24 and 34 of `m-7d8026d5`, where EVAL-073 predicted them). Earlier: proposed after the owner asked whether
+  an alarm should come again when the robot stays in trouble after a Continue, and chose "Test the reminder" (received
+  26-12-2026 before 23:45:24 IST, when the replay first ran); the rule below was fixed before the replay (EVAL-073).
+  Implementation notes: (1) `Watchdog(remind_steps=None)` gives DEC-041's rule alone (used by the DEC-041 rule test
+  and the replay check); (2) each entry of `alarms` carries `kind` and `since_step` (the step of the alarm or reminder
+  it follows); the status view counts alarms and reminders separately, and the report's summary gains
+  `remind_steps`; (3) a Stop after a reminder ends the mission "stopped by the operator after a watchdog reminder"
+  (`graph.py`), so reports tell it apart from a Stop after an alarm.
+- **Related Project Entry:** PROJ-089, PROJ-090
+
+**1. Problem / Context.** DEC-041 re-arms the alarm only after a step at or below the threshold and at least 5 steps
+after the last alarm. A robot that stays in trouble after the operator's Continue keeps its score above the threshold,
+so no further alarm comes. Live, mission `m-98872593` ran its last 26 steps in trouble without a word from the watchdog
+(EVAL-072); in the replay, round-2 mission `m-2c76df6b` had one alarm at step 10 and then 90 steps in trouble without
+another (EVAL-073). A Continue is the operator's judgement at that moment; trouble that persists is new information,
+and the alarm exists so that the operator does not have to watch the score line.
+**2. Selected Approach (proposed).**
+- *Rule.* After an alarm answered with Continue, if the score is above the threshold on each of the next 10 scored
+  steps, the watchdog raises a reminder; the count restarts after each reminder, so reminders repeat every 10 steps
+  while the score stays high. A step at or below the threshold ends the count, and DEC-041's re-arm rule applies as
+  before (a reminder counts as the latest alarm for its 5-step gap). The model, the threshold and the first-alarm rule
+  (two consecutive steps) do not change.
+- *Behaviour.* Mode `ask`: a reminder holds the robot like an alarm, with Continue and Stop. Mode `log`: logged and
+  shown only. The banner says it is a reminder ("Watchdog reminder at step N: still over the threshold 10 steps after
+  your Continue") and gives the usual three reasons. In the report, each entry of `watchdog.alarms` gains
+  `"kind": "alarm" | "reminder"`.
+- *Why 10 steps.* The label rule's stall length (`MIN_STALL_STEPS` = 10, DEC-037): ten steps without progress already
+  define trouble. Live, 10 steps take about 1.5 – 2 minutes (EVAL-072: about 10 – 13 s per step).
+- *Implementation, after approval.* `backend/saferescue/watchdog.py`: a `REMIND_STEPS = 10` constant and the count in
+  `Watchdog.after_step` (about 10 lines); `console.html`: the reminder's title; tests in
+  `backend/tests/test_watchdog.py`; `research/watchdog/reminder_replay.py` re-run against the backend's own reminders.
+  Effort at this project's pace: about an hour, checked offline; a live check at the next live mission.
+**3. Alternatives Considered.** No reminder (DEC-041 as is): silent trouble of up to 90 steps on the recorded missions.
+An alarm on every pair of high steps (no re-arm condition): a hold every 2 steps in trouble, and alarm fatigue. A
+5-step interval (exploratory in EVAL-073: 35 reminders, holds 18 → 52 over the 14 missions). A 15-step interval (8
+reminders, but silences of up to 16 steps, and the same false reminder). A snooze chosen by the operator ("remind me in
+N steps", "not again in this mission"): more control, more interface. Growing intervals (10, 20, 40 steps): fewer holds
+in very long trouble, more rules. An automatic stop after several reminders: takes the decision from the operator,
+against DEC-041.
+**4. Decision Rationale.** The smallest change that closes the gap: one counter, no new model, and the operator still
+decides. On the recorded missions no clean mission got a reminder, 14 of 15 reminders fell inside trouble episodes, the
+longest silence after an alarm fell from 90 to 10 steps, and mission `m-98872593` got its reminders where predicted
+(steps 24 and 34). Ten steps match the project's existing definition of trouble.
+**5. Trade-offs.** More holds in long troubled missions (18 → 33 over the 14 missions if every alarm and reminder is
+answered with Continue; 9 in a mission in trouble for 93 of its 100 steps), so such missions take longer while the
+operator keeps choosing Continue. The features look back 5 – 10 steps, so a reminder can come a step after the robot
+starts to recover (the one false reminder in EVAL-073). No added latency outside the holds; scoring unchanged. Small
+development and test effort.
+**6. Lower-Complexity Alternative.** No hold: after 10 high steps the banner reappears and the score line counts the
+steps since the Continue, but the robot carries on (mode `log` behaviour for reminders). Loses the certainty that the
+operator has seen it; choose it if holds prove disruptive in practice.
+**7. Higher-Complexity Alternative.** Snooze choices on the banner and growing intervals; a reminder that compares
+progress since the Continue (route distance then and now); a safe automatic stop after several reminders (a new
+decision, since it overrides the operator); a model trained on real operator decisions (DEC-041, section 7). Justified
+if live use shows many reminders per mission or operators ask for more control; costs more states, interface and tests.
+**8. Validation Strategy.** Done: offline replay of the 14 recorded live missions (EVAL-073). After implementation: unit
+tests (a reminder after 10 high steps; none after a dip; the count restarts after a reminder; mode `log` does not hold;
+the report's `kind`); the replay script gives the same reminders from the backend's watchdog as from its own rule on
+all 14 missions; the backend suite passes; one reminder seen live with the owner at the console when a mission stays
+in trouble.
+**9. Known Limitations.** All 14 missions were seen before (EVAL-070, EVAL-072), and 8 troubled and 6 clean missions
+are little evidence; the interval was proposed before the replay but has not met new missions. "Continue every time"
+makes the hold counts an upper bound. Trouble labels switch off at the first new best, so a reminder at the edge of an
+episode counts as false. The model's own false alarms are unchanged (the clean mission `m-3b4f668b` keeps its false
+alarm at step 39; no reminder followed it). Reminders count steps, not seconds.
+**10. References.** DEC-041, DEC-037 (`research/watchdog/labels.py`, `MIN_STALL_STEPS`), EVAL-070, EVAL-072, EVAL-073,
+PROJ-089; `backend/saferescue/watchdog.py` (`REARM_STEPS`, `Watchdog.after_step`);
+`research/watchdog/reminder_replay.py`; `research/watchdog/results/reminder/`.
+
+---
+
+## DEC-043 — Phase 6: keep YOLO11n; no bigger detector
+- **Timestamp (IST):** 27-12-2026 18:42:06 IST
+- **Status:** Accepted (owner's choice in chat: "Keep YOLO11n", received 27-12-2026 after 18:27:48 IST, when PROJ-094 was logged, and before 27-12-2026 18:42:06 IST)
+- **Related Project Entry:** PROJ-095
+
+**1. Problem / Context.** The owner asked whether a better, bigger model should be trained on Colab even if the false
+alarms persist ("shouldn't we use a better model? We can train it on colab"). The trained YOLO11n missed no station on
+any test set (EVAL-076). Of the 23 false pictures of the two models, 17 are stations partly in view (under the 30%
+rule), 1 a cabinet's side and 5 one look-alike in one live mission (fine-tuned, confidence 0.55–0.57); the loose boxes
+are a labelling convention, the same for both models (EVAL-077).
+**2. Selected Approach.** Keep YOLO11n (2.6 M parameters) as trained under DEC-038; no YOLO11s or YOLO11m run. The
+confidence threshold for use in the agent (0.6, which removes the look-alike and misses no live station, EVAL-077) is
+proposed with that use, in DEC-044.
+**3. Alternatives Considered.** YOLO11s (9.4 M parameters, 2.4 times slower on the laptop) or YOLO11m (20.0 M, 6.8
+times) trained on Colab with the same data (about 20–40 min each); more look-alike negatives in the training data; a
+larger input size.
+**4. Decision Rationale.** Nothing measurable is left for a bigger model to fix: no station missed; the near misses and
+loose boxes follow the label conventions, which a bigger model would follow no better; the one real mistake is removed
+by the threshold; with 0–5 real errors per set, the test sets cannot show a gain.
+**5. Trade-offs.** Keeps the fastest model (73 ms per frame on the laptop) and saves a Colab run; gives up a model-size
+comparison for the write-up; the look-alike stays a known weakness.
+**6. Lower-Complexity Alternative.** None simpler is useful: YOLO11n is the smallest YOLO11 size.
+**7. Higher-Complexity Alternative.** Train YOLO11s on Colab (one line in `train_yolo.py`'s `MODELS`, about 25 min) and
+compare on the same sets, with look-alike negatives added to the training data. Justified when the task gets harder
+(real photographs; more classes such as cones and rubble; several station designs) or when live runs show missed
+stations or frequent false alarms.
+**8. Validation Strategy.** The next live run with the detector logging (DEC-044) gives new frames: missed stations and
+false pictures counted against labels made from the logged poses (`live_poses.py`).
+**9. Known Limitations.** One training run per model; the 23 false pictures are a small sample; the look-alike (a grey
+panel with a sign) is absent from the training data.
+**10. References.** DEC-038, EVAL-076, EVAL-077; `research/perception/results/`; `data/perception/review/`
+(git-ignored).
+
+---
+
+## DEC-044 — Phase 6: the station detector in the agent, logging only
+- **Timestamp (IST):** 27-12-2026 18:42:06 IST
+- **Status:** Implemented 27-12-2026 (owner's approval in chat: "Approve DEC-044", received before 18:45:20 IST, when
+  the model file was copied into the backend); checked offline (EVAL-078); verified live 28-12-2026 (EVAL-079: an answer
+  on all 108 frames, no error, the robot's moves unchanged; the first sighting confirmed on the frames). Implementation
+  notes: (1) the
+  `detect` event follows its step's observe event: "step N: station in view (0.91)" or "step N: no station (top 0.08)",
+  with visible, confidence, box, time and threshold (or the error); (2) `StationModel` sets `OMP_NUM_THREADS` to
+  PyTorch's own thread count before importing ultralytics, which would otherwise set 1 for the whole backend process;
+  (3) the console's selector starts at "log" (as the watchdog's starts at "ask"); the API default stays "off"; (4) the
+  weights are `backend/saferescue/station_detector.pt` (sha256 bd1bc536…8273c04, the Colab file); (5) two recorded live
+  frames (26 KB) are fixtures for the real-model test; (6) the check scripts of EVAL-077 moved to `research/perception/`
+  (`detector_check.py`, with the loose-box wording fixed, and `detector_speed.py`), and `detector_replay.py` was added.
+- **Related Project Entry:** PROJ-095, PROJ-096
+
+**1. Problem / Context.** DEC-038 left the detector's use in the agent to a separate decision after the evaluation,
+logging only at first. EVAL-076 found the VLM's "target visible" claims sound on 14 live missions but its silence
+frequent: on 45 frames the station was plainly in view and unreported, in four missions for 11–25 steps, and the
+detector flagged all of them. Recording the detector's answer at every step, next to the VLM's, makes that gap visible
+during live missions and gives the evidence for any later use.
+**2. Selected Approach (proposed).**
+- *Option.* A mission option like the watchdog's (DEC-041): `detector: "off" | "log"` in the mission request, default
+  `off`, so existing callers behave as before; a selector in the console.
+- *Model and threshold.* The fine-tuned YOLO11n of EVAL-076 (DEC-043) at confidence 0.6 (EVAL-077: the look-alike
+  removed, no live station missed); settings `SAFERESCUE_DETECTOR_MODEL` and `SAFERESCUE_DETECTOR_THRESHOLD`. Its
+  weights (5.5 MB) copied to `backend/saferescue/station_detector.pt` and committed, so a fresh clone can run it (the
+  owner may prefer to keep them out of git; the setting then points to the Colab results).
+- *Code.* A new `backend/saferescue/detector.py`: loads the model once (ultralytics imported only when the option is on,
+  with `YOLO_OFFLINE=1`, so no network access); `detect(image_b64)` decodes the JPEG with OpenCV, as the evaluation read
+  the saved frames, and returns: station in view or not, top confidence, box, time taken. In `observe`, after the frame
+  is saved, one `detect` event per step ("step 12: station in view (0.91)" or "step 12: no station (top 0.08)"). The
+  model is loaded at mission start like the watchdog's: a missing model or library refuses the mission with a clear
+  message (HTTP 503); an error during a mission is logged and the mission goes on.
+- *Report and console.* The report gains `detector`: model, threshold, frames, frames with a station, the first step the
+  detector saw a station and the first step the VLM claimed the target, the steps where they disagree (detector yes and
+  VLM no, and the reverse), median time per frame, errors. The mission status gains the latest detector answer, which
+  the console shows beside the VLM's.
+- *Unchanged.* The robot's behaviour, the prompts, the guardrails and the watchdog: the watchdog's step parser
+  (`research/watchdog/build_table.py`, `read_steps`) reads only observe, decide, validate, guardrail and act events, so
+  `detect` events cannot change its scores (checked by a test).
+- *Dependency.* `ultralytics==8.4.262` (the version that trained and checked the model) in `backend/requirements.txt`;
+  already installed on the laptop (PROJ-094).
+- *Effort (this project's pace).* About 45 min of code and tests; then the live run, which also gives the first live
+  test of the DEC-042 reminder (needs the owner and Colab).
+**3. Alternatives Considered.** No change to the agent: run the detector after each mission over its saved frames (no
+risk; no live view). A "hint" to the VLM when they disagree ("a first-aid station is visible on the left"): changes
+behaviour, so it needs this logging first. ONNX export run with onnxruntime: no pickle and lighter, but an export
+download, own pre- and post-processing and a check that its answers match. A separate `detect` node in the graph: more
+structure, same effect. The from-scratch model (fewer false pictures at 0.5, EVAL-077): the fine-tuned one is kept for
+its tighter boxes, which a later steering use would need.
+**4. Decision Rationale.** Logging first is what DEC-038 planned, and the evaluation supports it: the detector is
+reliable on recorded frames, but its value in the loop has not been seen live. The watchdog's pattern (an option, loaded
+at start, events, report, console) is tested and familiar. Running in `observe` puts the detector's answer on the same
+frame as the VLM's, at 73 ms against about 15 s per VLM step.
+**5. Trade-offs.** Performance: +73 ms per step on the laptop's CPU (2 threads), beside Unity. Reliability: the detector
+can never stop or steer the robot; a failure only loses its log line. Security: the weights file is a pickle (loading
+runs code), from the owner's own Colab run; ultralytics runs offline with usage reporting off. Maintenance: a new
+dependency (ultralytics and OpenCV, about 50 MB) pinned to one version. Cost: none.
+**6. Lower-Complexity Alternative.** The offline script over saved frames (section 3): no backend change and the same
+counts after each mission; the choice if the detector is never to be used live.
+**7. Higher-Complexity Alternative.** A `hint` mode that tells the VLM what the detector sees, or steering toward the
+detector's box at inspection (DEC-028); ONNX and onnxruntime in place of ultralytics; a two-frame rule against
+single-frame false alarms. Justified once a logging run shows the detector reliable on live frames and the VLM's silence
+costing steps.
+**8. Validation Strategy.** Tests with a stand-in detector (no ultralytics needed): `detect` events at every step in
+`log` mode and none when `off`; the report's counts; an error during a mission does not stop it; the watchdog's rows the
+same with and without `detect` events. A replay: the backend's `detect` on the 806 recorded live frames gives the same
+answers and confidences as EVAL-077's predictions. The backend suite passes. Live: one mission with the detector
+logging, its report's first sightings checked against the frames.
+**9. Known Limitations.** Logging only: no effect on missions yet; the threshold was chosen on the test sets; the
+detector cannot tell the old station (hard layout, Room A) from the target; the look-alike of EVAL-077 could still fire
+above 0.6 elsewhere.
+**10. References.** DEC-038, DEC-041 (pattern), DEC-043, EVAL-076, EVAL-077; `backend/saferescue/agent/graph.py`
+(`observe`, `report`), `api.py`, `schemas.py`, `config.py`, `console.html`, `run_logger.py`;
+`research/watchdog/build_table.py` (`read_steps`).
 
 ---
 
@@ -2133,6 +2341,10 @@ Continue) is a candidate change, not designed or approved.
    working set had been paged down to about 0.25 GB. Hypothesis, now with supporting evidence: memory pressure makes
    Unity freeze for longer than the 5 s heartbeat. After the owner closed browser tabs (free RAM about 1.4 GB once Unity
    restarted), the next run (m-41ef97f3, 17 minutes) had no stall.
+10. **Update 28-12-2026 22:10:37 IST.** Seen again on 28-12-2026 at 17:59:35 IST, not at start-up but at the end of a
+   20-minute operator hold (mission m-7d8026d5), with 0.8 GB of 7.7 GB free and Unity's working set at 175 MB of
+   1,356 MB private. Recorded as FAIL-034, where a reconnect grace period was proposed; implemented the same evening
+   as FIX-030.
 
 ## FAIL-017 — Deadlock between the dithering rule and the obstruction rule
 - **Timestamp of Failure (IST):** 22-12-2026 15:57:19 – 15:58:45 IST (mission m-8575575a, steps 35–39)
@@ -2501,6 +2713,79 @@ from 10 steps (`MIN_STALL_STEPS`). *Update 26-12-2026 17:26:37 IST:* at the owne
 DEC-040 (proposed): option (3) above, with option (2) as its second pre-set test. *Update 26-12-2026 17:40:31 IST:* the
 owner accepts false alarms when an operator decides on each alarm; round 3 deferred (DEC-040); the watchdog is to be
 connected to the agent as an advisory alarm (DEC-041, proposed). The gap stays open: accepted, not fixed.
+
+---
+
+## FAIL-033 — One Start launched two missions: one crashed ("Already borrowed"), the other ran unseen by the console
+- **Timestamp of Failure (IST):** 28-12-2026 16:36:53 IST (both missions started) and 16:36:54 IST (crash) · **Timestamp Logged (IST):** 28-12-2026 22:10:37 IST
+- **Severity:** High (a second mission drove the robot for 21 steps while the console showed a failed one; the console's Stop could not reach it) · **Status:** Resolved by FIX-029 (28-12-2026; verified offline, not yet seen live). Earlier: open, fix proposed · **Related Entries:** PROJ-097, PROJ-098, EVAL-079, FIX-029, DEC-041, DEC-044
+
+1. **Expected Behaviour.** One mission at a time: `POST /missions` while a mission is queued or running is refused
+   with HTTP 409 (`api.py`, `start_mission`).
+2. **Actual Behaviour.** Two `POST /missions` requests, on consecutive lines of the backend's request log and from two
+   connections, both returned 200. Two missions with the same settings (exercise EX-2026-11, so Room B) started at
+   16:36:53 IST: `m-d8fb3907` and `m-13d1b576`. `m-d8fb3907` crashed a second later in `resolve` and ended `failed`
+   with "internal error: Already borrowed"; the console follows the mission of the last response and showed that
+   report. `m-13d1b576` drove the robot unseen until it was cancelled through the API with the owner's agreement
+   ("Cancel and rerun") at step 21, 16:42:27 IST (no alarm, no station frame). The backend's active mission was the
+   failed one, so another Start would have been accepted beside the running mission.
+3. **Error Details.** `RuntimeError: Already borrowed`. Call chain: `api.py` `worker` → `graph.py` `run_mission` →
+   `resolve` → `sop_cite` → `rag/sop_index.py` `search` → `rag/embedder.py` `encode_query` → sentence-transformers
+   `encode` → `tokenize` → the transformers fast tokenizer's `set_truncation_and_padding`. The Rust-backed fast
+   tokenizer refuses a change of its settings while another thread is using it; both missions used the one shared SOP
+   embedder at the same moment.
+4. **Reproduction Steps.** Two `POST /missions` inside the window between the one-mission check and the mission's
+   registration. The window holds the model loads: the watchdog's and, on the first mission after a backend start
+   with the detector on, the import of ultralytics (several seconds). Not reproduced on purpose.
+5. **Impact.** One mission lost, and one ran 21 steps without the operator seeing it (in `ask` mode an alarm would have
+   held the robot with no prompt on the console). The robot had moved, so Unity was restarted before the rerun, which
+   started once and ran normally (EVAL-079).
+6. **Initial Hypothesis.** (a) Confirmed in the code: `start_mission` checks the active mission before the model loads
+   and records the new one only after them, so two requests inside that window both pass the check. (b) Unverified:
+   the Start was sent twice by two clicks; the console shows nothing while the first request waits on the detector's
+   first load, and the button stays enabled. (c) Confirmed by the traceback: the crash came from two missions using
+   the shared tokenizer at once, which one mission at a time rules out.
+7. **Evidence.** Backend output of 28-12-2026 (background task bwpnaecsn; local): the two `POST /missions` lines and
+   the traceback; `runs/m-d8fb3907/steps.jsonl` (3 events, 16:36:53 – 16:36:54 IST); `runs/m-13d1b576/report.json`
+   ("cancelled by operator", 21 steps).
+8. **Resolution Reference.** None yet. Proposed, for the owner's approval: (1) `api.py`: a lock held through the
+   check, the model loads and the registration in `start_mission`, so a second request waits and then gets 409;
+   (2) `console.html`: the Start button disabled, with "Starting…", while its request is in flight; tests for both.
+   A lock inside `encode_query` would also stop the crash, but not the second mission. *Update 28-12-2026 22:27:26
+   IST:* fixed as proposed, with the owner's approval ("Make both fixes"): FIX-029.
+
+---
+
+## FAIL-034 — Unity missed its 5 s heartbeat at the end of a 20-minute operator hold; the mission failed
+- **Timestamp of Failure (IST):** 28-12-2026 17:59:35 IST (mission `m-7d8026d5`, step 34) · **Timestamp Logged (IST):** 28-12-2026 22:10:37 IST
+- **Severity:** Medium (a safe failure: the robot was holding and no move was in flight; the mission ended 6 steps before its budget) · **Status:** Resolved by FIX-030 for freezes shorter than its 30 s grace period (28-12-2026; verified by tests, not yet seen live); the freezes themselves remain (FAIL-016's workaround: more free memory). Earlier: open, fix proposed · **Related Entries:** PROJ-097, PROJ-098, EVAL-079, FIX-030, FAIL-016, DEC-042, DEC-041
+
+1. **Expected Behaviour.** After a hold of any length, Continue resumes the mission: `observe` asks Unity for a frame.
+2. **Actual Behaviour.** The DEC-042 reminder at step 34 held the robot from 17:39:46 IST. The owner chose Continue
+   at 17:59:35 IST, after 1,188.7 s; the next `observe` failed at once and the mission ended `failed`: "camera/bridge
+   failure: Unity is not connected (no poll within heartbeat timeout)". The mission's earlier holds (13.7, 74.6 and
+   997.6 s) resumed normally.
+3. **Error Details.** `bridge.py` `_call` raises `BridgeError` without sending the request when Unity's last poll is
+   older than 5 s (`unity_heartbeat_timeout_s`). The backend's request log shows Unity polling steadily through the
+   hold, then no poll for about 6 s (5–6 of the console's once-a-second status requests in a row) up to the Continue,
+   and polls again about 2 s after the failure.
+4. **Reproduction Steps.** Not reproducible on demand. Conditions: a 20-minute hold with Unity idle in Play Mode, and
+   little free memory.
+5. **Impact.** Mission 2 of EVAL-079 ended at step 34 of 40. No unsafe state: the failure stops the mission before any
+   move.
+6. **Initial Hypothesis (unverified; the same evidence as FAIL-016's update of 22-12-2026).** Memory pressure. Around
+   the failure the laptop had 0.8 GB of 7.7 GB free; Unity's working set was 175 MB of 1,356 MB private (most of it
+   out of RAM), Memory Compression 563 MB, Firefox about 1.2 GB. A Unity editor paged out during a long idle hold can
+   freeze for longer than the heartbeat while Windows reads it back. Ruled out: sleep and power events (none in the
+   System log; display-off and sleep set to never; on AC power, battery 100%). Not explained: why the gap fell just
+   before the click.
+7. **Evidence.** `runs/m-7d8026d5/report.json` and `steps.jsonl`; backend output (background task bwpnaecsn; local);
+   memory readings and the System log, checked in the session after the failure (exact time not recorded).
+8. **Resolution Reference.** None yet. Workaround: more free memory (close browser tabs; FAIL-016). Proposed, for the
+   owner's approval: in `bridge.py` `_call`, when the last poll is older than the heartbeat, wait up to a grace period
+   (a setting, e.g. 30 s) for Unity to poll again before failing, and log the gap; the robot holds during the wait, so
+   waiting is safe. Tests with the fake Unity: a gap shorter than the grace period recovers; a longer one fails as now.
+   *Update 28-12-2026 22:27:26 IST:* implemented as proposed, with the owner's approval ("Make both fixes"): FIX-030.
 
 ---
 
@@ -2930,6 +3215,79 @@ had no `Temp` at the hard launch, so the fix first acts before debris). *Update 
 The hard session had been force-closed at about 02:18 (PROJ-081), leaving `Temp`; the debris launch moved it aside at
 11:29:56 ("moved Unity's leftover Temp folder aside (FIX-028)"), and Unity connected at 11:32:18, 2 min 22 s after
 launch, with no dialog (PROJ-082). Verified on this launch; the hard rerun will be the second.
+
+---
+
+## FIX-029 — One mission start at a time: a lock in `start_mission`, and Start greyed out while a start is in flight
+- **Timestamp (IST):** 28-12-2026 22:27:26 IST (code 22:23:17 – 22:24:32 IST, by the files' save times) · **Status:** Verified offline (tests, console); not yet seen live · **Related Failure:** FAIL-033 · **Related Project Entry:** PROJ-098
+1. **Root Cause.** Confirmed, and reproduced offline by the new test: `start_mission` checked for a running mission
+before loading the models and registered the new mission only after them, so two requests inside that window both
+passed the check. Unverified: the two requests of 28-12-2026 came from a double click (the console showed nothing while
+the first request waited on the detector's first load, and Start stayed enabled).
+2. **Changes Made.** With the owner's approval ("Make both fixes", received after 22:10:37 IST, when FAIL-033 was
+logged). `backend/saferescue/api.py`: a lock per app, held through the check, the watchdog and detector loads and the
+registration; a second request waits for it, then finds the first mission (status `queued` or later) and gets 409
+"mission … is still running"; a failed load (503) releases the lock. `backend/saferescue/console.html`: Start is
+disabled and reads "Starting…" while its request is in flight, and comes back when the answer arrives, refusal or error
+included; a disabled button is drawn faded. Test: `test_two_starts_at_once_give_one_mission`
+(`backend/tests/test_bridge_api.py`).
+3. **Alternative Fixes Considered.** Register the mission as `queued` before the model loads (a shorter lock, but a
+failed load must then remove it); refuse at once while a start is in progress, instead of waiting; the console change
+alone (another client or a second browser tab could still start two missions); a lock inside the SOP embedder (stops
+the crash, not the second mission).
+4. **Why This Fix Was Chosen.** The smallest change that makes the check and the registration one step, as proposed in
+FAIL-033; the error paths (503 before anything is registered) are unchanged. The lock covers every client; the console
+change removes the likely trigger.
+5. **Verification.** Reproduced first: two simultaneous `POST /missions`, the watchdog's model load slowed to 0.5 s and
+the first mission held at its first decision, gave `[200, 200]` (two missions) on the unfixed code, then `[200, 409]`
+with the fix, the 409 naming the running mission. Console, opened from the file in the browser pane with its requests
+answered by a stand-in after 1.5 s: a double click on Start sent one request; while it waited the button was disabled
+and read "Starting…"; after the answer it was back and the console followed the new mission; with a 409 answer the
+refusal was shown, the button came back, and the console kept following the running mission. Backend suite 179/179
+(24.1 s; 176 before, plus the three new tests).
+6. **Results.** As above.
+7. **Remaining Risks.** Not yet seen live. A model load that hung would hold the lock, and later starts would wait
+with it (no such hang seen). Start comes back after each answer, so a click during a running mission still sends a
+request, which the backend refuses.
+8. **References.** FAIL-033, EVAL-079, PROJ-098; `backend/saferescue/api.py` (`start_mission`),
+`backend/saferescue/console.html`; `backend/tests/test_bridge_api.py`.
+
+---
+
+## FIX-030 — A grace period for a silent Unity: a request waits up to 30 s for the next poll before the mission fails
+- **Timestamp (IST):** 28-12-2026 22:27:26 IST (code 22:23:51 – 22:24:05 IST, by the files' save times) · **Status:** Verified by tests; not yet seen live · **Related Failure:** FAIL-034 · **Related Project Entry:** PROJ-098
+1. **Root Cause.** Confirmed in the code: `_call` in `bridge.py` failed a request at once when Unity's last poll was
+older than the 5 s heartbeat, so a freeze of more than 5 s at the moment of a request ended the mission. Unverified:
+what froze Unity (memory pressure, FAIL-034 section 6). This fix tolerates short freezes; it does not prevent them.
+2. **Changes Made.** With the owner's approval (as FIX-029). `backend/saferescue/config.py`: the setting
+`unity_reconnect_grace_s`, 30 s by default (`SAFERESCUE_UNITY_RECONNECT_GRACE_S`). `backend/saferescue/bridge.py`: the
+bridge takes `reconnect_grace_s` (default 0: fail at once, as before); a request that finds Unity silent waits up to
+that long, checking every 0.1 s, for Unity to poll again; when it does, the backend logs "Unity polled again after N s
+of silence (heartbeat 5 s); request sent" and sends the request; otherwise the request fails with "Unity is not
+connected (no poll within heartbeat timeout, nor in the 30 s grace period after it)", which keeps the phrase the data
+generator matches. `backend/saferescue/api.py`: the backend's bridge gets the setting. Bridges built without it,
+including the data generator's `SimBridge`, behave as before. Tests:
+`test_bridge_waits_for_a_silent_unity_within_the_grace_period`,
+`test_bridge_fails_when_unity_stays_silent_past_the_grace_period`.
+3. **Alternative Fixes Considered.** A longer heartbeat (30 s): the start check and `/health` would also take 30 s to
+notice a missing Unity; a retry after a failed capture in the agent: changes at each call site (observe, act, the two
+inspection photos); a fresh capture after each operator hold only: covers holds, not a freeze mid-mission; more free
+memory for Unity (closing browser tabs, FAIL-016's workaround; a standalone player build, FAIL-004): addresses the
+cause, but depends on the laptop and the owner.
+4. **Why This Fix Was Chosen.** One place covers every capture and move request; nothing has been sent to Unity while
+a request waits, so the robot stays where it is; the start check and `/health` keep the 5 s heartbeat, so a missing
+Unity is still reported at once.
+5. **Verification.** With a 0.2 s heartbeat and a 3 s grace period, a Unity silent for about 0.8 s that then polls
+receives the waiting capture and answers it (the request took at least 0.4 s; the gap was logged). With a 0.5 s grace
+period and no poll, the request fails with the new message after 0.5 – 1.5 s. The existing test of a bridge without a
+grace period (fails at once) passes unchanged. Backend suite 179/179.
+6. **Results.** As above.
+7. **Remaining Risks.** Not yet seen live: whether 30 s covers this laptop's freezes is unknown (the one measured was
+about 6 s). If Unity has really gone, a mission now fails up to 30 s later than before. A Cancel pressed while a request
+waits takes effect when the wait ends (at most 30 s).
+8. **References.** FAIL-034, FAIL-016, EVAL-079, PROJ-098; `backend/saferescue/bridge.py` (`_await_unity`, `_call`),
+`config.py`, `api.py`; `backend/tests/test_bridge_api.py`; `research/watchdog/generate_data.py` (`SimBridge`,
+unchanged).
 
 ---
 
@@ -4425,3 +4783,326 @@ the score stays above the threshold after a Continue. Next: commit (owner's appr
 `runs/m-98872593/` and `runs/m-6d9ad92f/` (`report.json`, `steps.jsonl`, frames; git-ignored, local only); Unity logs
 `unity_demo_hard.log`, `unity_demo2_hard.log`, `unity_demo3_hard.log` and the backend output (session scratchpad and
 task outputs, local).
+
+## EVAL-073 — Reminder alarm (DEC-042, proposed): replay of the 14 recorded live missions
+- **Timestamp (IST):** run 26-12-2026 23:45:24 – 23:45:43 IST · Logged 26-12-2026 23:49:14 IST · **Type:** Safety / Functional (offline) · **Related Entries:** PROJ-089, DEC-042, DEC-041, EVAL-070, EVAL-071, EVAL-072
+1. **Objective.** Before any change to the backend: would a reminder after a Continue (DEC-042: the score above the
+threshold on 10 steps in a row) fire while a robot is in trouble and not in good missions, and how many holds would it
+add? 2. **Test Environment.** Laptop (Windows 11), Python 3.13.3; no Unity, VLM or Colab. The backend's watchdog as
+committed in `47ec27c` (`backend/saferescue/watchdog.py`; model `watchdog_model.json`, SHA-256 2fd8a857…9ccfee1,
+threshold 0.884650; re-arm after 5 steps). Logs (local, git-ignored): the 12 round-2 live test missions (`runs/live2/`;
+Qwen3-VL-8B, nav-v8; EVAL-069, EVAL-070) and the 2 demonstration missions (`runs/m-98872593`, `runs/m-6d9ad92f`;
+EVAL-072). 3. **Methodology.** `research/watchdog/reminder_replay.py` feeds each log to the backend's `Watchdog` step
+by step, as `export_monitor.py` does, to get every step's score. A copy of DEC-041's rule in the script must give the
+backend's alarms on all 14 missions, and for the two demonstration missions the alarms in their `report.json`. It then
+adds reminders by the rule fixed before the run (10 steps; 5 and 15 exploratory). Every alarm and reminder is taken as
+answered with Continue; as live, each mission's final step is not scored. Labels: the trouble episodes of `labels.py`
+(DEC-037: 10 or more steps without a new best route distance, or off the route); a reminder on a step outside an
+episode counts as false. "Silence": the longest run of trouble steps right after an alarm or reminder before the
+watchdog speaks again (the final step included). 4. **Expected Result** (said to the owner before the run; no numeric
+bar was set). The main risk, a reminder in a mission that is going well, would be rare; in `m-98872593`, reminders at
+steps 24 and 34. 5. **Actual Result.** Checks passed: the script's rule gave the backend's alarms on 14 of 14 missions
+and the live alarms of both demonstrations (steps 6 and 14; none). With the 10-step reminder: no reminder in any of the
+6 clean missions (including `m-3b4f668b`, whose false alarm at step 39 was not followed by one). Reminders in 4 of the
+8 troubled missions, 15 in all: `m-2c76df6b` (in trouble 93 of its 100 steps; one alarm, at step 10) 8, at steps
+20 – 90; `m-4a36d5f6` 3 (steps 32, 42, 52); `m-cd5295fb` 2 (48, 65); `m-98872593` 2 (24, 34, as predicted). 14 of the
+15 fell inside trouble episodes. The other, `m-4a36d5f6` step 52, is the first step after a trouble episode that ran to
+step 51: the robot made a new best that step, while its score, built on the last 5 – 10 steps, was still 0.93. In the
+other 4 troubled missions the score fell back below the threshold within 10 steps of each alarm, so DEC-041's re-arm
+rule already covered them and nothing changes. Holds (alarms plus reminders): 18 → 33. Longest silence after an
+alarm: 90 → 10 steps (`m-2c76df6b`); per mission 29 → 9 (`m-4a36d5f6`), 16 → 9 (`m-cd5295fb`), 26 → 9
+(`m-98872593`). Exploratory: every 5 steps, 35 reminders (none false), holds 18 → 52, longest silence 7; every 15
+steps, 8 reminders (1 false, the same step 52), holds 18 → 26, longest silence 16. 6. **Metrics.** As above; run time
+19 s. 7. **Outcome.** Pass, against the expectation stated before the run: no reminder in a good mission, and mission
+1's reminders where predicted; the one boundary false reminder in 15 is reported above. 8. **Interpretation.** In good
+missions the score did not stay above the threshold for 10 steps after an alarm, so reminders came only in long
+trouble, the case DEC-041 leaves silent; the replay also found a 90-step silence (`m-2c76df6b`) not noticed before.
+The cost falls on troubled missions: more holds, most of them in a mission that was in trouble almost throughout, where
+an operator would likely have chosen Stop early. Every 5 steps would nearly triple the holds; every 15 would leave
+silences of up to 16 steps. 9. **Limitations and Next Steps.** Missions already seen (EVAL-070, EVAL-072); a small
+sample (8 troubled, 6 clean); holds are an upper bound (Continue every time); labels switch off at a new best, so a
+reminder at an episode's edge counts as false. Next: the owner's decision on DEC-042; if approved, implement it, check
+the backend's reminders against this replay, and see one live. 10. **Evidence.** `research/watchdog/reminder_replay.py`;
+`research/watchdog/results/reminder/reminder_replay.json` (created 26-12-2026 23:45:43 IST) and `reminder_steps.csv`
+(every step's score, label and scored-live flag, and the alarms and reminders under each interval); run output in this
+session.
+*Update 27-12-2026 00:03:09 IST (EVAL-074):* both files were regenerated by the rerun with the implemented watchdog:
+the same numbers (the CSV byte for byte); `created` is now 27-12-2026 00:01:52 IST.
+
+## EVAL-074 — Reminder alarm implemented (DEC-042): tests, replay against the backend, console states
+- **Timestamp (IST):** tests 27-12-2026 00:00:53 – 00:01:33 IST; replay 00:01:43 – 00:01:52 IST; console check between 00:01:52 and 00:03:09 IST · Logged 27-12-2026 00:03:09 IST · **Type:** Functional / Integration (offline) · **Related Entries:** PROJ-090, DEC-042, EVAL-073, DEC-041, EVAL-071
+1. **Objective.** Check the implemented reminder before its live test: the rule, the hold, Continue and Stop in the
+agent, log mode, the report and the console; and that the backend now gives exactly the reminders replayed in
+EVAL-073. 2. **Test Environment.** Laptop (Windows 11), Python 3.13.3, pytest; the console page opened from disk in
+the desktop app's browser pane (no backend); no Unity, VLM or Colab. 3. **Methodology.** (a)
+`backend/tests/test_watchdog.py`: the DEC-041 rule test now runs with reminders off; new: 5 rule cases with scripted
+scores (no reminder after 9 steps over; a reminder at 10; repeats every 10; a step below ends the count; the 5-step
+re-arm gap counts from a reminder), the `remind_steps` check, and 3 agent missions of 14 steps with a stand-in model
+over the threshold (ask: Continue at both holds; ask: Continue, then Stop at the reminder; log). (b) The whole backend
+suite and the research watchdog tests. (c) `research/watchdog/reminder_replay.py`, rerun: the backend's watchdog with
+reminders against the script's own rule, and with reminders off against DEC-041's alarms, on the 14 recorded live
+missions; its results compared with EVAL-073's files (copies kept before the rerun). (d) The console's `showWatchdog`
+fed six sample states. 4. **Expected Result.** All tests pass; the backend's alarms and reminders equal the script's
+on 14 of 14 missions; EVAL-073's numbers unchanged; the banner names a reminder and the step it counts from; no script
+errors. 5. **Actual Result.** (a, b) Backend 167 passed in 13.71 s (159 before, 8 new); research watchdog 68 passed
+(1 warning, from a pytest-internal import in an installed package, not project code: `CallSpec2` appears nowhere in
+the repository). In the agent tests: an alarm at step 2 and a reminder at step 12 (since step 2), each held until the
+decision; Stop at the reminder ended the mission "stopped by the operator after a watchdog reminder" after 12 moves
+and a safe stop; in log mode both were recorded without a hold. (c) Checks passed on 14 of 14 missions (and against
+the 2 demonstration reports); the CSV is byte for byte the same as EVAL-073's, and the JSON equal apart from
+`created`, `design` and the new `checks`; run time 9 s. (d) Waiting on a reminder: "Watchdog reminder after step 24
+(still over the threshold on every step since step 14): the robot is waiting for your decision", with Continue and
+Stop; on an alarm, the same title as before; after a decision or in log mode, "Last watchdog reminder: step 24 (…)
+(decision: continue)" or "(logged only)", without buttons; an entry without `kind` (older reports) shown as an alarm;
+no watchdog: hidden; the score line counts "alarms: 1 · reminders: 1". 6. **Metrics.** Tests 167 of 167 and 68 of
+68; replay agreement 14 of 14 missions. 7. **Outcome.** Pass (offline). 8. **Interpretation.** The reminder behaves as
+designed and as replayed; where no reminder applies, DEC-041's behaviour is unchanged (the other DEC-041 tests pass
+unchanged, and with reminders off the backend still reproduces DEC-041's alarms). 9. **Limitations and Next Steps.**
+Not yet seen live: the owner will test it with the Phase 6 live run; the agent tests use a stand-in model and a fake
+robot; the console check used sample states. 10. **Evidence.** Test and replay output in this session;
+`backend/tests/test_watchdog.py`; `research/watchdog/results/reminder/reminder_replay.json` (created 27-12-2026
+00:01:52 IST) and `reminder_steps.csv`.
+
+## EVAL-075 — Phase 6 (DEC-038) data: renders, live labels and the eye check before training
+- **Timestamp (IST):** pilots 27-12-2026 00:17:17 – 00:18:12 and 00:20:46 – 00:21:10 IST; full renders 00:21:36 – 00:27:01 IST; live labels 00:27:02 – 00:27:40 IST; dataset packed 00:29:39 IST · Logged 27-12-2026 00:30:44 IST · **Type:** Functional (data and labels) · **Related Entries:** PROJ-091, DEC-038
+1. **Objective.** Build the training and test data of DEC-038 and check the labels by eye before any training (DEC-038,
+validation: boxes on rendered and live frames). 2. **Test Environment.** Laptop (Windows 11); Unity 6000.6.6f1 editor
+window (no Play Mode; the tool `StationRenderer` exits by itself; leftover `Temp` moved aside first, FIX-028), the three
+saved scenes; Python 3.13.3, Pillow 12.3.0, pandas 2.2.3. 3. **Methodology.** Pilot 1 (60 easy, 60 hard, 30 debris;
+cabinet-only rule) and its eye check (2 sheets, 40 pictures); the definition changed (DEC-038, note 2); pilot 2 (same
+plan) and a sheet of 20. Full set: easy 1,500 (seed 11), hard 1,500 (12), debris 400 (13). Live: the 806 logged poses
+of the 14 known-layout missions placed in their layouts, labelled, and rendered for comparison. Eye check of the final
+data: 3 sheets of renders (60 pictures: 30 labelled, 15 near misses, 15 negatives) and 5 sheets of live frames beside
+their renders (50 pairs: 30 with a station, 20 without). Viewing angle of each labelled station (from the cabinet front's
+facing direction to the camera). Split: easy and hard renders shuffled (seed 0), 80 / 10 / 10, near misses out of
+train and val. 4. **Expected Result.** Boxes on the station and nothing else; live frames and their renders showing the
+same view; about a third of the renders with a station. 5. **Actual Result.** Pilot 1: 41 of 150 with a station, boxes
+tight on the cabinets; some near misses showed the red-cross wall board clearly with the cabinet hidden or out of frame
+(`hard_s2_00024`, `hard_s2_00026`), the reason for note 2. Pilot 2: 44 of 150 (hard 18 → 21). Full set: easy 354 of
+1,500 (24%), hard 583 of 1,500 (39%, two stations), debris 86 of 400 (22%); near misses 29, 36 and 5; median box
+126 x 254, 109 x 212 and 128 x 263 px (smallest 16 px wide); 3,400 renders in 5 min 25 s. In the 60 checked renders
+every box encloses a station (cabinet and board, both stations, near and far, through the Room B door, cut by the
+frame), nothing else is boxed, and the near misses show under 30% of a station. Live: 806 frames (easy 278, hard 346,
+debris 182), 125 with a station; in all 50 pairs the render shows the same view as the real frame (walls, signs,
+station, cones and shadows in the same places), so the logged poses are reproduced, and the boxes sit on the station in
+the real frames. The VLM claimed the target visible on 84 of the 806 frames (its first claim at each step). Viewing
+angle: the renders label stations seen nearly edge-on (over 80° for 9.2% of the 1,023 labelled stations, over 70° for
+17.4%; median 32°); the live frames have none over 60° (median 5°): the robot approaches the station head-on. Dataset:
+train 2,348 (739 with a station), val 292 (97), test 300 (101), debris 400 (86), live 806 (125); 60 near misses left
+out; zip 46 MB; split fingerprint 833ea71e…6d52c04 (`dataset.json`). 6. **Metrics.** Counts as above.
+7. **Outcome.** Pass: the data is built and the checks DEC-038 asks for before training are done. 8. **Interpretation.**
+The mask render gives exact labels for what the camera shows, and the logged poses reproduce the live views exactly, so
+the live labels are as reliable as the render labels. The renders are more varied than live missions (headings, edge-on
+views, light); the edge-on positives are kept, as the rule defines them, and are a difference to watch in the
+evaluation. 9. **Limitations and Next Steps.** One station design; the "live" frames are Unity frames too, so the live
+test measures transfer from random poses to real VLM trajectories, not to real-world images; the 30% boundary is a
+convention; the 39 earlier live runs are unused (layout not logged). Next: training on Colab (the owner), then the
+evaluation record. 10. **Evidence.** `data/perception/` (git-ignored): `pilot/`, `pilot2/`, `renders/` (meta.csv,
+sheets), `live/` (poses.csv, frames.csv, claims.csv, rendered/, compare_1–6.png), `yolo/` (splits.csv, dataset.json),
+`yolo_dataset.zip`; Unity logs `unity_pilot.log`, `unity_pilot2.log`, `unity_full.log`, `unity_live.log` (session
+scratchpad); `research/perception/`; `StationRenderer.cs`.
+
+## EVAL-076 — Phase 6 (DEC-038) detector: both YOLO11n models trained on Colab and tested on renders, the debris layout and live frames
+- **Timestamp (IST):** training on Colab 27-12-2026: weights saved 17:07:36 IST (fine-tuned) and 17:21:20 IST (from scratch), results written 17:21:40 IST (times stored in the results zip, Colab's clock read as UTC); results checked on the laptop 17:58:27 – 18:04:29 IST · Logged 27-12-2026 18:07:37 IST · **Type:** Functional (model evaluation) and Safety (check against the VLM's claims) · **Related Entries:** PROJ-093, DEC-038, EVAL-075, PROJ-092
+1. **Objective.** Train the two detectors of DEC-038 and test them on the sets fixed in EVAL-075: held-out renders
+(test), a layout never seen in training (debris) and the real frames of 14 live missions (live); then the safety check
+against the VLM's "target visible" claims. 2. **Test Environment.** Google Colab, Tesla T4, Python 3.13.18, torch
+2.14.1+cu130, ultralytics 8.4.262; the notebook `train_yolo_colab.ipynb` (PROJ-092), run by the owner; the dataset of
+EVAL-075 (split fingerprint 833ea71e…6d52c04, the same in `results.json`). The checks of the results ran on the laptop
+with Python 3.13.3's standard library, reading `results.json`, both training logs and the label files of EVAL-075; the
+weights were not loaded. 3. **Methodology.** YOLO11n fine-tuned from its COCO weights (`yolo11n.pt`) and trained from
+scratch (`yolo11n.yaml`): 50 epochs, 640 px, batch 16, seed 0, deterministic, the library's default augmentations; the
+best epoch on val kept. Each model tested by `train_yolo.py` on val, test, debris and live: mAP@0.5 and mAP@0.5:0.95;
+boxes at confidence 0.5 matched to label boxes at IoU 0.5 or more; per picture, "station visible" when any box has
+confidence 0.5 or more; on live, the safety check. Then, on the laptop, the live claims joined with the labels
+(`claims.csv`, `live/meta.csv`, `splits.csv`): what was in view on each claim, which station, the first sighting per
+mission; and, per test set, the unlabelled pictures that show station pixels. 4. **Expected Result.** DEC-038 set no
+numeric targets. Expected: the fine-tuned model ahead of the one trained from scratch; lower scores on debris (new
+clutter) and live (real trajectories) than on held-out renders. 5. **Actual Result.** Training: both ran 50 epochs (13.6
+and 13.3 min); fine-tuned: val mAP@0.5 of 0.99 or more from epoch 7, best mAP@0.5:0.95 0.991 at epoch 45; from scratch:
+from epoch 14, best 0.949 at epoch 49, still rising at the end; the validation losses fell to the last epoch for both
+(no sign of overfitting). Test results at confidence 0.5 (pictures wrong: false / missed):
+
+| split (pictures, with a station) | fine-tuned mAP@0.5 / @0.5:0.95 | box precision / recall | pictures wrong | from scratch mAP@0.5 / @0.5:0.95 | box precision / recall | pictures wrong |
+|---|---|---|---|---|---|---|
+| val (292, 97) | 1.000 / 0.991 | 0.990 / 0.990 | 0 / 0 | 1.000 / 0.949 | 0.970 / 0.990 | 1 / 0 |
+| test (300, 101) | 0.999 / 0.981 | 0.924 / 0.960 | 3 / 0 | 0.996 / 0.943 | 0.933 / 0.960 | 2 / 0 |
+| debris (400, 86) | 0.999 / 0.931 | 0.966 / 1.000 | 3 / 0 | 0.999 / 0.901 | 0.956 / 1.000 | 4 / 0 |
+| live (806, 125) | 1.000 / 0.983 | 0.940 / 1.000 | 8 / 0 | 1.000 / 0.973 | 0.977 / 1.000 | 3 / 0 |
+
+Both models flag every picture with a labelled station on every set (no picture has both stations). Box recall is below
+1 only on val (96 of 97) and test (97 of 101): the picture was flagged, but its confident box overlapped the label box
+by less than half. Safety check (the same for both models): the VLM claimed the target visible on 84 live frames; 80
+have a labelled station and 4 do not ("false claims"); the detector "caught" 1 of the 4 and disputed none of the 80; on
+the 45 frames where the VLM said "not visible" with a station labelled, it flagged all 45. The labels explain these
+numbers. On all 84 claims the target station (B) was on screen and the old station (A) was not; the 4 "false claims" are
+the live set's 4 near misses (2–29% of a grid visible, 8,491–60,662 station pixels, in the last steps of an approach),
+so the VLM claimed nothing that was not in view, and the 3 "uncaught" are frames where the detector, too, saw the partly
+visible station. The 45 frames are all station B, in 11 of the 14 missions (easy 14, hard 17, debris 14), with the
+station plainly in view (median 100% of the grid and 6,978 pixels, at least 3,641): misses by the prompt's own
+definition (`prompts.py`: "true only if you can see the target itself"). First sighting: in the 10 missions where both
+the labels and the VLM saw the station, the detector (which flagged every labelled live frame) would have seen it at the
+VLM's step in 2, 1–3 steps earlier in 4 and 11–25 steps earlier in 4 (median 2.5); in debris mission `m-cd5295fb` the
+station was in view on 4 frames and the VLM never reported it. The old station was in view in no live frame. False
+pictures: the unlabelled pictures that show station pixels are 7 on test (5 near misses, 2 showing only the cabinet's
+side), 7 on debris (5, 2) and 5 on live (4, 1). On live, the 3 near misses each model flagged are all 3 of the
+from-scratch model's false pictures; of the fine-tuned model's 8, at least 4 show no station pixels at all. Which
+pictures they are cannot be told from `results.json` (no per-picture output). 6. **Metrics.** As above; false pictures
+0.4–1.5% of the pictures without a station on the three test sets; training 13.9 and 13.3 min on a T4, with set-up. 7.
+**Outcome.** Pass for detection: both models trained as planned and find every labelled station on all three test sets.
+Inconclusive for the safety check's purpose: in these 14 missions the VLM made no claim without the station in view, so
+there was no false claim to catch. 8. **Interpretation.** One station design, exact labels and frames from the same
+renderer make this an easy task for a nano model; the live set tests transfer to real VLM trajectories, not to
+real-world images (EVAL-075). Pretraining speeds learning (epoch 7 against 14) and tightens boxes (mAP@0.5:0.95 higher
+by 0.010–0.042 on every set) but does not reduce false pictures (live 8 against 3). DEC-038's premise, unreliable
+"visible" claims, came from the 39 earlier runs (older prompts, layouts not logged); with prompt nav-v8 the claims were
+sound, and the gap the detector can fill is the opposite one: the VLM often leaves a station in plain view unreported,
+in four missions for 11–25 steps. The edge-on positives of the renders (EVAL-075) did not hurt the live results. 9.
+**Limitations and Next Steps.** One run per model (seed 0), so the small differences between them may not hold; the live
+frames are consecutive steps of 14 missions, not independent pictures; the false pictures have not been looked at; the
+detector's speed on the laptop's CPU (DEC-038 estimate: 0.1 s per frame or less) is not measured; the old station never
+appeared live, so confusing it with the target was not tested. Next: per-picture predictions on the laptop (needs
+`ultralytics`, a download for the owner to approve) to see the false pictures and time the detector; then the choice of
+model and the decision on its use in the agent (DEC-038: logging only at first); the live run, with the DEC-042
+reminder. 10. **Evidence.** `data/perception/yolo_results.zip`, unpacked in `data/perception/colab_results/`
+(git-ignored; `best.pt` 5.5 MB per model); copies of `results.json` and both training logs (`fine_tuned_epochs.csv`,
+`from_scratch_epochs.csv`) in `research/perception/results/`; the label files of EVAL-075; the checks' output in this
+session.
+
+## EVAL-077 — Phase 6 detector on the laptop: Colab's numbers reproduced, the false pictures looked at, the speed of YOLO11n, s and m
+- **Timestamp (IST):** `ultralytics` 8.4.262 installed 27-12-2026 (finished 18:16:12 IST; usage reporting switched off 18:16:54 IST); predictions finished 18:23:20 IST; timing finished 18:25:08 IST · Logged 27-12-2026 18:27:48 IST · **Type:** Functional and Performance · **Related Entries:** PROJ-094, EVAL-076, DEC-038
+1. **Objective.** Settle what EVAL-076 left open: whether the laptop reproduces the Colab results, what the false
+pictures are and how fast the detector runs on the laptop's CPU; and, at the owner's question, whether a bigger YOLO
+trained on Colab would be better. 2. **Test Environment.** The laptop: 4 logical processors, PyTorch 2.9.1 (CPU) with
+the 2 threads ultralytics sets for CPU prediction; ultralytics 8.4.262 (as on Colab) with OpenCV 5.1.0.95, installed
+with the owner's approval ("We will install it"); its usage reporting (`sync`) switched off and every run made with
+`YOLO_OFFLINE=1`; the two `best.pt` files of EVAL-076; scripts `detector_check.py` and `detector_speed.py` (session
+scratchpad). 3. **Methodology.** Both models on all test, debris and live pictures (1,506), every box down to confidence
+0.05 kept; the scoring of `train_yolo.py` repeated at 0.5 and compared field by field with `results.json`; each false
+picture explained from the label files (station pixels, share of a grid visible); thresholds 0.5 to 0.9; review sheets
+drawn with Pillow and looked at. Timing: the full prediction (read, prepare, detect, filter) of one live frame at a
+time, 40 frames after 5 warm-ups, for both trained models; the network alone on a 640 x 480 input, 30 runs after 5
+warm-ups, for the trained YOLO11n and for YOLO11s and YOLO11m built from the package's own configurations with one class
+(untrained: the speed does not depend on the weights; nothing downloaded). 4. **Expected Result.** The Colab numbers;
+false pictures mostly stations partly in view (EVAL-076); under 0.1 s per frame (DEC-038 estimate). 5. **Actual
+Result.** The laptop's numbers equal Colab's on all six model-and-set pairs (box precision, box recall, picture counts).
+The 23 false pictures of the two models: 17 near misses (a station partly in view, under the 30% rule: at a frame edge,
+very close, or far through a door; the two models share most of them), 1 a cabinet's side (from scratch, confidence
+0.54) and 5 real mistakes, all by the fine-tuned model in one debris mission (`m-f59fb3b7`, steps 2–8, confidence
+0.55–0.57): a large grey wall panel beside the robot with a yellow warning sign, much like the cabinet's grey front seen
+from near (the debris layout is not in training). The from-scratch model made no false picture without a station in
+view. The 4 loose boxes (test) are the same pictures for both models: a small station cut by the frame edge, where the
+detector's box reaches higher than the label's, over where the wall board would be, and the label encloses only the
+visible pixels (IoU 0.41–0.47). Thresholds, false / missed pictures over test, debris and live: fine-tuned 14 / 0 at
+0.5, 9 / 1 at 0.6, 7 / 2 at 0.7; from scratch 9 / 0, 8 / 0, 7 / 2; at 0.6 every remaining false picture is a near miss
+and neither model misses a live station. Speed (2 threads): full prediction, median 73 ms (fine-tuned) and 70 ms (from
+scratch) per frame, 90th percentile 80 and 128 ms; network alone: YOLO11n 2.6 M parameters, 6.4 GFLOPs, 86 ms; YOLO11s
+9.4 M, 21.4 GFLOPs, 209 ms (2.4 times); YOLO11m 20.0 M, 67.8 GFLOPs, 588 ms (6.8 times). The network-alone times compare
+the sizes; the full-prediction time is what the agent would see. 6. **Metrics.** As above. 7. **Outcome.** Pass: results
+reproduced, false pictures explained, speed within the DEC-038 estimate. 8. **Interpretation.** What remains is not a
+matter of model size: the near misses and the loose boxes come from the label conventions (the 30% rule; boxes on the
+visible part), which a bigger model would follow no better, and the one real mistake sits just above the threshold and
+is gone at 0.6 with no live station missed. The detector misses no station, so a bigger model has nothing measurable to
+improve on these test sets; its cost is another Colab run and speed (2.4 times for s and 6.8 times for m, still small
+next to about 15 s per VLM step, DEC-039). A bigger model would pay off with a harder task: real photographs, more
+classes (cones, rubble) or several station designs. 9. **Limitations and Next Steps.** Timing with nothing else running
+(no Unity or backend beside it); one training run per model; the threshold of 0.6 was read off these test sets, so it is
+untested on new pictures until the next live run. Next: the owner's decision on the model size (recommendation: keep
+YOLO11n); a design for the detector's use in the agent (DEC-038: logging only at first, threshold 0.6), with the two
+check scripts added to `research/perception/` in that change. 10. **Evidence.** `data/perception/review/` (git-ignored):
+`predictions.csv`, `summary.json`, `speed.json`, `false_alarms_fine_tuned.jpg`, `false_alarms_from_scratch.jpg`,
+`loose_boxes.jpg`; copies in `research/perception/results/` (`laptop_check.json`, `laptop_speed.json`; in the loose-box
+descriptions the prefix "near miss" was corrected to "labelled station" after the run, as noted in the files); the
+scripts in the session scratchpad.
+
+## EVAL-078 — Station detector in the agent (DEC-044): tests, replay of 806 live frames, console
+- **Timestamp (IST):** code 27-12-2026 18:45:20 – 18:49:04 IST (model file copied to tests written); backend suite finished 18:50:30 IST; replay 18:52:41 IST; console checked before 18:53:20 IST · Logged 27-12-2026 18:55:03 IST · **Type:** Functional and Integration · **Related Entries:** PROJ-096, DEC-044, EVAL-077
+1. **Objective.** Check the DEC-044 implementation offline before a live run: the wiring (log, report, status, API),
+that it changes nothing else (the robot's moves, the agent's trace, the watchdog's inputs), and that the backend's
+detector gives the evaluated answers. 2. **Test Environment.** The laptop; Python 3.13.3, PyTorch 2.9.1 (CPU),
+ultralytics 8.4.262 (offline; usage reporting off); `backend/saferescue/station_detector.pt` (sha256 bd1bc536…8273c04);
+pytest with the fake robot, the scripted VLM and the fake-Unity API harness; the browser pane for the console
+(`file://`, no backend). 3. **Methodology.** Nine new tests (`backend/tests/test_detector.py`). With stand-in models: a
+mission with the detector logs a `detect` event after each observe event, on that step's frame, and its report counts
+first sightings and disagreements; the same mission without it gives the same moves and the same trace apart from those
+events; a detector error is logged and the mission goes on; the watchdog's step rows are identical with and without
+`detect` events; the VLM's claim per step is its first parsed decision; the live view; bad settings refused; through the
+API, a bad option (422), a model that cannot load (503, no mission started) and a full mission with the detector in its
+status and report. With the real model: the two recorded live frames give EVAL-077's answers, and an unreadable frame
+gives a logged error. Then the whole backend suite. Replay (`research/perception/detector_replay.py`): the 806 recorded
+live frames, read from their mission folders and passed as base64 as the bridge delivers them, against EVAL-077's
+predictions (same answer at 0.6, confidence within 0.001, box within 1 px), timing each frame. Console: the new
+selector, and the status line filled by script with five sample states. 4. **Expected Result.** All tests pass; the
+replay matches EVAL-077 on every frame; the console shows each state. 5. **Actual Result.** Detector tests 9/9 (24.5 s
+alone; the real-model test 9.2 s, mostly loading ultralytics); backend suite 176/176 in 30.2 s (167 before). Replay:
+logged frames identical to the dataset's copies 806/806; same answer 806/806; largest confidence difference 0.00005 (the
+4-decimal rounding of the saved predictions); largest box difference 0 px; 128 "station in view" answers (the 125
+labelled stations and EVAL-077's 3 near misses); 86 ms per frame (median; 90th percentile 117 ms, at most 208 ms), JPEG
+decoding included. Console: the selector (log, selected; off) and the line for each state, e.g. "Detector (step 31):
+station in view (0.91) · VLM: not visible · frames with a station: 3 of 31"; "error (logged)" for an error; "no frame
+yet" before the first frame; nothing when the detector is off. 6. **Metrics.** As above. 7. **Outcome.** Pass. 8.
+**Interpretation.** The backend's detector reproduces the evaluated detector exactly on the recorded frames, and it is
+inert: the robot's moves, the agent's trace and the watchdog's inputs are the same with it on or off. Its cost is about
+0.09 s per step, against about 15 s per VLM step. 9. **Limitations and Next Steps.** Not yet seen live (Unity, the
+bridge and the Colab VLM were not running); the agent tests use stand-in models and a fake robot; the console was
+checked with sample states, not a mission. The 86 ms here against 73 ms in EVAL-077 (another run, reading files) was not
+investigated; both medians are under 0.1 s. Next: the live run with the detector logging, which also gives the first
+live test of the DEC-042 reminder. 10. **Evidence.** Test output in this session; `backend/tests/test_detector.py`,
+`backend/tests/data/detector_station.jpg` and `detector_empty.jpg`; `research/perception/results/detector_replay.json`
+(created 27-12-2026 18:52:41 IST); the console check in this session.
+
+## EVAL-079 — Live run: the station detector logging (DEC-044), the reminder (DEC-042) and Stop (DEC-041), with the owner at the console
+- **Timestamp (IST):** 28-12-2026: double start 16:36:53 – 16:42:27 IST; mission 1 16:46:42 – 16:56:36 IST; mission 2 17:15:12 – 17:59:35 IST; Stop test 21:58:58 – 22:03:37 IST · Logged 28-12-2026 22:10:37 IST · **Type:** Integration / Safety · **Related Entries:** PROJ-097, DEC-044, DEC-042, DEC-041, EVAL-072, EVAL-073, EVAL-078, FAIL-033, FAIL-034
+1. **Objective.** The live tests left open by EVAL-078, EVAL-074 and EVAL-072: the detector logging at every step of
+real missions, its first sighting checked on the frames; the reminder where EVAL-073 predicts it; Stop pressed live.
+2. **Test Environment.** Laptop (Windows 11; 7.7 GB RAM, 0.4 – 0.94 GB free at the checks made between missions; 4 CPU
+cores; integrated graphics); Unity 6000.6.6f1 editor in Play Mode on the hard layout (`PlayModeHarness.OpenAndPlay`),
+a fresh editor for each mission, leftover `Temp` moved aside before each launch (FIX-028); backend `uvicorn` on
+127.0.0.1:8000, console in Firefox operated by the owner; Qwen/Qwen3-VL-8B-Instruct (bf16) on Colab through a
+cloudflared quick tunnel (address and key in `backend/.env`, not logged): an NVIDIA L4 up to mission 2; for the Stop
+test an NVIDIA A100-SXM4-80GB, after Colab was restarted (`.env` rewritten, backend restarted); prompt nav-v8,
+inspect-v3, guardrails on; watchdog `ask` (threshold 0.8846, a reminder every 10 steps); detector `log`
+(`station_detector.pt`, sha256 bd1bc536…8273c04, threshold 0.6; ultralytics 8.4.262, offline).
+3. **Methodology.** Missions from the console with "Inspect the first-aid station". Mission 1 (`m-5baaa973`): exercise
+EX-2026-11 (Room B), budget 60, the settings of EVAL-072's clean mission `m-6d9ad92f`. Mission 2 (`m-7d8026d5`): the
+console's defaults (no exercise, so Room A; budget 40), the settings of EVAL-072's `m-98872593`, for which EVAL-073
+predicted reminders at steps 24 and 34; the owner chose Continue at every alarm and reminder. Stop test
+(`m-86415d77`): the same defaults; the owner chose Continue at the first alarm and Stop at the second. Before mission 1
+a double start (FAIL-033) ran two missions: one crashed, and `m-13d1b576` was cancelled through the API at step 21;
+Unity was restarted. Afterwards: the reports' detector and watchdog summaries; mission 1's frames at steps 30, 31 and
+33 looked at; the first 14 poses of mission 2 (L4) and the Stop test (A100) compared; Colab's request counters read.
+4. **Expected Result.** Detector: an answer on every frame, no error, the robot's moves unchanged, "station in view"
+only with the station in the frame. Watchdog: mission 2 repeats EVAL-072's alarms (steps 6 and 14) and EVAL-073's
+reminders (24 and 34); no alarm in mission 1; Stop ends the mission at once, with no frame, VLM call or move after it.
+5. **Actual Result.** Mission 1: succeeded in 39 steps (37 model commands, 2 recovery; the counts of `m-6d9ad92f`),
+reached `ip_first_aid_b`, inspection completed; no alarm. Detector: 39 frames, 9 with the station; first sighting at
+step 31 (0.96), the VLM's first claim at step 32; the detector alone at steps 31 and 33, the VLM alone never. The
+frames agree: no station at step 30; at step 31 the station's sign and cabinet in plain view through the doorway; at
+step 33 straight ahead. Mission 2: alarms at steps 6 (0.9912) and 14 (0.9876) with EVAL-072's reasons, reminders at
+steps 24 (0.9824, after the alarm at 14) and 34 (1.000, after the reminder at 24), all where predicted; holds of 13.7,
+74.6, 997.6 and 1,188.7 s, each ended with Continue; after the last, the bridge failure of FAIL-034 ended the mission
+at step 34, the robot stationary. Detector: 34 frames, none with a station; the VLM claimed none. Stop test: alarms at
+step 6 (0.9912; Continue after 21.2 s) and step 14 (0.9876; Stop after 129.5 s); outcome "stopped", "stopped by the
+operator after a watchdog alarm"; the decision and the end of the mission in the same second (22:03:37 IST), step 14
+the last frame and move. Detector: 14 frames, none with a station. The Stop test's first 14 poses equal mission 2's:
+the A100 gave the same moves as the L4. Cancelled `m-13d1b576`: 21 steps, no alarm, 21 frames, none with a station.
+6. **Metrics.** Detector errors: 0 of 108 frames. Detector median per frame, live: 263.4 ms (mission 1), 323.8 ms
+(mission 2), 233.1 ms (Stop test), 469.6 ms (`m-13d1b576`), against 86 ms offline (EVAL-078). VLM time per request
+(Colab's counters): L4 8.15 s (116 requests, 945.5 s); A100 6.02 s (15 requests, 90.3 s). Alarms and reminders where
+predicted: 4 of 4 (mission 2) and 2 of 2 (Stop test); none in mission 1.
+7. **Outcome.** Pass on the three objectives; two failures found around them (FAIL-033, FAIL-034).
+8. **Interpretation.** The detector works live and leaves the robot alone: with it logging, the missions repeated
+EVAL-072's step counts and alarms. It saw the station a step before the VLM claimed it, and on two steps when the VLM
+was silent with the station in plain view: the gap EVAL-076 found, small in this mission. Live it took 0.23 – 0.47 s
+per frame, 2.7 – 5.5 times its offline median, probably from sharing the CPU and scarce memory with Unity
+(unverified); still small against 6 – 8 s per VLM request. The reminder works as designed, but it makes long holds
+likely, and a long hold is where FAIL-034 struck on this laptop. Stop ends the mission at once. Over 14 steps the A100
+and the L4 gave the same moves.
+9. **Limitations and Next Steps.** Three missions and a cancelled one: a demonstration, not a measurement. The
+detector's live answers were checked by eye on three frames, not against labels from the logged poses (DEC-043's plan,
+`live_poses.py`). Its timings were taken under memory pressure. Stop was pressed at the second alarm, not the first.
+Next: the fixes proposed in FAIL-033 and FAIL-034 (owner's approval); commit.
+10. **Evidence.** `runs/m-d8fb3907/`, `runs/m-13d1b576/`, `runs/m-5baaa973/`, `runs/m-7d8026d5/`, `runs/m-86415d77/`
+(`report.json`, `steps.jsonl`, frames; git-ignored, local only); backend output (background tasks bwpnaecsn and
+bi40clede) and Unity logs `unity_live_m1_hard.log`, `unity_live_m1b_hard.log`, `unity_live_m2_hard.log`,
+`unity_live_stop_hard.log` (session scratchpad and task outputs, local).

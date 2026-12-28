@@ -9,7 +9,10 @@ the threshold on two consecutive steps, the rule the monitor was tested with (EV
 Modes: "log" (scores and alarms are logged and shown; the robot carries on) and "ask" (on an alarm the robot holds
 until the operator chooses Continue or Stop). Without a watchdog (mode "off") nothing here runs. After an alarm the
 watchdog re-arms once the score has been at or below the threshold and at least REARM_STEPS steps have passed, so one
-long pause does not alarm at every step. Advisory only: it never changes the agent's decisions; the operator decides.
+long pause does not alarm at every step. If instead the score stays above the threshold on each of the next
+REMIND_STEPS steps, it raises a reminder (DEC-042): it holds the robot like an alarm and repeats every REMIND_STEPS steps
+while the score stays high; a reminder counts as the latest alarm for the re-arm gap. Advisory only: it never changes
+the agent's decisions; the operator decides.
 """
 
 from __future__ import annotations
@@ -29,7 +32,8 @@ RESEARCH = Path(__file__).resolve().parents[2] / "research" / "watchdog"
 MODES = ("off", "log", "ask")
 DECISIONS = ("continue", "stop")
 REARM_STEPS = 5     # DEC-041: no new alarm until this many steps after the last one
-DECIMALS = 4        # the step table stores features rounded to 4 decimals (build_table.to_frame)
+REMIND_STEPS = 10   # DEC-042: a reminder after this many steps in a row over the threshold since the last alarm
+DECIMALS = 4       # the step table stores features rounded to 4 decimals (build_table.to_frame)
 TOP_REASONS = 3
 
 
@@ -176,25 +180,30 @@ class Watchdog:
     `wait_for_decision`); the API calls `decide` and `view`."""
 
     def __init__(self, mode: str = "ask", model: LinearModel | None = None, logger=None,
-                 rows: Callable[[list[dict]], list[dict]] = step_rows, rearm_steps: int = REARM_STEPS):
+                 rows: Callable[[list[dict]], list[dict]] = step_rows, rearm_steps: int = REARM_STEPS,
+                 remind_steps: int | None = REMIND_STEPS):
         if mode not in ("log", "ask"):
             raise ValueError(f"watchdog mode must be 'log' or 'ask', not {mode!r}")
+        if remind_steps is not None and remind_steps < 1:
+            raise ValueError(f"remind_steps must be at least 1 (or None: no reminders), not {remind_steps!r}")
         self.mode = mode
         self.model = model if model is not None else LinearModel.load()
         self.logger = logger
         self.rows = rows
         self.rearm_steps = rearm_steps
+        self.remind_steps = remind_steps      # None: no reminders (DEC-041's rule alone)
         self._lock = threading.Lock()
         self._decided = threading.Event()
         self._decision: str | None = None
         self._prev_over = False
         self._armed = True
         self._below_since_alarm = False
+        self._over_run = 0                    # DEC-042: steps in a row over the threshold since the last alarm
         self.step: int | None = None
         self.score: float | None = None
         self.waiting = False
-        self.alarm: dict | None = None        # the latest alarm, for the console
-        self.alarms: list[dict] = []          # every alarm, with the operator's decision
+        self.alarm: dict | None = None        # the latest alarm or reminder, for the console
+        self.alarms: list[dict] = []          # every alarm and reminder ("kind"), with the operator's decision
 
     def after_step(self, events: list[dict]) -> dict | None:
         """Score the newest step of the log; returns the alarm if this step raises one."""
@@ -210,19 +219,26 @@ class Watchdog:
         over = score > self.model.threshold
         alarm = None
         with self._lock:
+            remind = False
             if not self._armed:
                 self._below_since_alarm |= not over
                 if self._below_since_alarm and step >= self.alarms[-1]["step"] + self.rearm_steps:
                     self._armed = True
+                # DEC-042: over the threshold on every step since the last alarm or reminder
+                self._over_run = self._over_run + 1 if over and not self._below_since_alarm else 0
+                remind = (self.remind_steps is not None and not self._below_since_alarm
+                          and self._over_run >= self.remind_steps)
             fire = self._armed and over and self._prev_over
             self._prev_over = over
             self.step, self.score = step, score
-            if fire:
-                alarm = {"step": step, "score": round(score, 4), "threshold": round(self.model.threshold, 4),
+            if fire or remind:
+                alarm = {"step": step, "kind": "alarm" if fire else "reminder",
+                         "since_step": None if fire else self.alarms[-1]["step"],
+                         "score": round(score, 4), "threshold": round(self.model.threshold, 4),
                          "reasons": self.model.reasons(x), "mode": self.mode, "decision": None, "waited_s": None}
                 self.alarms.append(alarm)
                 self.alarm = alarm
-                self._armed, self._below_since_alarm = False, False
+                self._armed, self._below_since_alarm, self._over_run = False, False, 0
                 if self.mode == "ask":
                     self.waiting, self._decision = True, None
                     self._decided.clear()
@@ -230,9 +246,11 @@ class Watchdog:
             self.logger.event("watchdog", f"step {step}: score {score:.3f}" + (" (over the threshold)" if over else ""),
                               step=step, score=round(score, 4), over=over)
             if alarm:
-                self.logger.event("watchdog", f"ALARM at step {step} (score {score:.3f}, threshold "
-                                  f"{self.model.threshold:.3f}): " + "; ".join(r["text"] for r in alarm["reasons"]),
-                                  step=step, score=alarm["score"], threshold=alarm["threshold"],
+                what = (f"ALARM at step {step}" if alarm["kind"] == "alarm" else
+                        f"REMINDER at step {step}, over the threshold on every step since step {alarm['since_step']}")
+                self.logger.event("watchdog", f"{what} (score {score:.3f}, threshold {self.model.threshold:.3f}): "
+                                  + "; ".join(r["text"] for r in alarm["reasons"]),
+                                  step=step, kind=alarm["kind"], score=alarm["score"], threshold=alarm["threshold"],
                                   reasons=alarm["reasons"], mode=self.mode)
         return alarm
 
@@ -277,10 +295,12 @@ class Watchdog:
             return {"mode": self.mode, "step": self.step,
                     "score": None if self.score is None else round(self.score, 4),
                     "threshold": round(self.model.threshold, 4), "waiting": self.waiting,
-                    "alarm": dict(self.alarm) if self.alarm else None, "alarms": len(self.alarms)}
+                    "alarm": dict(self.alarm) if self.alarm else None,
+                    "alarms": sum(a["kind"] == "alarm" for a in self.alarms),
+                    "reminders": sum(a["kind"] == "reminder" for a in self.alarms)}
 
     def summary(self) -> dict:
-        """For the mission report: the mode and every alarm with its decision."""
+        """For the mission report: the mode and every alarm and reminder with its decision."""
         with self._lock:
-            return {"mode": self.mode, "threshold": round(self.model.threshold, 4),
+            return {"mode": self.mode, "threshold": round(self.model.threshold, 4), "remind_steps": self.remind_steps,
                     "alarms": [dict(a) for a in self.alarms]}

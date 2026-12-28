@@ -17,6 +17,7 @@ the cached result (duplicate=true) if the same command is delivered twice.
 
 from __future__ import annotations
 
+import logging
 import queue
 import threading
 import time
@@ -25,6 +26,8 @@ from dataclasses import dataclass, field
 from typing import Any, Protocol
 
 from .schemas import MoveCommand, MoveResult, Observation
+
+log = logging.getLogger("saferescue")
 
 
 class BridgeError(RuntimeError):
@@ -50,9 +53,12 @@ class _Pending:
 
 
 class UnityBridge:
-    def __init__(self, request_timeout_s: float = 20.0, heartbeat_timeout_s: float = 5.0):
+    def __init__(self, request_timeout_s: float = 20.0, heartbeat_timeout_s: float = 5.0,
+                 reconnect_grace_s: float = 0.0):
         self.request_timeout_s = request_timeout_s
         self.heartbeat_timeout_s = heartbeat_timeout_s
+        # FAIL-034: how long a request waits for a silent Unity to poll again before failing (0: fail at once).
+        self.reconnect_grace_s = reconnect_grace_s
         self._queue: queue.Queue[str] = queue.Queue()
         self._pending: dict[str, _Pending] = {}
         self._lock = threading.Lock()
@@ -75,9 +81,26 @@ class UnityBridge:
             return MoveResult(command_id=command.command_id, status="error", message=resp["error"])
         return MoveResult.model_validate(resp["result"])
 
+    def _await_unity(self) -> bool:
+        """True once Unity is polling. FAIL-034: after a 20-minute hold with little free memory, Unity went silent for
+        about 6 s and the next request failed at once; now a request first waits up to `reconnect_grace_s` for Unity
+        to poll again. Nothing has been sent to Unity yet, so the robot stays where it is during the wait."""
+        if self.is_connected():
+            return True
+        last, start = self._last_poll, time.monotonic()
+        while time.monotonic() - start < self.reconnect_grace_s:
+            time.sleep(0.1)
+            if self.is_connected():
+                if last:
+                    log.warning("Unity polled again after %.1f s of silence (heartbeat %g s); request sent",
+                                self._last_poll - last, self.heartbeat_timeout_s)
+                return True
+        return False
+
     def _call(self, payload: dict[str, Any]) -> dict[str, Any]:
-        if not self.is_connected():
-            raise BridgeError("Unity is not connected (no poll within heartbeat timeout)")
+        if not self._await_unity():
+            grace = f", nor in the {self.reconnect_grace_s:g} s grace period after it" if self.reconnect_grace_s else ""
+            raise BridgeError(f"Unity is not connected (no poll within heartbeat timeout{grace})")
         request_id = f"req-{uuid.uuid4().hex[:12]}"
         request = {"request_id": request_id, **payload}
         request.setdefault("command", MoveCommand(action="stop", command_id="").model_dump(mode="json"))

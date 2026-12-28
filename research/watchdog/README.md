@@ -181,6 +181,8 @@ person decides. Round 2's logistic regression, the best monitor on the live test
   plain words and Continue / Stop buttons; mode `log`: alarms are logged and shown only; mode `off` (the API's
   default): no watchdog;
 - after an alarm it re-arms once the score has been back at or below the threshold and 5 steps have passed;
+- if instead the score stays above the threshold on each of the next 10 steps, it raises a reminder (DEC-042) that
+  holds the robot like an alarm, and again every 10 steps while the score stays high;
 - every score, alarm and decision goes into the mission log, and the mission report lists the alarms and decisions.
 
 ```
@@ -199,6 +201,17 @@ recomputation. Seen live: after a Continue, a robot that stays in trouble keeps 
 re-arm rule raises no further alarm (26 silent steps in mission 1). The backend does not reset the robot between
 missions, so start each live mission from a fresh Unity session.
 
+**Reminder (DEC-042).** After a Continue, the watchdog alarms again when the score stays above the threshold for 10
+steps in a row, and every 10 steps after that while it stays high. Replayed on the 14 recorded live missions
+(EVAL-073): no reminder in any of the 6 clean missions; 15 reminders in 4 of the 8 troubled missions, 14 of them during
+trouble (the other at the first step of a recovery); the longest silence after an alarm falls from 90 to 10 steps.
+Implemented in the backend on 27-12-2026 (EVAL-074: its alarms and reminders equal the replay's on all 14 missions);
+to be seen live with the Phase 6 run.
+
+```
+python -P -E research/watchdog/reminder_replay.py   # results/reminder/: reminder_replay.json, reminder_steps.csv
+```
+
 ## Files
 
 - `drivers.py`: prompt reader and the six drivers.
@@ -208,6 +221,7 @@ missions, so start each live mission from a fresh Unity session.
 - `train_monitor.py`: the monitors, the training protocol and the tests on simulated and live missions.
 - `measure_live.py`: how the agent corrects the real VLM (round 2's calibration) and the check against it.
 - `export_monitor.py`: exports round 2's logistic regression for the live watchdog (DEC-041) and checks it.
+- `reminder_replay.py`: replays the recorded live missions with the proposed reminder alarm (DEC-042, EVAL-073).
 - `tests/`: the prompt reader (on prompts from the agent's own prompt builder), every feature and the label rule on
   hand-made logs (`loglines.py`), the alarm logic, and the realistic mode (`test_realistic.py`, with a replay of
   round-1 decisions made by `make_replay_fixture.py`).

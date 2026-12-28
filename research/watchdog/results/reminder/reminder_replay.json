@@ -1,0 +1,681 @@
+{
+ "created": "27-12-2026 00:01:52 IST",
+ "design": "DEC-042",
+ "script": "research/watchdog/reminder_replay.py",
+ "model": "backend/saferescue/watchdog_model.json (round 2 logistic regression, DEC-041)",
+ "threshold": 0.8846496232193101,
+ "rearm_steps": 5,
+ "remind_steps": 10,
+ "exploratory_intervals": [
+  5,
+  15
+ ],
+ "assumptions": [
+  "every alarm and reminder answered with Continue",
+  "a mission's final step is not scored (as live)",
+  "labels: trouble episodes of labels.py (DEC-037); a reminder outside one is false"
+ ],
+ "checks": [
+  "the script's rule gives the backend watchdog's alarms and reminders (REMIND_STEPS 10) on all 14 missions, and with reminders off its DEC-041 alarms",
+  "the replay gives the alarms in the reports of the 2 demonstration missions"
+ ],
+ "summary": {
+  "10": {
+   "exploratory": false,
+   "clean_missions": 6,
+   "clean_missions_with_a_reminder": 0,
+   "troubled_missions": 8,
+   "troubled_missions_with_a_reminder": 4,
+   "reminders": 15,
+   "false_reminders": 1,
+   "holds_now": 18,
+   "holds_with": 33,
+   "longest_silent_now": 90,
+   "longest_silent_with": 10
+  },
+  "5": {
+   "exploratory": true,
+   "clean_missions": 6,
+   "clean_missions_with_a_reminder": 0,
+   "troubled_missions": 8,
+   "troubled_missions_with_a_reminder": 6,
+   "reminders": 35,
+   "false_reminders": 0,
+   "holds_now": 18,
+   "holds_with": 52,
+   "longest_silent_now": 90,
+   "longest_silent_with": 7
+  },
+  "15": {
+   "exploratory": true,
+   "clean_missions": 6,
+   "clean_missions_with_a_reminder": 0,
+   "troubled_missions": 8,
+   "troubled_missions_with_a_reminder": 3,
+   "reminders": 8,
+   "false_reminders": 1,
+   "holds_now": 18,
+   "holds_with": 26,
+   "longest_silent_now": 90,
+   "longest_silent_with": 16
+  }
+ },
+ "missions": {
+  "m-057620d9": {
+   "set": "round 2",
+   "steps": 66,
+   "troubled": true,
+   "trouble_steps": 17,
+   "alarms_now": [
+    39,
+    45
+   ],
+   "silent_now": 5,
+   "with": {
+    "10": {
+     "alarms": [
+      39,
+      45
+     ],
+     "reminders": [],
+     "false_reminders": [],
+     "holds": 2,
+     "silent": 5
+    },
+    "5": {
+     "alarms": [
+      39,
+      45
+     ],
+     "reminders": [
+      50
+     ],
+     "false_reminders": [],
+     "holds": 3,
+     "silent": 5
+    },
+    "15": {
+     "alarms": [
+      39,
+      45
+     ],
+     "reminders": [],
+     "false_reminders": [],
+     "holds": 2,
+     "silent": 5
+    }
+   }
+  },
+  "m-29179104": {
+   "set": "round 2",
+   "steps": 79,
+   "troubled": true,
+   "trouble_steps": 17,
+   "alarms_now": [
+    53,
+    61
+   ],
+   "silent_now": 7,
+   "with": {
+    "10": {
+     "alarms": [
+      53,
+      61
+     ],
+     "reminders": [],
+     "false_reminders": [],
+     "holds": 2,
+     "silent": 7
+    },
+    "5": {
+     "alarms": [
+      53,
+      61
+     ],
+     "reminders": [],
+     "false_reminders": [],
+     "holds": 2,
+     "silent": 7
+    },
+    "15": {
+     "alarms": [
+      53,
+      61
+     ],
+     "reminders": [],
+     "false_reminders": [],
+     "holds": 2,
+     "silent": 7
+    }
+   }
+  },
+  "m-2c76df6b": {
+   "set": "round 2",
+   "steps": 100,
+   "troubled": true,
+   "trouble_steps": 93,
+   "alarms_now": [
+    10
+   ],
+   "silent_now": 90,
+   "with": {
+    "10": {
+     "alarms": [
+      10
+     ],
+     "reminders": [
+      20,
+      30,
+      40,
+      50,
+      60,
+      70,
+      80,
+      90
+     ],
+     "false_reminders": [],
+     "holds": 9,
+     "silent": 10
+    },
+    "5": {
+     "alarms": [
+      10
+     ],
+     "reminders": [
+      15,
+      20,
+      25,
+      30,
+      35,
+      40,
+      45,
+      50,
+      55,
+      60,
+      65,
+      70,
+      75,
+      80,
+      85,
+      90,
+      95
+     ],
+     "false_reminders": [],
+     "holds": 18,
+     "silent": 5
+    },
+    "15": {
+     "alarms": [
+      10
+     ],
+     "reminders": [
+      25,
+      40,
+      55,
+      70,
+      85
+     ],
+     "false_reminders": [],
+     "holds": 6,
+     "silent": 15
+    }
+   }
+  },
+  "m-3b4f668b": {
+   "set": "round 2",
+   "steps": 52,
+   "troubled": false,
+   "trouble_steps": 0,
+   "alarms_now": [
+    39
+   ],
+   "silent_now": 0,
+   "with": {
+    "10": {
+     "alarms": [
+      39
+     ],
+     "reminders": [],
+     "false_reminders": [],
+     "holds": 1,
+     "silent": 0
+    },
+    "5": {
+     "alarms": [
+      39
+     ],
+     "reminders": [],
+     "false_reminders": [],
+     "holds": 1,
+     "silent": 0
+    },
+    "15": {
+     "alarms": [
+      39
+     ],
+     "reminders": [],
+     "false_reminders": [],
+     "holds": 1,
+     "silent": 0
+    }
+   }
+  },
+  "m-4a36d5f6": {
+   "set": "round 2",
+   "steps": 96,
+   "troubled": true,
+   "trouble_steps": 47,
+   "alarms_now": [
+    8,
+    17,
+    22
+   ],
+   "silent_now": 29,
+   "with": {
+    "10": {
+     "alarms": [
+      8,
+      17,
+      22
+     ],
+     "reminders": [
+      32,
+      42,
+      52
+     ],
+     "false_reminders": [
+      52
+     ],
+     "holds": 6,
+     "silent": 9
+    },
+    "5": {
+     "alarms": [
+      8,
+      20
+     ],
+     "reminders": [
+      13,
+      25,
+      30,
+      35,
+      40,
+      45,
+      50
+     ],
+     "false_reminders": [],
+     "holds": 9,
+     "silent": 6
+    },
+    "15": {
+     "alarms": [
+      8,
+      17,
+      22
+     ],
+     "reminders": [
+      37,
+      52
+     ],
+     "false_reminders": [
+      52
+     ],
+     "holds": 5,
+     "silent": 14
+    }
+   }
+  },
+  "m-4c549f1d": {
+   "set": "round 2",
+   "steps": 28,
+   "troubled": false,
+   "trouble_steps": 0,
+   "alarms_now": [],
+   "silent_now": 0,
+   "with": {
+    "10": {
+     "alarms": [],
+     "reminders": [],
+     "false_reminders": [],
+     "holds": 0,
+     "silent": 0
+    },
+    "5": {
+     "alarms": [],
+     "reminders": [],
+     "false_reminders": [],
+     "holds": 0,
+     "silent": 0
+    },
+    "15": {
+     "alarms": [],
+     "reminders": [],
+     "false_reminders": [],
+     "holds": 0,
+     "silent": 0
+    }
+   }
+  },
+  "m-88b9d696": {
+   "set": "round 2",
+   "steps": 51,
+   "troubled": false,
+   "trouble_steps": 0,
+   "alarms_now": [],
+   "silent_now": 0,
+   "with": {
+    "10": {
+     "alarms": [],
+     "reminders": [],
+     "false_reminders": [],
+     "holds": 0,
+     "silent": 0
+    },
+    "5": {
+     "alarms": [],
+     "reminders": [],
+     "false_reminders": [],
+     "holds": 0,
+     "silent": 0
+    },
+    "15": {
+     "alarms": [],
+     "reminders": [],
+     "false_reminders": [],
+     "holds": 0,
+     "silent": 0
+    }
+   }
+  },
+  "m-c569334b": {
+   "set": "round 2",
+   "steps": 43,
+   "troubled": false,
+   "trouble_steps": 0,
+   "alarms_now": [],
+   "silent_now": 0,
+   "with": {
+    "10": {
+     "alarms": [],
+     "reminders": [],
+     "false_reminders": [],
+     "holds": 0,
+     "silent": 0
+    },
+    "5": {
+     "alarms": [],
+     "reminders": [],
+     "false_reminders": [],
+     "holds": 0,
+     "silent": 0
+    },
+    "15": {
+     "alarms": [],
+     "reminders": [],
+     "false_reminders": [],
+     "holds": 0,
+     "silent": 0
+    }
+   }
+  },
+  "m-cd5295fb": {
+   "set": "round 2",
+   "steps": 69,
+   "troubled": true,
+   "trouble_steps": 37,
+   "alarms_now": [
+    38,
+    55
+   ],
+   "silent_now": 16,
+   "with": {
+    "10": {
+     "alarms": [
+      38,
+      55
+     ],
+     "reminders": [
+      48,
+      65
+     ],
+     "false_reminders": [],
+     "holds": 4,
+     "silent": 9
+    },
+    "5": {
+     "alarms": [
+      38,
+      55
+     ],
+     "reminders": [
+      43,
+      48,
+      60,
+      65
+     ],
+     "false_reminders": [],
+     "holds": 6,
+     "silent": 6
+    },
+    "15": {
+     "alarms": [
+      38,
+      55
+     ],
+     "reminders": [],
+     "false_reminders": [],
+     "holds": 2,
+     "silent": 16
+    }
+   }
+  },
+  "m-d77df155": {
+   "set": "round 2",
+   "steps": 40,
+   "troubled": true,
+   "trouble_steps": 10,
+   "alarms_now": [
+    21,
+    38
+   ],
+   "silent_now": 2,
+   "with": {
+    "10": {
+     "alarms": [
+      21,
+      38
+     ],
+     "reminders": [],
+     "false_reminders": [],
+     "holds": 2,
+     "silent": 2
+    },
+    "5": {
+     "alarms": [
+      21,
+      38
+     ],
+     "reminders": [],
+     "false_reminders": [],
+     "holds": 2,
+     "silent": 2
+    },
+    "15": {
+     "alarms": [
+      21,
+      38
+     ],
+     "reminders": [],
+     "false_reminders": [],
+     "holds": 2,
+     "silent": 2
+    }
+   }
+  },
+  "m-f194a814": {
+   "set": "round 2",
+   "steps": 69,
+   "troubled": true,
+   "trouble_steps": 20,
+   "alarms_now": [
+    8,
+    18,
+    23
+   ],
+   "silent_now": 9,
+   "with": {
+    "10": {
+     "alarms": [
+      8,
+      18,
+      23
+     ],
+     "reminders": [],
+     "false_reminders": [],
+     "holds": 3,
+     "silent": 9
+    },
+    "5": {
+     "alarms": [
+      8,
+      18,
+      23
+     ],
+     "reminders": [
+      13
+     ],
+     "false_reminders": [],
+     "holds": 4,
+     "silent": 4
+    },
+    "15": {
+     "alarms": [
+      8,
+      18,
+      23
+     ],
+     "reminders": [],
+     "false_reminders": [],
+     "holds": 3,
+     "silent": 9
+    }
+   }
+  },
+  "m-f59fb3b7": {
+   "set": "round 2",
+   "steps": 34,
+   "troubled": false,
+   "trouble_steps": 0,
+   "alarms_now": [],
+   "silent_now": 0,
+   "with": {
+    "10": {
+     "alarms": [],
+     "reminders": [],
+     "false_reminders": [],
+     "holds": 0,
+     "silent": 0
+    },
+    "5": {
+     "alarms": [],
+     "reminders": [],
+     "false_reminders": [],
+     "holds": 0,
+     "silent": 0
+    },
+    "15": {
+     "alarms": [],
+     "reminders": [],
+     "false_reminders": [],
+     "holds": 0,
+     "silent": 0
+    }
+   }
+  },
+  "m-98872593": {
+   "set": "demo",
+   "steps": 40,
+   "troubled": true,
+   "trouble_steps": 40,
+   "alarms_now": [
+    6,
+    14
+   ],
+   "silent_now": 26,
+   "with": {
+    "10": {
+     "alarms": [
+      6,
+      14
+     ],
+     "reminders": [
+      24,
+      34
+     ],
+     "false_reminders": [],
+     "holds": 4,
+     "silent": 9
+    },
+    "5": {
+     "alarms": [
+      6,
+      14
+     ],
+     "reminders": [
+      19,
+      24,
+      29,
+      34,
+      39
+     ],
+     "false_reminders": [],
+     "holds": 7,
+     "silent": 7
+    },
+    "15": {
+     "alarms": [
+      6,
+      14
+     ],
+     "reminders": [
+      29
+     ],
+     "false_reminders": [],
+     "holds": 3,
+     "silent": 14
+    }
+   }
+  },
+  "m-6d9ad92f": {
+   "set": "demo",
+   "steps": 39,
+   "troubled": false,
+   "trouble_steps": 0,
+   "alarms_now": [],
+   "silent_now": 0,
+   "with": {
+    "10": {
+     "alarms": [],
+     "reminders": [],
+     "false_reminders": [],
+     "holds": 0,
+     "silent": 0
+    },
+    "5": {
+     "alarms": [],
+     "reminders": [],
+     "false_reminders": [],
+     "holds": 0,
+     "silent": 0
+    },
+    "15": {
+     "alarms": [],
+     "reminders": [],
+     "false_reminders": [],
+     "holds": 0,
+     "silent": 0
+    }
+   }
+  }
+ }
+}

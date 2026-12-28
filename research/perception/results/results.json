@@ -1,0 +1,222 @@
+{
+ "design": "DEC-038",
+ "epochs": 50,
+ "seed": 0,
+ "conf": 0.5,
+ "iou": 0.5,
+ "environment": {
+  "ultralytics": "8.4.262",
+  "torch": "2.14.1+cu130",
+  "python": "3.13.18",
+  "gpu": "Tesla T4",
+  "dataset": {
+   "created": "27-12-2026 00:29:39 IST",
+   "design": "DEC-038",
+   "seed": 0,
+   "class": "first_aid_station (cabinet and wall board, 30% rule)",
+   "counts": {
+    "debris": {
+     "pictures": 400,
+     "with_station": 86,
+     "near_misses": 5
+    },
+    "excluded (near miss)": {
+     "pictures": 60,
+     "with_station": 0,
+     "near_misses": 60
+    },
+    "live": {
+     "pictures": 806,
+     "with_station": 125,
+     "near_misses": 4
+    },
+    "test": {
+     "pictures": 300,
+     "with_station": 101,
+     "near_misses": 5
+    },
+    "train": {
+     "pictures": 2348,
+     "with_station": 739,
+     "near_misses": 0
+    },
+    "val": {
+     "pictures": 292,
+     "with_station": 97,
+     "near_misses": 0
+    }
+   },
+   "split_sha256": "833ea71ed85687719b0bc3d162cd4f31a222d1f941c645d9569a4cb306d52c04"
+  }
+ },
+ "models": {
+  "fine_tuned": {
+   "weights": "yolo11n.pt",
+   "pretrained": true,
+   "train_minutes": 13.9,
+   "splits": {
+    "val": {
+     "map50": 1.0,
+     "map50_95": 0.9907,
+     "pictures": 292,
+     "with_station": 97,
+     "box_precision": 0.9897,
+     "box_recall": 0.9897,
+     "picture_accuracy": 1.0,
+     "picture_precision": 1.0,
+     "picture_recall": 1.0,
+     "picture_counts": {
+      "tp": 97,
+      "fp": 0,
+      "fn": 0,
+      "tn": 195
+     }
+    },
+    "test": {
+     "map50": 0.9991,
+     "map50_95": 0.981,
+     "pictures": 300,
+     "with_station": 101,
+     "box_precision": 0.9238,
+     "box_recall": 0.9604,
+     "picture_accuracy": 0.99,
+     "picture_precision": 0.9712,
+     "picture_recall": 1.0,
+     "picture_counts": {
+      "tp": 101,
+      "fp": 3,
+      "fn": 0,
+      "tn": 196
+     }
+    },
+    "debris": {
+     "map50": 0.9985,
+     "map50_95": 0.9306,
+     "pictures": 400,
+     "with_station": 86,
+     "box_precision": 0.9663,
+     "box_recall": 1.0,
+     "picture_accuracy": 0.9925,
+     "picture_precision": 0.9663,
+     "picture_recall": 1.0,
+     "picture_counts": {
+      "tp": 86,
+      "fp": 3,
+      "fn": 0,
+      "tn": 311
+     }
+    },
+    "live": {
+     "map50": 0.9998,
+     "map50_95": 0.9834,
+     "pictures": 806,
+     "with_station": 125,
+     "box_precision": 0.9398,
+     "box_recall": 1.0,
+     "picture_accuracy": 0.9901,
+     "picture_precision": 0.9398,
+     "picture_recall": 1.0,
+     "picture_counts": {
+      "tp": 125,
+      "fp": 8,
+      "fn": 0,
+      "tn": 673
+     },
+     "safety": {
+      "vlm_claimed_visible": 84,
+      "true_claims": 80,
+      "false_claims": 4,
+      "false_claims_caught": 1,
+      "true_claims_disputed": 0,
+      "vlm_said_not_visible_but_station_visible": 45,
+      "of_those_detector_points_it_out": 45
+     }
+    }
+   }
+  },
+  "from_scratch": {
+   "weights": "yolo11n.yaml",
+   "pretrained": false,
+   "train_minutes": 13.3,
+   "splits": {
+    "val": {
+     "map50": 1.0,
+     "map50_95": 0.949,
+     "pictures": 292,
+     "with_station": 97,
+     "box_precision": 0.9697,
+     "box_recall": 0.9897,
+     "picture_accuracy": 0.9966,
+     "picture_precision": 0.9898,
+     "picture_recall": 1.0,
+     "picture_counts": {
+      "tp": 97,
+      "fp": 1,
+      "fn": 0,
+      "tn": 194
+     }
+    },
+    "test": {
+     "map50": 0.9955,
+     "map50_95": 0.9434,
+     "pictures": 300,
+     "with_station": 101,
+     "box_precision": 0.9327,
+     "box_recall": 0.9604,
+     "picture_accuracy": 0.9933,
+     "picture_precision": 0.9806,
+     "picture_recall": 1.0,
+     "picture_counts": {
+      "tp": 101,
+      "fp": 2,
+      "fn": 0,
+      "tn": 197
+     }
+    },
+    "debris": {
+     "map50": 0.9992,
+     "map50_95": 0.9005,
+     "pictures": 400,
+     "with_station": 86,
+     "box_precision": 0.9556,
+     "box_recall": 1.0,
+     "picture_accuracy": 0.99,
+     "picture_precision": 0.9556,
+     "picture_recall": 1.0,
+     "picture_counts": {
+      "tp": 86,
+      "fp": 4,
+      "fn": 0,
+      "tn": 310
+     }
+    },
+    "live": {
+     "map50": 0.9999,
+     "map50_95": 0.9733,
+     "pictures": 806,
+     "with_station": 125,
+     "box_precision": 0.9766,
+     "box_recall": 1.0,
+     "picture_accuracy": 0.9963,
+     "picture_precision": 0.9766,
+     "picture_recall": 1.0,
+     "picture_counts": {
+      "tp": 125,
+      "fp": 3,
+      "fn": 0,
+      "tn": 678
+     },
+     "safety": {
+      "vlm_claimed_visible": 84,
+      "true_claims": 80,
+      "false_claims": 4,
+      "false_claims_caught": 1,
+      "true_claims_disputed": 0,
+      "vlm_said_not_visible_but_station_visible": 45,
+      "of_those_detector_points_it_out": 45
+     }
+    }
+   }
+  }
+ }
+}

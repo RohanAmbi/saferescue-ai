@@ -1,4 +1,5 @@
-"""DEC-041: the advisory watchdog (saferescue/watchdog.py) on its own, in the agent, and through the API."""
+"""DEC-041 and DEC-042: the advisory watchdog and its reminder (saferescue/watchdog.py) on its own, in the agent, and
+through the API."""
 
 from __future__ import annotations
 
@@ -93,6 +94,15 @@ def test_live_features_and_first_alarm_replay_a_real_mission():
     assert [r["contribution"] for r in reasons] == sorted((r["contribution"] for r in reasons), reverse=True)
 
 
+def numbered(events: list[dict]) -> list[dict]:
+    """Stand-in step table: one row per call, so the n-th call scores step n."""
+    return [{"step": i + 1} for i in range(len(events))]
+
+
+def fire_all(wd: Watchdog, n_steps: int) -> list[tuple[int, str]]:
+    return [(a["step"], a["kind"]) for n in range(1, n_steps + 1) if (a := wd.after_step([{}] * n))]
+
+
 @pytest.mark.parametrize("scores, alarms", [
     ([0.9] * 12, [2]),                                             # over from the start, never back below: one alarm
     ([0.9, 0.9, 0.9, 0.9, 0.2, 0.9, 0.9, 0.9, 0.9, 0.9], [2, 7]),  # below at 5; re-armed at 7 (alarm 2 + 5 steps)
@@ -100,9 +110,30 @@ def test_live_features_and_first_alarm_replay_a_real_mission():
     ([0.9, 0.2, 0.9, 0.2, 0.9, 0.5], []),                          # never over on two steps in a row (0.5 is not over)
 ])
 def test_two_step_alarm_and_rearm_rule(scores, alarms):
-    wd = Watchdog("log", model=Scripted(scores), rows=lambda ev: [{"step": i + 1} for i in range(len(ev))])
-    fired = [a["step"] for n in range(1, len(scores) + 1) if (a := wd.after_step([{}] * n))]
-    assert fired == alarms and not wd.waiting and wd.view()["alarms"] == len(alarms)
+    """DEC-041's rule alone (reminders off)."""
+    wd = Watchdog("log", model=Scripted(scores), rows=numbered, remind_steps=None)
+    assert fire_all(wd, len(scores)) == [(s, "alarm") for s in alarms]
+    assert not wd.waiting and wd.view()["alarms"] == len(alarms) and wd.view()["reminders"] == 0
+
+
+@pytest.mark.parametrize("scores, events", [
+    ([0.9] * 11, [(2, "alarm")]),                                       # 9 steps over since the alarm: no reminder yet
+    ([0.9] * 12, [(2, "alarm"), (12, "reminder")]),                     # 10 steps over since the alarm (3-12)
+    ([0.9] * 22, [(2, "alarm"), (12, "reminder"), (22, "reminder")]),   # and again every 10 steps while over
+    # a step below ends the count and DEC-041's re-arm applies (alarm at 11); the next reminder counts from that alarm
+    ([0.9] * 8 + [0.2] + [0.9] * 13, [(2, "alarm"), (11, "alarm"), (21, "reminder")]),
+    # the re-arm gap counts from the reminder (12 + 5 = 17), not from the alarm (2 + 5: an alarm at 15)
+    ([0.9] * 12 + [0.2] + [0.9] * 6, [(2, "alarm"), (12, "reminder"), (17, "alarm")]),
+])
+def test_reminder_after_ten_steps_over_the_threshold(scores, events):
+    """DEC-042: after an alarm, a reminder when the score stays over the threshold on each of the next 10 steps."""
+    wd = Watchdog("log", model=Scripted(scores), rows=numbered)
+    assert fire_all(wd, len(scores)) == events
+    kinds = [k for _, k in events]
+    assert wd.view()["alarms"] == kinds.count("alarm") and wd.view()["reminders"] == kinds.count("reminder")
+    assert wd.alarms[0]["since_step"] is None
+    for before, entry in zip(wd.alarms, wd.alarms[1:]):
+        assert entry["since_step"] == (before["step"] if entry["kind"] == "reminder" else None)
 
 
 def test_reasons_in_plain_words():
@@ -118,6 +149,8 @@ def test_reasons_in_plain_words():
 def test_watchdog_refuses_unknown_modes_and_decisions():
     with pytest.raises(ValueError):
         Watchdog("off", model=Fixed())
+    with pytest.raises(ValueError):
+        Watchdog("log", model=Fixed(), remind_steps=0)
     wd = Watchdog("ask", model=Fixed())
     with pytest.raises(ValueError):
         wd.decide("maybe")
@@ -189,6 +222,62 @@ def test_log_mode_records_the_alarm_without_holding():
     rep, _ = run_with_watchdog(wd, robot, vlm)
     assert rep["outcome"] == "succeeded" and len(robot.commands) == 4
     assert [(a["step"], a["decision"]) for a in rep["watchdog"]["alarms"]] == [(2, None)]
+
+
+def long_mission():
+    """Fourteen 1 m moves reach the station at step 14. With a stand-in model over the threshold on every step, the
+    watchdog alarms at step 2 and reminds at step 12 (steps 3-12 over); step 13 is scored, step 14 ends the mission."""
+    return FakeRobot(metres_to_goal=14.0), ScriptedVLM([decision("move_forward", 1.0)] * 14)
+
+
+def run_answering(wd, robot, vlm, decisions):
+    """Run a mission, answering each hold with the next decision in turn (the last one repeats)."""
+    done = threading.Event()
+
+    def answer():
+        i = 0
+        while not done.is_set():
+            if wd.view()["waiting"] and wd.decide(decisions[min(i, len(decisions) - 1)]):
+                i += 1
+            time.sleep(0.01)
+
+    threading.Thread(target=answer, daemon=True).start()
+    try:
+        return run_with_watchdog(wd, robot, vlm)
+    finally:
+        done.set()
+
+
+def test_reminder_holds_the_robot_again_after_continue():
+    wd = Watchdog("ask", model=Fixed())
+    robot, vlm = long_mission()
+    rep, logger = run_answering(wd, robot, vlm, ["continue"])
+    assert rep["outcome"] == "succeeded" and len(robot.commands) == 14
+    assert [(a["step"], a["kind"], a["since_step"], a["decision"]) for a in rep["watchdog"]["alarms"]] == [
+        (2, "alarm", None, "continue"), (12, "reminder", 2, "continue")]
+    msgs = [e["message"] for e in logger.events if e["node"] == "watchdog"]
+    assert any(m.startswith("REMINDER at step 12, over the threshold on every step since step 2") for m in msgs)
+    assert any(m.startswith("robot holding after step 12") for m in msgs)
+
+
+def test_stop_after_a_reminder_ends_the_mission():
+    wd = Watchdog("ask", model=Fixed())
+    robot, vlm = long_mission()
+    rep, _ = run_answering(wd, robot, vlm, ["continue", "stop"])
+    assert rep["outcome"] == "stopped" and rep["reason"] == "stopped by the operator after a watchdog reminder"
+    assert [c.action.value for c in robot.commands] == ["move_forward"] * 12 + ["stop"]
+    assert [(a["kind"], a["decision"]) for a in rep["watchdog"]["alarms"]] == [
+        ("alarm", "continue"), ("reminder", "stop")]
+
+
+def test_log_mode_records_reminders_without_holding():
+    wd = Watchdog("log", model=Fixed())
+    robot, vlm = long_mission()
+    rep, _ = run_with_watchdog(wd, robot, vlm)
+    assert rep["outcome"] == "succeeded" and len(robot.commands) == 14
+    assert [(a["step"], a["kind"], a["decision"]) for a in rep["watchdog"]["alarms"]] == [
+        (2, "alarm", None), (12, "reminder", None)]
+    assert rep["watchdog"]["remind_steps"] == 10 and (wd.view()["alarms"], wd.view()["reminders"]) == (1, 1)
 
 
 def test_real_model_scores_every_continuing_step():

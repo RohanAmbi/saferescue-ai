@@ -185,6 +185,9 @@ class MissionRequest(BaseModel):
     # DEC-041: the advisory watchdog. "ask": on an alarm the robot holds until the operator decides; "log": alarms
     # are logged and shown only; "off": no watchdog (the default, so existing callers behave as before).
     watchdog: Literal["off", "log", "ask"] = "off"
+    # DEC-044: the station detector. "log": its answer on every camera frame is logged, reported and shown beside
+    # the VLM's "target visible" claim, without changing what the robot does; "off": no detector (the default).
+    detector: Literal["off", "log"] = "off"
 
 
 class MissionStatus(BaseModel):
@@ -196,6 +199,7 @@ class MissionStatus(BaseModel):
     report: dict | None = None
     events: list[dict] = Field(default_factory=list)
     watchdog: dict | None = None     # DEC-041: mode, latest score, threshold, waiting, latest alarm
+    detector: dict | None = None     # DEC-044: latest answer, the VLM's claim at that step, counts
 
 
 class WatchdogDecision(BaseModel):

@@ -27,6 +27,9 @@ class Settings(BaseSettings):
     # --- Unity bridge ---
     unity_request_timeout_s: float = 20.0
     unity_heartbeat_timeout_s: float = 5.0
+    # FAIL-034: a request waits this long for a silent Unity (no poll within the heartbeat) to poll again before the
+    # mission fails. Live, Unity went silent for about 6 s after a 20-minute hold with little free memory. 0: no wait.
+    unity_reconnect_grace_s: float = 30.0
 
     # --- Agent bounds ---
     max_steps: int = 40
@@ -75,6 +78,10 @@ class Settings(BaseSettings):
     inspection_wide_max_m: float = 3.5
     # Guardrail layer (saferescue/guardrails). Off only for the adversarial evaluation's baseline run.
     guardrails_enabled: bool = True
+
+    # --- Station detector (DEC-044): YOLO11n fine-tuned on Unity renders (DEC-038, DEC-043); logging only ---
+    detector_model: Path = REPO_ROOT / "backend" / "saferescue" / "station_detector.pt"
+    detector_threshold: float = 0.6   # EVAL-077: removes the one look-alike; no live station missed
 
     # --- Command limits (mirrored and re-enforced in Unity) ---
     min_distance_m: float = 0.25

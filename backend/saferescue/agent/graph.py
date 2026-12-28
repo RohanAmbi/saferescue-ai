@@ -155,6 +155,7 @@ class AgentTools:
     today: date | None = None
     on_update: Any = None      # optional callback(state_patch) for live status
     watchdog: Any = None       # optional advisory watchdog (saferescue.watchdog.Watchdog, DEC-041); None: off
+    detector: Any = None       # optional station detector (saferescue.detector.Detector, DEC-044); None: off
 
 
 def _fmt_cmd(cmd: dict) -> str:
@@ -323,6 +324,8 @@ def build_graph(t: AgentTools):
             return emit({"status": "failed", "reason": f"camera/bridge failure: {e}", "next": "report"})
         frame = log.frame(step, obs.image_b64)
         log.event("observe", f"step {step}: frame {frame}", zones=obs.zones, pose=obs.pose.model_dump())
+        if t.detector is not None:      # DEC-044: logging only; it never changes what the robot does
+            t.detector.after_observe(step, obs.image_b64)
         dest = DestinationResolution.model_validate(state["destination"])
         patch: dict = {"step": step, "observation": obs.model_dump()}
         # Keep the latest frame that would make a good wide inspection photo (DEC-028): inside the target's room,
@@ -566,10 +569,13 @@ def build_graph(t: AgentTools):
             return emit({**patch, "status": "failed", "reason": f"route blocked: {obstructed} consecutive obstructed moves", "next": "report"})
         if state["step"] >= state["max_steps"]:
             return emit({**patch, "status": "stopped", "reason": f"step budget ({state['max_steps']}) exhausted", "next": "report"})
-        if t.watchdog is not None and t.watchdog.after_step(log.events) and t.watchdog.mode == "ask":
-            # DEC-041: an advisory alarm holds the robot here (no VLM call, no move) until the operator decides
+        alarm = t.watchdog.after_step(log.events) if t.watchdog is not None else None
+        if alarm and t.watchdog.mode == "ask":
+            # DEC-041: an advisory alarm (or a DEC-042 reminder) holds the robot here (no VLM call, no move) until the
+            # operator decides
             if t.watchdog.wait_for_decision(t.cancel) == "stop":
-                return emit({**patch, "status": "stopped", "reason": "stopped by the operator after a watchdog alarm",
+                return emit({**patch, "status": "stopped",
+                             "reason": f"stopped by the operator after a watchdog {alarm.get('kind', 'alarm')}",
                              "next": "report"})
         if t.cancel.is_set():
             return emit({**patch, "status": "stopped", "reason": "cancelled by operator", "next": "report"})
@@ -707,6 +713,8 @@ def build_graph(t: AgentTools):
         }
         if t.watchdog is not None:
             rep["watchdog"] = t.watchdog.summary()      # DEC-041: every alarm and the operator's decision
+        if t.detector is not None:
+            rep["detector"] = t.detector.summary(log.events)   # DEC-044: its answers beside the VLM's claims
         log.event("report", f"mission {status}: {rep['reason']}")
         log.report(rep)
         return emit({"report": rep, "status": status})

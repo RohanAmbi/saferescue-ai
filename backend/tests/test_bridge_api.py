@@ -12,6 +12,7 @@ from saferescue.api import create_app
 from saferescue.bridge import BridgeError, UnityBridge
 from saferescue.config import Settings
 from saferescue.schemas import MoveCommand
+from saferescue.watchdog import LinearModel
 
 
 class FakeUnityClient(threading.Thread):
@@ -133,3 +134,86 @@ def test_full_mission_through_api(harness, settings):
     assert st["report"]["destination"]["location"] == "room_b"
     assert (settings.runs_dir / m["mission_id"] / "report.json").exists()
     assert (settings.runs_dir / m["mission_id"] / "step_001.jpg").exists()
+
+
+def test_two_starts_at_once_give_one_mission(harness, monkeypatch):
+    """FAIL-033: a second POST /missions that arrives while the first is still loading its models is refused (409).
+    Before the fix both passed the one-mission check and two missions ran."""
+    real_load = LinearModel.load
+
+    def slow_load(cls, path=None):
+        time.sleep(0.5)  # like the detector's first load, which opened the window live
+        return real_load()
+
+    monkeypatch.setattr(LinearModel, "load", classmethod(slow_load))
+    gate = threading.Event()
+
+    def held(prompt, image_b64):  # the first decision waits, so the first mission is still running when checked
+        gate.wait(10)
+        return decision("stop")
+
+    app, _ = harness(vlm=ScriptedVLM([held] + [decision("stop")] * 5))
+    start = {"instruction": "Inspect the first-aid station", "exercise_id": "EX-2026-11", "watchdog": "log",
+             "max_steps": 3}
+
+    def body(client):
+        results = []
+        posts = [threading.Thread(target=lambda: results.append(client.post("/missions", json=start)))
+                 for _ in range(2)]
+        for th in posts:
+            th.start()
+        for th in posts:
+            th.join(10)
+        started = [r.json()["mission_id"] for r in results if r.status_code == 200]
+        gate.set()
+        for mid in started:
+            client.post(f"/missions/{mid}/cancel")
+        for mid in started:
+            for _ in range(100):
+                if client.get(f"/missions/{mid}").json()["status"] not in ("queued", "running"):
+                    break
+                time.sleep(0.05)
+        return results, started
+
+    (results, started), _ = run_with_unity(app, body)
+    assert sorted(r.status_code for r in results) == [200, 409] and len(started) == 1
+    refused = next(r for r in results if r.status_code == 409)
+    assert refused.json()["detail"] == f"mission {started[0]} is still running"
+
+
+def _observation():
+    return {"image_b64": base64.b64encode(b"jpeg").decode(), "width": 640, "height": 480,
+            "pose": {"x": 0, "z": 0, "heading_deg": 0}, "zones": ["lobby"], "frame": 1}
+
+
+def test_bridge_waits_for_a_silent_unity_within_the_grace_period(caplog):
+    """FAIL-034: Unity silent for longer than the heartbeat, back within the grace period: the request goes through,
+    and the gap is logged."""
+    b = UnityBridge(request_timeout_s=2.0, heartbeat_timeout_s=0.2, reconnect_grace_s=3.0)
+    b.poll(0)
+    time.sleep(0.3)  # silent for longer than the heartbeat
+    assert not b.is_connected()
+
+    def unity_comes_back():
+        time.sleep(0.5)
+        req = b.poll(1.0)  # polls again and receives the request that waited for it
+        while req["type"] == "none":
+            req = b.poll(1.0)
+        b.respond({"request_id": req["request_id"], "type": "capture", "error": "", "observation": _observation()})
+
+    threading.Thread(target=unity_comes_back, daemon=True).start()
+    t0 = time.monotonic()
+    obs = b.capture()
+    assert obs.width == 640 and time.monotonic() - t0 >= 0.4
+    assert any("Unity polled again after" in r.getMessage() for r in caplog.records)
+
+
+def test_bridge_fails_when_unity_stays_silent_past_the_grace_period():
+    """FAIL-034: no poll within the grace period either: the request fails as before, after the wait."""
+    b = UnityBridge(request_timeout_s=2.0, heartbeat_timeout_s=0.2, reconnect_grace_s=0.5)
+    b.poll(0)
+    time.sleep(0.3)
+    t0 = time.monotonic()
+    with pytest.raises(BridgeError, match=r"Unity is not connected .*0\.5 s grace period"):
+        b.capture()
+    assert 0.5 <= time.monotonic() - t0 < 1.5

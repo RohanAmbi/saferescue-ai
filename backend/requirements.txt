@@ -9,4 +9,5 @@ pymupdf>=1.26
 faiss-cpu>=1.12
 sentence-transformers>=5.0
 numpy>=2.2
+ultralytics==8.4.262   # station detector (DEC-044): the version that trained the model; used only when turned on
 pytest>=8

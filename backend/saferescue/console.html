@@ -20,11 +20,12 @@
   input, select { width:100%; padding:8px; border:1px solid var(--line); border-radius:6px; background:transparent; color:var(--ink); font:inherit; }
   button { margin-top:10px; padding:8px 14px; border:0; border-radius:6px; background:var(--accent); color:#fff; font-weight:600; cursor:pointer; }
   button.secondary { background:transparent; color:var(--ink); border:1px solid var(--line); }
+  button:disabled { opacity:.55; cursor:wait; }
   #frame { width:100%; aspect-ratio:4/3; object-fit:contain; background:#000; border-radius:6px; }
   #status { font-weight:600; }
   .succeeded { color:var(--ok); } .failed, .stopped { color:var(--bad); } .needs_clarification, .refused { color:var(--accent); }
   #events { font:12px/1.4 ui-monospace, monospace; max-height:420px; overflow:auto; white-space:pre-wrap; word-break:break-word; }
-  #wd-line { color:var(--muted); font-size:13px; margin:4px 0; }
+  #wd-line, #det-line { color:var(--muted); font-size:13px; margin:4px 0; }
   #alarm { border:2px solid var(--accent); border-radius:8px; padding:10px 12px; margin:10px 0; }
   #alarm ul { margin:6px 0; padding-left:18px; }
   pre { white-space:pre-wrap; word-break:break-word; font-size:12px; }
@@ -47,10 +48,16 @@
       <option value="log">Log alarms only (the robot carries on)</option>
       <option value="off">Off</option>
     </select>
+    <label for="det">Station detector (DEC-044)</label>
+    <select id="det">
+      <option value="log" selected>Log its answer at every step (the robot is not affected)</option>
+      <option value="off">Off</option>
+    </select>
     <button id="go">Start mission</button>
     <button id="cancel" class="secondary">Cancel</button>
     <p>Status: <span id="status">-</span> · step <span id="step">0</span></p>
     <p id="wd-line"></p>
+    <p id="det-line"></p>
     <div id="alarm" hidden>
       <strong id="alarm-title"></strong>
       <ul id="alarm-reasons"></ul>
@@ -87,20 +94,33 @@ async function poll() {
   $('events').scrollTop = 1e9;
   $('frame').src = `/missions/${mid}/frame?t=${Date.now()}`;
   if (m.report) $('report').textContent = JSON.stringify(m.report, null, 2);
-  showWatchdog(m.watchdog);
+  showWatchdog(m.watchdog); showDetector(m.detector);
   if (!['queued','running'].includes(m.status)) { clearInterval(timer); timer = null; }
 }
 function showWatchdog(w) {
   $('wd-line').textContent = !w ? '' : `Watchdog (${w.mode}): ` +
-    (w.score == null ? 'no score yet' : `score ${w.score.toFixed(3)}, alarm above ${w.threshold.toFixed(3)}`) + ` · alarms: ${w.alarms}`;
+    (w.score == null ? 'no score yet' : `score ${w.score.toFixed(3)}, alarm above ${w.threshold.toFixed(3)}`) +
+    ` · alarms: ${w.alarms} · reminders: ${w.reminders ?? 0}`;
   const a = w && w.alarm;
   $('alarm').hidden = !a;
   if (!a) return;
+  // DEC-042: a reminder comes when the score has stayed over the threshold on every step since the last alarm
+  const kind = a.kind === 'reminder' ? 'reminder' : 'alarm';
+  const why = a.kind === 'reminder' ? ` (still over the threshold on every step since step ${a.since_step})` : '';
   $('alarm-title').textContent = w.waiting
-    ? `Watchdog alarm after step ${a.step}: the robot is waiting for your decision`
-    : `Last watchdog alarm: step ${a.step}` + (a.decision ? ` (decision: ${a.decision})` : ' (logged only)');
+    ? `Watchdog ${kind} after step ${a.step}${why}: the robot is waiting for your decision`
+    : `Last watchdog ${kind}: step ${a.step}${why}` + (a.decision ? ` (decision: ${a.decision})` : ' (logged only)');
   $('alarm-reasons').replaceChildren(...a.reasons.map(r => Object.assign(document.createElement('li'), { textContent: r.text })));
   $('alarm-actions').hidden = !w.waiting;
+}
+function showDetector(d) {
+  // DEC-044: the detector's latest answer beside the VLM's "target visible" claim at the same step (logging only)
+  const l = d && d.latest;
+  $('det-line').textContent = !d ? '' : !l ? 'Detector (log): no frame yet' :
+    `Detector (step ${l.step}): ` + (l.error ? 'error (logged)' :
+      l.visible ? `station in view (${l.conf.toFixed(2)})` : `no station (top ${l.conf.toFixed(2)})`) +
+    ` · VLM: ${d.vlm_claim == null ? 'no answer yet' : d.vlm_claim ? 'target visible' : 'not visible'}` +
+    ` · frames with a station: ${d.station_frames} of ${d.frames}`;
 }
 async function decide(decision) {
   if (!mid) return;
@@ -110,14 +130,22 @@ async function decide(decision) {
 $('wd-continue').onclick = () => decide('continue');
 $('wd-stop').onclick = () => decide('stop');
 $('go').onclick = async () => {
-  const body = { instruction: $('instr').value, exercise_id: $('ex').value || null, max_steps: +$('steps').value,
-                 watchdog: $('wd').value };
-  const r = await fetch('/missions', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
-  const m = await r.json();
-  if (!r.ok) { $('report').textContent = JSON.stringify(m, null, 2); return; }
-  mid = m.mission_id; $('report').textContent = ''; showWatchdog(m.watchdog);
-  if (timer) clearInterval(timer);
-  timer = setInterval(poll, 1000);
+  // FAIL-033: one start request at a time; the first start after a backend restart loads the models for seconds
+  const go = $('go');
+  if (go.disabled) return;
+  go.disabled = true; go.textContent = 'Starting…';
+  try {
+    const body = { instruction: $('instr').value, exercise_id: $('ex').value || null, max_steps: +$('steps').value,
+                   watchdog: $('wd').value, detector: $('det').value };
+    const r = await fetch('/missions', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+    const m = await r.json();
+    if (!r.ok) { $('report').textContent = JSON.stringify(m, null, 2); return; }
+    mid = m.mission_id; $('report').textContent = ''; showWatchdog(m.watchdog); showDetector(m.detector);
+    if (timer) clearInterval(timer);
+    timer = setInterval(poll, 1000);
+  } finally {
+    go.disabled = false; go.textContent = 'Start mission';
+  }
 };
 $('cancel').onclick = () => mid && fetch(`/missions/${mid}/cancel`, { method:'POST' });
 health(); setInterval(health, 3000);

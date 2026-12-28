@@ -15,6 +15,8 @@ runs/
 logs/
 # SOP PDFs are third-party documents: keep them out of git, re-fetch with scripts/fetch_sop_pdfs.py
 data/sop_pdfs/*.pdf
+# Phase 6 renders and YOLO datasets (DEC-038): large, and reproducible with the Unity tool StationRenderer
+data/perception/
 
 # --- Unity (project lives in unity/SafeRescueSim) ---
 unity/**/[Ll]ibrary/

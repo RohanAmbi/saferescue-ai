@@ -18,6 +18,7 @@ from fastapi.responses import HTMLResponse, Response
 from .agent.graph import AgentTools, run_mission
 from .bridge import BridgeError, UnityBridge
 from .config import Settings, get_settings
+from .detector import Detector, StationModel
 from .prompts import INSPECTION_SYSTEM_PROMPT, SYSTEM_PROMPT, build_inspection_prompt, build_nav_prompt
 from .rag.mission_docs import checklist_for, checklist_guidance_for, known_exercises, load_mission_docs
 from .run_logger import RunLogger
@@ -30,11 +31,13 @@ log = logging.getLogger("saferescue")
 
 
 class Mission:
-    def __init__(self, mission_id: str, req: MissionRequest, logger: RunLogger, watchdog: Watchdog | None = None):
+    def __init__(self, mission_id: str, req: MissionRequest, logger: RunLogger, watchdog: Watchdog | None = None,
+                 detector: Detector | None = None):
         self.id = mission_id
         self.req = req
         self.logger = logger
         self.watchdog = watchdog
+        self.detector = detector
         self.status = "queued"
         self.step = 0
         self.report: dict | None = None
@@ -46,6 +49,7 @@ class Mission:
             mission_id=self.id, status=self.status, instruction=self.req.instruction,
             exercise_id=self.req.exercise_id, step=self.step, report=self.report,
             events=self.logger.events[-60:], watchdog=self.watchdog.view() if self.watchdog else None,
+            detector=self.detector.view(list(self.logger.events)) if self.detector else None,
         )
 
 
@@ -70,7 +74,8 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        state["bridge"] = bridge or UnityBridge(s.unity_request_timeout_s, s.unity_heartbeat_timeout_s)
+        state["bridge"] = bridge or UnityBridge(s.unity_request_timeout_s, s.unity_heartbeat_timeout_s,
+                                                s.unity_reconnect_grace_s)
         state["vlm"] = vlm if vlm is not None else (HttpVLMClient(s.vlm_url, s.vlm_api_key, s.vlm_timeout_s, s.vlm_max_new_tokens) if s.vlm_url else None)
         state["docs"] = load_mission_docs(s.mission_doc_dir)
         state["sop"] = _load_sop_retriever(s) if sop_retriever == "auto" else sop_retriever
@@ -118,22 +123,36 @@ def create_app(
         return {"accepted": B().respond(payload)}
 
     # ------------------------------------------------------------------ missions
+    # FAIL-033: the one-mission check, the model loads and the registration run under one lock. Without it, a second
+    # request that arrived while the first was still loading its models (the detector's first load takes seconds)
+    # passed the check as well, and two missions ran at once.
+    start_lock = threading.Lock()
+
     @app.post("/missions", response_model=MissionStatus)
     def start_mission(req: MissionRequest):
-        if state["active"] and state["missions"][state["active"]].status in ("queued", "running"):
-            raise HTTPException(409, f"mission {state['active']} is still running")
-        model = None
-        if req.watchdog != "off":      # DEC-041; loaded before anything is registered, so a failure leaves no mission
-            try:
-                model = LinearModel.load()
-            except (OSError, ValueError, KeyError) as e:
-                raise HTTPException(503, f"watchdog model unavailable: {e}") from e
-        mission_id = f"m-{uuid.uuid4().hex[:8]}"
-        logger = RunLogger(s.runs_dir, mission_id)
-        watchdog = Watchdog(req.watchdog, model=model, logger=logger) if model is not None else None
-        m = Mission(mission_id, req, logger, watchdog)
-        state["missions"][mission_id] = m
-        state["active"] = mission_id
+        with start_lock:
+            if state["active"] and state["missions"][state["active"]].status in ("queued", "running"):
+                raise HTTPException(409, f"mission {state['active']} is still running")
+            model = None
+            if req.watchdog != "off":      # DEC-041; loaded before the mission is registered, so a failure leaves none
+                try:
+                    model = LinearModel.load()
+                except (OSError, ValueError, KeyError) as e:
+                    raise HTTPException(503, f"watchdog model unavailable: {e}") from e
+            station = None
+            if req.detector != "off":      # DEC-044; loaded before the mission is registered, like the watchdog's model
+                try:
+                    station = StationModel.load(s.detector_model)
+                except Exception as e:  # noqa: BLE001  (no library, no file, or a file ultralytics cannot read)
+                    raise HTTPException(503, f"detector unavailable: {e}") from e
+            mission_id = f"m-{uuid.uuid4().hex[:8]}"
+            logger = RunLogger(s.runs_dir, mission_id)
+            watchdog = Watchdog(req.watchdog, model=model, logger=logger) if model is not None else None
+            detector = (Detector(req.detector, model=station, threshold=s.detector_threshold, logger=logger)
+                        if station is not None else None)
+            m = Mission(mission_id, req, logger, watchdog, detector)
+            state["missions"][mission_id] = m
+            state["active"] = mission_id   # status "queued": from here on the check above refuses a second start
 
         def on_update(patch: dict) -> None:
             if "step" in patch:
@@ -141,7 +160,7 @@ def create_app(
 
         tools = AgentTools(robot=B(), vlm=state["vlm"], mission_docs=state["docs"], settings=s,
                            logger=m.logger, sop_retriever=state["sop"], cancel=m.cancel, on_update=on_update,
-                           watchdog=m.watchdog)
+                           watchdog=m.watchdog, detector=m.detector)
 
         def worker() -> None:
             m.status = "running"

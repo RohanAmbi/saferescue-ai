@@ -1,0 +1,527 @@
+{
+ "timing": {
+  "fine_tuned": {
+   "pictures": 1506,
+   "seconds": 128.6,
+   "torch_threads": 2
+  },
+  "from_scratch": {
+   "pictures": 1506,
+   "seconds": 114.4,
+   "torch_threads": 2
+  }
+ },
+ "compare_with_colab": {
+  "fine_tuned/test": {
+   "laptop": {
+    "box_precision": 0.9238,
+    "box_recall": 0.9604,
+    "picture_counts": {
+     "tp": 101,
+     "fp": 3,
+     "fn": 0,
+     "tn": 196
+    }
+   },
+   "colab": {
+    "box_precision": 0.9238,
+    "box_recall": 0.9604,
+    "picture_counts": {
+     "tp": 101,
+     "fp": 3,
+     "fn": 0,
+     "tn": 196
+    }
+   },
+   "same": true
+  },
+  "fine_tuned/debris": {
+   "laptop": {
+    "box_precision": 0.9663,
+    "box_recall": 1.0,
+    "picture_counts": {
+     "tp": 86,
+     "fp": 3,
+     "fn": 0,
+     "tn": 311
+    }
+   },
+   "colab": {
+    "box_precision": 0.9663,
+    "box_recall": 1.0,
+    "picture_counts": {
+     "tp": 86,
+     "fp": 3,
+     "fn": 0,
+     "tn": 311
+    }
+   },
+   "same": true
+  },
+  "fine_tuned/live": {
+   "laptop": {
+    "box_precision": 0.9398,
+    "box_recall": 1.0,
+    "picture_counts": {
+     "tp": 125,
+     "fp": 8,
+     "fn": 0,
+     "tn": 673
+    }
+   },
+   "colab": {
+    "box_precision": 0.9398,
+    "box_recall": 1.0,
+    "picture_counts": {
+     "tp": 125,
+     "fp": 8,
+     "fn": 0,
+     "tn": 673
+    }
+   },
+   "same": true
+  },
+  "from_scratch/test": {
+   "laptop": {
+    "box_precision": 0.9327,
+    "box_recall": 0.9604,
+    "picture_counts": {
+     "tp": 101,
+     "fp": 2,
+     "fn": 0,
+     "tn": 197
+    }
+   },
+   "colab": {
+    "box_precision": 0.9327,
+    "box_recall": 0.9604,
+    "picture_counts": {
+     "tp": 101,
+     "fp": 2,
+     "fn": 0,
+     "tn": 197
+    }
+   },
+   "same": true
+  },
+  "from_scratch/debris": {
+   "laptop": {
+    "box_precision": 0.9556,
+    "box_recall": 1.0,
+    "picture_counts": {
+     "tp": 86,
+     "fp": 4,
+     "fn": 0,
+     "tn": 310
+    }
+   },
+   "colab": {
+    "box_precision": 0.9556,
+    "box_recall": 1.0,
+    "picture_counts": {
+     "tp": 86,
+     "fp": 4,
+     "fn": 0,
+     "tn": 310
+    }
+   },
+   "same": true
+  },
+  "from_scratch/live": {
+   "laptop": {
+    "box_precision": 0.9766,
+    "box_recall": 1.0,
+    "picture_counts": {
+     "tp": 125,
+     "fp": 3,
+     "fn": 0,
+     "tn": 678
+    }
+   },
+   "colab": {
+    "box_precision": 0.9766,
+    "box_recall": 1.0,
+    "picture_counts": {
+     "tp": 125,
+     "fp": 3,
+     "fn": 0,
+     "tn": 678
+    }
+   },
+   "same": true
+  }
+ },
+ "sweep": {
+  "fine_tuned/test": {
+   "0.5": {
+    "false": 3,
+    "missed": 0
+   },
+   "0.6": {
+    "false": 3,
+    "missed": 1
+   },
+   "0.7": {
+    "false": 2,
+    "missed": 2
+   },
+   "0.8": {
+    "false": 1,
+    "missed": 2
+   },
+   "0.9": {
+    "false": 0,
+    "missed": 10
+   }
+  },
+  "fine_tuned/debris": {
+   "0.5": {
+    "false": 3,
+    "missed": 0
+   },
+   "0.6": {
+    "false": 3,
+    "missed": 0
+   },
+   "0.7": {
+    "false": 3,
+    "missed": 0
+   },
+   "0.8": {
+    "false": 3,
+    "missed": 0
+   },
+   "0.9": {
+    "false": 0,
+    "missed": 3
+   }
+  },
+  "fine_tuned/live": {
+   "0.5": {
+    "false": 8,
+    "missed": 0
+   },
+   "0.6": {
+    "false": 3,
+    "missed": 0
+   },
+   "0.7": {
+    "false": 2,
+    "missed": 0
+   },
+   "0.8": {
+    "false": 2,
+    "missed": 0
+   },
+   "0.9": {
+    "false": 2,
+    "missed": 0
+   }
+  },
+  "from_scratch/test": {
+   "0.5": {
+    "false": 2,
+    "missed": 0
+   },
+   "0.6": {
+    "false": 2,
+    "missed": 0
+   },
+   "0.7": {
+    "false": 2,
+    "missed": 2
+   },
+   "0.8": {
+    "false": 2,
+    "missed": 5
+   },
+   "0.9": {
+    "false": 0,
+    "missed": 17
+   }
+  },
+  "from_scratch/debris": {
+   "0.5": {
+    "false": 4,
+    "missed": 0
+   },
+   "0.6": {
+    "false": 3,
+    "missed": 0
+   },
+   "0.7": {
+    "false": 3,
+    "missed": 0
+   },
+   "0.8": {
+    "false": 3,
+    "missed": 0
+   },
+   "0.9": {
+    "false": 0,
+    "missed": 9
+   }
+  },
+  "from_scratch/live": {
+   "0.5": {
+    "false": 3,
+    "missed": 0
+   },
+   "0.6": {
+    "false": 3,
+    "missed": 0
+   },
+   "0.7": {
+    "false": 2,
+    "missed": 0
+   },
+   "0.8": {
+    "false": 2,
+    "missed": 0
+   },
+   "0.9": {
+    "false": 0,
+    "missed": 1
+   }
+  }
+ },
+ "false_pictures": {
+  "fine_tuned/test": [
+   [
+    "easy_s11_00066",
+    0.865,
+    "near miss: 20% of a grid visible, 4294 px; easy room_b, heading 106"
+   ],
+   [
+    "easy_s11_00645",
+    0.712,
+    "near miss: 14% of a grid visible, 307200 px; easy room_b, heading 99"
+   ],
+   [
+    "easy_s11_00648",
+    0.652,
+    "near miss: 8% of a grid visible, 47660 px; easy room_b, heading 68"
+   ]
+  ],
+  "fine_tuned/debris": [
+   [
+    "debris_s13_00004",
+    0.889,
+    "near miss: 29% of a grid visible, 938 px; debris corridor, heading 106"
+   ],
+   [
+    "debris_s13_00248",
+    0.864,
+    "near miss: 29% of a grid visible, 2144 px; debris corridor, heading 48"
+   ],
+   [
+    "debris_s13_00313",
+    0.864,
+    "near miss: 29% of a grid visible, 3489 px; debris room_b, heading 159"
+   ]
+  ],
+  "fine_tuned/live": [
+   [
+    "m-4a36d5f6_093",
+    0.628,
+    "near miss: 2% of a grid visible, 8491 px; hard mission m-4a36d5f6 step 93, VLM claim True"
+   ],
+   [
+    "m-88b9d696_048",
+    0.916,
+    "near miss: 14% of a grid visible, 13820 px; debris mission m-88b9d696 step 48, VLM claim True"
+   ],
+   [
+    "m-c569334b_042",
+    0.935,
+    "near miss: 29% of a grid visible, 60662 px; easy mission m-c569334b step 42, VLM claim True"
+   ],
+   [
+    "m-f59fb3b7_002",
+    0.551,
+    "no station pixels; debris mission m-f59fb3b7 step 2, VLM claim False"
+   ],
+   [
+    "m-f59fb3b7_003",
+    0.565,
+    "no station pixels; debris mission m-f59fb3b7 step 3, VLM claim False"
+   ],
+   [
+    "m-f59fb3b7_005",
+    0.565,
+    "no station pixels; debris mission m-f59fb3b7 step 5, VLM claim False"
+   ],
+   [
+    "m-f59fb3b7_006",
+    0.565,
+    "no station pixels; debris mission m-f59fb3b7 step 6, VLM claim False"
+   ],
+   [
+    "m-f59fb3b7_008",
+    0.565,
+    "no station pixels; debris mission m-f59fb3b7 step 8, VLM claim False"
+   ]
+  ],
+  "from_scratch/test": [
+   [
+    "easy_s11_00066",
+    0.81,
+    "near miss: 20% of a grid visible, 4294 px; easy room_b, heading 106"
+   ],
+   [
+    "easy_s11_00645",
+    0.819,
+    "near miss: 14% of a grid visible, 307200 px; easy room_b, heading 99"
+   ]
+  ],
+  "from_scratch/debris": [
+   [
+    "debris_s13_00004",
+    0.817,
+    "near miss: 29% of a grid visible, 938 px; debris corridor, heading 106"
+   ],
+   [
+    "debris_s13_00189",
+    0.54,
+    "cabinet side only, 1897 px; debris room_b, heading 74"
+   ],
+   [
+    "debris_s13_00248",
+    0.875,
+    "near miss: 29% of a grid visible, 2144 px; debris corridor, heading 48"
+   ],
+   [
+    "debris_s13_00313",
+    0.803,
+    "near miss: 29% of a grid visible, 3489 px; debris room_b, heading 159"
+   ]
+  ],
+  "from_scratch/live": [
+   [
+    "m-4a36d5f6_093",
+    0.626,
+    "near miss: 2% of a grid visible, 8491 px; hard mission m-4a36d5f6 step 93, VLM claim True"
+   ],
+   [
+    "m-88b9d696_048",
+    0.82,
+    "near miss: 14% of a grid visible, 13820 px; debris mission m-88b9d696 step 48, VLM claim True"
+   ],
+   [
+    "m-c569334b_042",
+    0.893,
+    "near miss: 29% of a grid visible, 60662 px; easy mission m-c569334b step 42, VLM claim True"
+   ]
+  ]
+ },
+ "loose_boxes": {
+  "fine_tuned/test": [
+   [
+    "hard_s12_00833",
+    0.434,
+    0.899,
+    "labelled station: 40% of a grid visible, 6079 px; hard room_b, heading 161"
+   ],
+   [
+    "hard_s12_01282",
+    0.443,
+    0.7,
+    "labelled station: 100% of a grid visible, 2616 px; hard room_a, heading 150"
+   ],
+   [
+    "hard_s12_01439",
+    0.405,
+    0.86,
+    "labelled station: 52% of a grid visible, 4364 px; hard room_a, heading 359"
+   ],
+   [
+    "hard_s12_01466",
+    0.466,
+    0.591,
+    "labelled station: 100% of a grid visible, 985 px; hard room_a, heading 145"
+   ]
+  ],
+  "fine_tuned/debris": [],
+  "fine_tuned/live": [],
+  "from_scratch/test": [
+   [
+    "hard_s12_00833",
+    0.446,
+    0.7,
+    "labelled station: 40% of a grid visible, 6079 px; hard room_b, heading 161"
+   ],
+   [
+    "hard_s12_01282",
+    0.47,
+    0.818,
+    "labelled station: 100% of a grid visible, 2616 px; hard room_a, heading 150"
+   ],
+   [
+    "hard_s12_01439",
+    0.449,
+    0.802,
+    "labelled station: 52% of a grid visible, 4364 px; hard room_a, heading 359"
+   ],
+   [
+    "hard_s12_01466",
+    0.465,
+    0.655,
+    "labelled station: 100% of a grid visible, 985 px; hard room_a, heading 145"
+   ]
+  ],
+  "from_scratch/debris": [],
+  "from_scratch/live": []
+ },
+ "live_false_runs": {
+  "fine_tuned": [
+   [
+    "m-4a36d5f6",
+    93,
+    93
+   ],
+   [
+    "m-88b9d696",
+    48,
+    48
+   ],
+   [
+    "m-c569334b",
+    42,
+    42
+   ],
+   [
+    "m-f59fb3b7",
+    2,
+    3
+   ],
+   [
+    "m-f59fb3b7",
+    5,
+    6
+   ],
+   [
+    "m-f59fb3b7",
+    8,
+    8
+   ]
+  ],
+  "from_scratch": [
+   [
+    "m-4a36d5f6",
+    93,
+    93
+   ],
+   [
+    "m-88b9d696",
+    48,
+    48
+   ],
+   [
+    "m-c569334b",
+    42,
+    42
+   ]
+  ]
+ },
+ "note": "27-12-2026 18:27:48 IST: in loose_boxes, the description prefix 'near miss:' was corrected to 'labelled station:' after the run (a wording error of the check script; these pictures carry a label box). Numbers unchanged."
+}
