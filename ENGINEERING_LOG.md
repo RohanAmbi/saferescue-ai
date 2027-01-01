@@ -2318,8 +2318,10 @@ free memory can freeze Unity (FAIL-036); FIX-032's grace period and FIX-033's ha
 
 ## DEC-047 — Phase 9: the README's diagrams as Mermaid text and its demo clip as a committed GIF
 - **Timestamp (IST):** 01-01-2027 10:04:45 IST
-- **Status:** Implemented 01-01-2027 (PROJ-119) and checked before a push (EVAL-084); the written README awaits the
-  owner's review. Accepted by the owner with two changes ("Resume points not needed for now, I will ask for it later. No
+- **Status:** Implemented 01-01-2027 (PROJ-119) and checked before a push (EVAL-084); committed as `28e8417` and pushed
+  at the owner's word ("Commit and push"), CI passed, and the README reached GitHub with its clip (EVAL-085, PROJ-120);
+  the owner then confirmed both diagrams on GitHub ("They look fine", EVAL-085's update). Accepted by the owner with two
+  changes ("Resume points not needed for now, I will ask for it later. No
   need of mentioning => What didn't work in Github", received after 09:41:51 IST on 01-01-2027, when the draft clip was
   checked, and before 09:58:56 IST, by which time the README had been written). Proposed the same morning, with a draft
   clip and a preview of both diagrams.
@@ -5986,3 +5988,43 @@ then view the README on GitHub.
 10. **Evidence.** `README.md`, `docs/img/demo_injected_sign.gif`, `scripts/make_demo_gif.py`; session scratchpad:
 `mermaid_urls.txt`, `diagram2_columns.mmd`, `mermaid_url_d2.txt`, `final_19.png`, `final_32.png` and the draft clip
 `demo_640.gif`; the browser screenshots in this session.
+
+## EVAL-085 — Phase 9's commit (`28e8417`): tests on a clean copy, CI's second run, the README on GitHub
+- **Timestamp (IST):** clean-copy tests after the commit at 10:22:40 IST and before the push; push 10:25:03 IST; CI run
+  started 10:25 IST (1 min 28 s); GitHub pages read 10:25 – 10:28 IST · Logged 01-01-2027 10:28:29 IST · **Type:**
+  Integration · **Related Entries:** PROJ-120, PROJ-119, DEC-047, EVAL-084, EVAL-083
+1. **Objective.** Before the push: the commit passes both test suites from a clean checkout, as CI runs them. After it:
+CI passes on GitHub, and the README renders there as intended (the clip, both diagrams, tables, folded sections).
+2. **Test Environment.** Laptop: a git worktree of `28e8417` in the session scratchpad, Python 3.13, `YOLO_OFFLINE=1`.
+GitHub Actions run 53091189775 (workflow "tests", `ubuntu-latest`, Python 3.13). github.com read signed out (a
+visitor's view) in the desktop app's browser pane.
+3. **Methodology.** *Clean copy:* `git worktree add --detach` of `28e8417`; a check that `saferescue` was imported from
+the worktree; `cd backend && python -m pytest -q`; `python -m pytest -q research/watchdog/tests research/ablation/tests`;
+the worktree removed afterwards (`--force`, for the test caches only). *Push:* `git push origin main`. *CI:* the
+repository's Actions page. *README:* on the repository's front page, the images (loaded, natural width), section
+headings, folded sections and tables counted from the page; the Mermaid frames' state read from the classes GitHub sets
+on their containers. As a control, the Mermaid project's own README (github.com/mermaid-js/mermaid) in the same pane.
+The test badge's image fetched and its title read.
+4. **Expected Result.** 188 and 94 tests pass (as in EVAL-083); CI succeeds; the README shows the clip, both diagrams,
+9 sections and the 4 folded sections.
+5. **Actual Result.** *Clean copy:* backend 188 passed in 38.8 s; research 94 passed in 21.7 s, with 1 warning (pytest's
+own deprecation notice about `CallSpec2`, not from the project's code). *Push:* `76af322..28e8417 main -> main`; `main`
+equal to `origin/main`. *CI:* run #2 "completed successfully" in 1 min 28 s; the badge's image reads "tests - passing"
+(the copy cached in the page can show "no status" for a while). *README:* 5 of 5 images loaded (the two badges, the
+clip at its full 640 px, the two photos); all 9 sections, the 4 folded sections and 9 tables present. *Diagrams:*
+GitHub's two Mermaid frames reached "ready" but never "loaded" and stayed blank in this pane. The control behaved the
+same: all 5 of the Mermaid project's own diagrams stayed "ready" and blank. So this pane cannot show GitHub's diagram
+frames, and the diagrams' look on GitHub is not verified here. They parse and draw without errors in Mermaid's own
+viewer (EVAL-084).
+6. **Metrics.** Clean-copy tests 282/282; CI 1 run, 1 success, 1 min 28 s; README images 5/5.
+7. **Outcome.** Pass for the tests, CI and the page's structure; Inconclusive for how GitHub draws the two diagrams.
+8. **Interpretation.** The commit is sound on a fresh machine, and the README's clip and content reach visitors. Only
+the diagrams' final look remains, and it needs a normal browser: the blank frames say nothing about the diagrams,
+since the Mermaid project's own README showed the same in this pane.
+9. **Limitations and Next Steps.** The owner to look at the two diagrams in a normal browser (light and dark mode); if
+GitHub shows an error there, fix the Mermaid text and push again. Dark mode was not checked. *Update 01-01-2027
+11:26:25 IST:* the owner looked at both diagrams on the repository page in their own browser ("They look fine",
+received after 10:28:29 IST, when this record was logged, and before 11:26:25 IST). The diagrams render on GitHub, so
+the outcome for them is now Pass. Which colour mode the owner used was not recorded.
+10. **Evidence.** https://github.com/RohanAmbi/saferescue-ai/actions/runs/53091189775; commit `28e8417`; the test output
+and the browser screenshots in this session.

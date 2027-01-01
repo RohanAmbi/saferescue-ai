@@ -1317,3 +1317,19 @@ What changed, and when. Reasoning, failures and evaluations are in `ENGINEERING_
   GitHub's own rendering is not yet seen.
 - **Engineering References:** DEC-047, EVAL-084, EVAL-082, EVAL-081, EVAL-080
 - **Next Action:** The owner reviews the README. Commit on the owner's word, together with PROJ-117, PROJ-118 and EVAL-083, and push after both suites pass on a clean copy; then view the README on GitHub. Résumé bullets when the owner asks.
+
+### PROJ-120 — Phase 9 committed (`28e8417`) and pushed; CI passed; the README live on GitHub
+- **Timestamp (IST):** owner's request ("Commit and push") received after 10:04:45 IST on 01-01-2027, when PROJ-119 was logged, and before 10:22:40 IST; commit 10:22:40 IST; push 10:25:03 IST; CI run started 10:25 IST and took 1 min 28 s · Logged 01-01-2027 10:28:29 IST
+- **Phase:** 9 · **Category:** Milestone · **Status:** Verified (tests and CI); the diagrams' look on GitHub not yet seen
+- **Change:** Six files committed on `main` as `28e8417` ("README for Phase 9: demo clip, architecture diagrams and key results (DEC-047)"; author Rohan Ambokar, no co-author line): `README.md`, `docs/img/demo_injected_sign.gif`, `scripts/make_demo_gif.py`, `ENGINEERING_LOG.md`, `PROJECT_CHARTER.md`, `PROJECT_LOG.md` (with PROJ-117 – PROJ-119, DEC-047, EVAL-083, EVAL-084). Before the commit, the staged changes and the GIF were scanned: no Colab key or address, no laptop path, no file from the never-commit list. Both suites passed on a clean worktree of the commit, then `git push origin main` (`76af322..28e8417`).
+- **Previous State:** Phase 9's README, clip and logs written and checked, not committed (PROJ-119).
+- **New State:** Phase 9 done, except the résumé bullets, which the owner will ask for. The README, with its clip, is live on GitHub, and CI passes (run #2). This entry, EVAL-085 and the status updates are not committed.
+- **Files/Components Affected:** GitHub repository (`main`); GitHub Actions (run 53091189775); after the push: `PROJECT_LOG.md`, `ENGINEERING_LOG.md` (EVAL-085; DEC-047's status), `PROJECT_CHARTER.md` (header, roadmap row 9, section H)
+- **Verification:** EVAL-085:
+  - clean copy: backend 188/188, research 94/94;
+  - CI "completed successfully"; badge "tests - passing";
+  - README on GitHub: 5/5 images, 9 sections, 4 folded sections, 9 tables.
+  The two diagrams stayed blank in the desktop app's browser pane, as did the Mermaid project's own README diagrams there, so they are not yet seen on GitHub.
+- **Engineering References:** EVAL-085, DEC-047, EVAL-084
+- **Next Action:** The owner looks at the two diagrams on the repository page in a normal browser. Résumé bullets when the owner asks. Phase 10 (fellowship answers, 13–17-01-2027).
+- **Update (01-01-2027 11:26:25 IST):** The owner looked at both diagrams on GitHub in their own browser: "They look fine" (received after 10:28:29 IST and before 11:26:25 IST; EVAL-085's update). Phase 9 is verified in full; only the résumé bullets remain, when the owner asks.
