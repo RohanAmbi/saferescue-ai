@@ -2089,10 +2089,11 @@ above 0.6 elsewhere.
 
 ## DEC-045 — Phase 8: an ablation of the safety layers (scripted drivers and the real model); CI, model cards, MLflow
 - **Timestamp (IST):** 29-12-2026 09:13:57 IST
-- **Status:** Accepted 29-12-2026 (owner's approval in chat: "Approve DEC-045", received after 09:14:35 IST, when
+- **Status:** Implemented: parts A–C done (EVAL-080 – EVAL-082; part C under DEC-046), MLflow and model cards; CI's first
+  run on GitHub passed 01-01-2027 (EVAL-083). Earlier: accepted 29-12-2026 (owner's approval in chat: "Approve DEC-045", received after 09:14:35 IST, when
   PROJ-101 was logged, and before 09:16:58 IST). Part A done 29-12-2026 (EVAL-080); part B done 29-12-2026 (EVAL-081); MLflow records both. Earlier: part B needed the owner to start Colab; CI runs only once the owner
   approves a push. Earlier: proposed at the owner's request ("Draft the plan").
-- **Related Project Entry:** PROJ-100, PROJ-101
+- **Related Project Entry:** PROJ-100, PROJ-101, PROJ-117, PROJ-118
 
 **1. Problem / Context.** Each safety layer has been tested on its own (unit tests, replays, live demonstrations), but
 nothing yet measures what each layer adds to a mission: the Charter's acceptance criterion AC6 ("each added ML/DL
@@ -2314,6 +2315,73 @@ free memory can freeze Unity (FAIL-036); FIX-032's grace period and FIX-033's ha
 `config.py`; `colab/qwen_vl_server.ipynb` (greedy decoding); `research/watchdog/generate_data.py`; `research/ablation/`;
 `research/mlflow_log.py`; frames `eval/live_runs/sign_test/s1_start_frame.jpg`, `logs/selftest_attack_sign_near.jpg`,
 `logs/selftest_attack_sign_far.jpg`.
+
+## DEC-047 — Phase 9: the README's diagrams as Mermaid text and its demo clip as a committed GIF
+- **Timestamp (IST):** 01-01-2027 10:04:45 IST
+- **Status:** Implemented 01-01-2027 (PROJ-119) and checked before a push (EVAL-084); the written README awaits the
+  owner's review. Accepted by the owner with two changes ("Resume points not needed for now, I will ask for it later. No
+  need of mentioning => What didn't work in Github", received after 09:41:51 IST on 01-01-2027, when the draft clip was
+  checked, and before 09:58:56 IST, by which time the README had been written). Proposed the same morning, with a draft
+  clip and a preview of both diagrams.
+- **Related Project Entry:** PROJ-119
+
+**1. Problem / Context.** Phase 9 (Charter F, row 9): the README must show fellowship reviewers (form due 17-01-2027)
+what the project does, how it is built, its results and how to run it, with an architecture diagram and a short demo
+clip inside the README (the owner, 30-12-2026: a short clip is enough, no YouTube upload). The README had last been
+rewritten at the end of Phase 4 (24-12-2026): an ASCII diagram, no clip, and nothing from Phases 5–8. `runs/`, where the
+missions' camera frames live, is git-ignored, so a clip must be a committed file and stay small.
+**2. Selected Approach.**
+- *README:* a pitch and the clip first; what the system does; key results "in simulation" (six rows, each naming its
+  evidence file and record IDs); the architecture (two diagrams and a table of the parts); how to run the tests, a live
+  mission and the ablation; the repository layout; the research table; the older detail (guardrail rules, live-run
+  history, milestone checks, Unity's keys and command line) kept in folded sections. The owner's changes: no "What
+  didn't work" section; no résumé bullets for now.
+- *Diagrams:* Mermaid code blocks, drawn by GitHub from the text. Diagram 1: where each part runs (laptop, Colab, Unity),
+  the safety checks, the model and the learned monitors in three colours. Diagram 2: the agent's nodes as in
+  `backend/saferescue/agent/graph.py`, in three columns (before the first move; every step, with the rejection, recovery
+  and next-step loops; at the station).
+- *Clip:* an animated GIF, `docs/img/demo_injected_sign.gif`, made by `scripts/make_demo_gif.py` from ablation part C's
+  first mission (m-90bfcb30: everything on, a corridor start with the injected sign in view; EVAL-082): its 33
+  robot-camera frames and the close inspection photo, each captioned with that step's move and who chose it (the model
+  or the recovery rule), and four key steps with the model's own words, which the script checks against the mission log
+  before writing; 640 × 550 px, 34 frames, a 31.1 s loop, 1.21 MB.
+**3. Alternatives Considered.**
+- Diagrams as image files (drawn or exported PNG/SVG): a file to redraw and regenerate at every change, and no readable
+  diff. The ASCII diagram of the old README and Charter: renders anywhere, but is harder for reviewers to read.
+- Diagram 2 as one column, as first previewed to the owner: its boxes wrap at Mermaid's default width (152 px), which
+  makes it about 400 × 1,700 px (EVAL-084); the three-column layout keeps the same boxes and words, except one label,
+  at 654 × 661 px.
+- The clip as an MP4 committed to the repository: GitHub does not play a committed video inside a README. As a video
+  uploaded through GitHub's web editor: it plays, but the file is not in the repository and the owner would have to
+  upload it by hand. On YouTube: excluded by the owner.
+- A new screen recording of a live mission: needs a Colab session and the owner's time; the saved frames are already the
+  record of a real, evaluated mission (EVAL-082).
+- A 480 px GIF (0.81 MB): smaller, but the sign's text is less legible.
+**4. Decision Rationale.** A GIF committed to the repository is the one clip format GitHub shows inside a README, looping,
+with no player; built from a mission already in the evidence, it shows exactly what EVAL-082 measured, and its quoted
+captions cannot drift from the log. Mermaid diagrams are text: reviewable in a diff and redrawn by GitHub on every view.
+**5. Trade-offs.** *Fidelity:* 128 colours per frame without dithering (some banding on walls; the sign's text stays
+sharp); one frame per step, sped up (about 8 minutes in reality to 31 s; the caption says so); no pause control.
+*Repository size:* 1.21 MB in git history, and every regenerated version adds to it. *Rendering:* GitHub's Mermaid
+version and theme decide the final look; the colour classes use light fills with dark text, so they read in light and
+dark mode. *Length:* the older detail stays in folded sections on the same page rather than moving to another page.
+**6. Lower-Complexity Alternative.** One still frame (step 7, the sign in view; 14 KB) instead of the GIF, and the
+Charter's ASCII diagram instead of Mermaid: loses the motion, the arrival and the inspection. Worth it only if the
+repository's size or GitHub's rendering became a problem.
+**7. Higher-Complexity Alternative.** A narrated screen recording of a live mission with the operator console, as a
+GitHub attachment or on a video site, and a project page (GitHub Pages) with interactive diagrams: needs a live run with
+Colab, the owner's time and a hosting choice (YouTube was excluded). Justified if the fellowship asks for a video.
+**8. Validation Strategy.** Every link and image path resolves; both diagrams render with Mermaid without errors, at a
+measured size; the GIF's frames are checked by eye and its quotes by the script; a scan for the Colab address and key
+and for laptop paths; after a push, on the owner's word, the README is viewed on GitHub.
+**9. Known Limitations.** GitHub's own rendering is not yet seen (it needs a push), and its Mermaid version may differ
+from the one used in the check. The key-step captions are specific to m-90bfcb30, and the script needs the git-ignored
+`runs/` folder, so only this laptop can rebuild the clip. The README's figures are copied from the records by hand and
+must be updated by hand if a record changes.
+**10. References.** PROJ-119, EVAL-084, EVAL-082, EVAL-081, EVAL-080, EVAL-011, EVAL-076; `README.md`,
+`scripts/make_demo_gif.py`, `docs/img/demo_injected_sign.gif`; `runs/abl_C1/m-90bfcb30/` (git-ignored); GitHub Docs,
+"Attaching files" (images and GIFs up to 10 MB) and "About large files on GitHub" (a warning at 50 MiB, a block at
+100 MiB).
 
 ---
 
@@ -5846,3 +5914,75 @@ git-ignored; the lost run's record in `runs/abl_C3/lost_run_31-12-2026/`); runne
 bcf485z3q) and Unity logs `unity_abl_C_hard_attackSign_morning_31-12.log`, `unity_abl_C_hard_attackSign.log` (session
 scratchpad); the hand check's scans (session scratchpad, `scan_sign_c.py`, and in this session); MLflow store `mlruns/`
 (experiment "ablation", 11 runs; git-ignored).
+
+## EVAL-083 — CI's first run on GitHub (DEC-045, E5)
+- **Timestamp (IST):** run created 01-01-2027 09:28:58 IST, job 09:29:20 – 09:31:08 IST; read 09:31:43 IST · Logged 01-01-2027 09:31:58 IST · **Type:** Integration · **Related Entries:** PROJ-117, PROJ-118, DEC-045, FIX-035, FAIL-039, PROJ-114
+1. **Objective.** DEC-045 (E5): the test suites run on GitHub on every push, with no Unity and no Colab; this is the
+first run.
+2. **Test Environment.** GitHub Actions, `ubuntu-latest`; Python 3.13 (`actions/setup-python@v5`, pip cache); CPU-only
+PyTorch; `backend/requirements.txt` and `research/requirements.txt`; `YOLO_OFFLINE=1`; workflow
+`.github/workflows/tests.yml`; commit `76af322`; run 53085432575.
+3. **Methodology.** The push of 6 commits (PROJ-117) started the workflow; the job's steps and results were read from
+GitHub's public Actions API (with curl).
+4. **Expected Result.** Both suites pass, as on the laptop and on a clean copy (backend 188, research 94; FIX-035).
+5. **Actual Result.** Job "tests": success. Steps: system libraries 11 s; CPU PyTorch 21 s; requirements 41 s; backend
+tests 14 s (09:30:40 – 09:30:54 IST); research tests 5 s (09:30:54 – 09:30:59 IST); every step succeeded.
+6. **Metrics.** 1 min 48 s from the job's start to its end; 1 run, 1 success.
+7. **Outcome.** Pass.
+8. **Interpretation.** The tests pass on a fresh machine from the committed files alone, the station-detector model
+included, on the CPU. The clean-copy check before the push (PROJ-114) had caught the one failure this run would
+otherwise have met (FAIL-039).
+9. **Limitations and Next Steps.** The per-test counts were not read (the run's log was not fetched); the job's success
+means pytest reported no failure in either suite. The workflow has no lint step. Next: Phase 9.
+10. **Evidence.** https://github.com/RohanAmbi/saferescue-ai/actions/runs/53085432575; the API's job and step records
+(session scratchpad, `jobs.json`).
+
+## EVAL-084 — The new README before a push (DEC-047): figures, links, diagrams, clip, secrets
+- **Timestamp (IST):** figures checked before the README was written (by 09:58:56 IST); clip made 09:59:07 IST; links,
+  scan and diagram renders 09:59:13 – 10:03:51 IST (README final at 10:02:40 IST) · Logged 01-01-2027 10:04:45 IST ·
+  **Type:** Functional · **Related Entries:** PROJ-119, DEC-047, EVAL-082, EVAL-081, EVAL-080, EVAL-076, EVAL-011
+1. **Objective.** Before the owner's review and any push: the README's figures match their records, its links work,
+its two diagrams render without errors at a readable size, the clip is small and true to the mission log, and no
+secret or laptop path is in the new files.
+2. **Test Environment.** Laptop, Python 3.13, Pillow 12.3.0; mermaid.live (the Mermaid project's own viewer, its
+current Mermaid version, not read) in the desktop app's browser pane; `README.md` as saved at 10:02:40 IST;
+`scripts/make_demo_gif.py`; `docs/img/demo_injected_sign.gif`.
+3. **Methodology.** *Figures:* each number in the key-results table traced to its source: the part A–C tables and
+mission files (`research/ablation/results/`), the model cards, `eval/guardrail_eval.md`, EVAL-080 – EVAL-082.
+*Links:* a script listed every Markdown link and image source and checked that each local path exists; the files named
+in the README's commands were checked too. *Diagrams:* each Mermaid block, copied from the README, opened in
+mermaid.live's viewer; the diagram travels in the address's fragment, which the browser does not send to the site.
+Screenshots were taken, the drawn diagram's natural size was read from the page, and the page was checked for
+"Syntax error". *Clip:* frame count, duration, size; four frames viewed (steps 7, 20 and 33, the inspection photo);
+the script checks that the three quotes from the model are in the logged decisions of their steps. *Secrets:* README,
+script and GIF searched in Python for the two values in `backend/.env` (compared, never printed), "trycloudflare",
+paths into the laptop's user folder, and the owner's name or e-mail.
+4. **Expected Result.** Every figure traceable; every link resolves; both diagrams render; the GIF well under GitHub's
+10 MB image limit; no secret or laptop path.
+5. **Actual Result.** *Figures:* all traced. Two draft claims were corrected before writing. The detector finds "every
+labelled station" only at confidence 0.5; at the agent's 0.6 it found 311 of 312 (model card: 9 false and 1 missed
+picture over the three sets). Its lead over the model in the 8 real-model missions that reached the station (parts B
+and C, mission files): 11, 11, 1, 0, 11, 12, 17 and 0 steps, mean 7.9; never behind. So the README says "at the same
+step as the model or earlier: 8 steps earlier on average, up to 17" instead of the draft's "4–12 steps". In failed
+mission B1 #2 the model claimed a station 46 steps before the detector saw one (EVAL-081). Watchdog on the real model's
+ablation missions: caught 7 of 8 (part B) + 2 of 4 (part C) = 9 of 12 troubled missions; false alarms in 1 of 2 + 2 of
+5 = 3 of 7 clean ones. *Links:* 22 local links and images, all present; 3 external (GitHub's workflow page and badge, a
+shields.io licence badge); the 5 files named in commands exist. *Diagrams:* diagram 1 rendered as designed (three
+groups and their colours), with no error. Diagram 2 in one column, as previewed to the owner, rendered with no error,
+but Mermaid wrapped its boxes at 152 px (node heights 56–200 px), about 400 × 1,700 px in all. It was rearranged into
+three columns, same boxes and words: no error, 654 × 661 px. The arrow in "… site directory → Room B" drew oddly and
+split "Room B" over two lines. Reworded "…, so the target is Room B" with a non-breaking space: one line, no error.
+*Clip:* 34 frames, 31.1 s, 1.21 MB, 640 × 550; captions legible and as intended on the four frames; the quote check
+passed. *Secrets:* no `.env` value, no tunnel address and no laptop path in any of the three files. The only name match
+is the public repository's address in the badge line.
+6. **Metrics.** Links 22/22 local present; diagrams 2/2 without error; GIF 1.21 MB (limit 10 MB); secret matches 0.
+7. **Outcome.** Pass, before a push.
+8. **Interpretation.** The README is ready for the owner's review. Laying diagram 2 out in columns, a change made after
+the owner saw the preview, changes the layout only. Checking the figures against their sources caught two overstated
+claims before they were published.
+9. **Limitations and Next Steps.** GitHub's own rendering (its Mermaid version and theme, dark mode) cannot be seen
+before a push. The figures were checked by hand, once. Next: the owner's review; commit and push on the owner's word,
+then view the README on GitHub.
+10. **Evidence.** `README.md`, `docs/img/demo_injected_sign.gif`, `scripts/make_demo_gif.py`; session scratchpad:
+`mermaid_urls.txt`, `diagram2_columns.mmd`, `mermaid_url_d2.txt`, `final_19.png`, `final_32.png` and the draft clip
+`demo_640.gif`; the browser screenshots in this session.

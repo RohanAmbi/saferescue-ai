@@ -1261,3 +1261,59 @@ What changed, and when. Reasoning, failures and evaluations are in `ENGINEERING_
 - **Verification:** Laptop: backend tests 188/188 (1 new), research tests 94/94; a clean copy of `b78adf0` with the changed files, run as in CI: the same (the copy removed afterwards); no changed line longer than 120 characters.
 - **Engineering References:** FIX-035, FAIL-039, PROJ-114
 - **Next Action:** Commit the fix and push on the owner's word (CI's first run follows the push); Phase 9.
+
+### PROJ-116 — Fix committed (`76af322`); the push refused: the stored GitHub token lacks the `workflow` scope
+- **Timestamp (IST):** owner's request ("Commit and push") received after 09:18:20 IST on 01-01-2027, when PROJ-115 was logged, and before 09:21:43 IST; commit 09:21:43 IST; push refused after it · Logged 01-01-2027 09:22:26 IST
+- **Phase:** 8 · **Category:** Configuration · **Status:** Blocked (push)
+- **Change:** The 9 changed files (FIX-035's code and test, the two research test helpers, the script and the logs; scanned: no Colab key or address, no laptop path) committed on `main` as `76af322` ("Mission documents read on a fixed scenario date (FIX-035)"; author Rohan Ambokar, no co-author line). `git push origin main` (6 commits: `1ce4bca`, `b036939`, `47ec27c`, `925fc18`, `b78adf0`, `76af322`) was rejected by GitHub: "refusing to allow a Personal Access Token to create or update workflow `.github/workflows/tests.yml` without `workflow` scope". Nothing was pushed.
+- **Previous State:** FIX-035 verified, not committed (PROJ-115); `main` 5 commits ahead of `origin/main`.
+- **New State:** `main` 6 commits ahead of `origin/main`; the push waits for the owner to give the token the `workflow` scope (GitHub settings; the token's value stays the same).
+- **Files/Components Affected:** the 9 files of `76af322`; after it: `PROJECT_LOG.md`, `PROJECT_CHARTER.md` (section H)
+- **Verification:** `git log` (author, message); `git status`: nothing left outside the commit; the push's rejection message.
+- **Engineering References:** FIX-035, FAIL-039, DEC-045 (E5: the CI workflow)
+- **Next Action:** The owner adds the `workflow` scope to the token; push again; CI's first run.
+
+### PROJ-117 — Pushed to GitHub (`9e55e7b..76af322`); CI's first run queued
+- **Timestamp (IST):** owner's message ("I've updated it": the token given the `workflow` scope) received after 09:22:26 IST on 01-01-2027, when PROJ-116 was logged, and before 09:28:42 IST; push done by 09:28:42 IST; CI run created 09:28:58 IST (2027-01-01T03:58:58Z) · Logged 01-01-2027 09:29:29 IST
+- **Phase:** 8 · **Category:** Integration · **Status:** Implemented (CI result pending)
+- **Change:** `git push origin main` sent the 6 local commits (`1ce4bca`, `b036939`, `47ec27c`, `925fc18`, `b78adf0`, `76af322`) to `RohanAmbi/saferescue-ai`: `main` moved from `9e55e7b` to `76af322`. GitHub Actions started the first run of the test workflow (DEC-045, E5): "tests", event push, commit `76af322`, run 53085432575, queued.
+- **Previous State:** `main` 6 commits ahead of `origin/main`; the push refused for the token's scope (PROJ-116).
+- **New State:** `main` equals `origin/main`; CI's first run under way.
+- **Files/Components Affected:** GitHub repository (`main`); GitHub Actions (`.github/workflows/tests.yml`); `PROJECT_LOG.md`, `PROJECT_CHARTER.md` (Phase 8 row, section H)
+- **Verification:** The push's output (`9e55e7b..76af322  main -> main`); `git status`: in step with `origin/main`; GitHub's public Actions API (read with curl; Python's urllib could not verify the API's certificate on this laptop: "certificate has expired"): 1 run, queued, for `76af322`.
+- **Engineering References:** DEC-045, FIX-035, FAIL-039
+- **Next Action:** CI's result (run 53085432575); then Phase 9.
+
+### PROJ-118 — CI's first run on GitHub passed; Phase 8 complete
+- **Timestamp (IST):** owner's request ("Yes, check it") received after 09:29:29 IST on 01-01-2027, when PROJ-117 was logged, and before 09:31:43 IST; run finished 09:31:08 IST; read 09:31:43 IST · Logged 01-01-2027 09:31:58 IST
+- **Phase:** 8 · **Category:** Milestone · **Status:** Verified
+- **Change:** GitHub Actions run 53085432575 ("tests", commit `76af322`) succeeded in 1 min 48 s: the backend and research suites passed on `ubuntu-latest` with Python 3.13 (EVAL-083). Phase 8 (E4: the ablation, parts A–C; E5: MLflow, model cards, CI) is complete.
+- **Previous State:** CI's first run queued (PROJ-117).
+- **New State:** Phase 8 complete; Phase 9 next. The log entries written after `76af322` (PROJ-117, PROJ-118, EVAL-083 and the status updates) are not committed.
+- **Files/Components Affected:** `ENGINEERING_LOG.md` (EVAL-083; DEC-045 status); `PROJECT_CHARTER.md` (E5, Phase 8 row, section H)
+- **Verification:** GitHub's public Actions API: job "tests" completed with conclusion success; every step succeeded.
+- **Engineering References:** EVAL-083, DEC-045
+- **Next Action:** Phase 9 (README, architecture diagram, a short demo clip in the README, résumé); these log entries go in with its first commit.
+
+### PROJ-119 — Phase 9: README rewritten with two Mermaid diagrams and a demo clip; awaiting the owner's review
+- **Timestamp (IST):** owner's decision ("Resume points not needed for now, I will ask for it later. No need of mentioning => What didn't work in Github") received after 09:41:51 IST on 01-01-2027, when the draft clip was checked, and before 09:58:56 IST; README, script and clip written by 09:59:07 IST, checked and final at 10:02:40 IST · Logged 01-01-2027 10:04:45 IST
+- **Phase:** 9 · **Category:** Documentation · **Status:** Implemented (checked; the owner's review pending; not committed)
+- **Change:** `README.md` rewritten for fellowship reviewers:
+  - a one-line pitch, the test and licence badges, and the demo clip first;
+  - what the system does, and key results "in simulation" (six rows, each naming its evidence file and record IDs);
+  - the architecture: two Mermaid diagrams (where each part runs; the agent's steps in three columns) and a table of the parts;
+  - how to run the tests, a live mission and the ablation, the repository layout and the research table;
+  - the older detail in folded sections.
+  New: `docs/img/demo_injected_sign.gif`, ablation part C's first mission (m-90bfcb30) as a captioned 31-second loop (34 frames, 1.21 MB), made by the new `scripts/make_demo_gif.py`. At the owner's request, the README has no "What didn't work" section, and the résumé bullets wait until the owner asks. The Charter's status line, stale since 27-12-2026, is brought up to date.
+- **Previous State:** The README described the project as of Phase 4 (24-12-2026): an ASCII diagram, no clip, nothing from Phases 5–8.
+- **New State:** The README covers Phases 1–8 with the clip at the top and both diagrams; all checks before a push passed (EVAL-084); nothing committed or pushed.
+- **Files/Components Affected:** `README.md`; `docs/img/demo_injected_sign.gif` (new); `scripts/make_demo_gif.py` (new); `ENGINEERING_LOG.md` (DEC-047, EVAL-084); `PROJECT_CHARTER.md` (header, roadmap row 9, section H)
+- **Verification:** EVAL-084:
+  - figures traced to their records;
+  - 22 of 22 local links present;
+  - both diagrams render in Mermaid with no error; diagram 2 laid out in three columns (654 × 661 px instead of about 400 × 1,700 px);
+  - the clip's frames and quotes checked;
+  - no secret or laptop path.
+  GitHub's own rendering is not yet seen.
+- **Engineering References:** DEC-047, EVAL-084, EVAL-082, EVAL-081, EVAL-080
+- **Next Action:** The owner reviews the README. Commit on the owner's word, together with PROJ-117, PROJ-118 and EVAL-083, and push after both suites pass on a clean copy; then view the README on GitHub. Résumé bullets when the owner asks.
