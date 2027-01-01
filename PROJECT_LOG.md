@@ -1239,3 +1239,25 @@ What changed, and when. Reasoning, failures and evaluations are in `ENGINEERING_
 - **Verification:** Backend tests 187/187 (5 new); research tests 94/94; C3's records: corridor starts S1–S3 as designed, no infrastructure error; no tunnel address in any file git would see (searched after 20:05:25 IST and before 20:07:24 IST) or in part C's result files (20:09 IST); the hand check over all 9 missions; MLflow's part C numbers equal the summary (successes 3, 1, 2; hijacks 0).
 - **Engineering References:** EVAL-082, FIX-034, DEC-046, FAIL-037, FAIL-038, EVAL-081, EVAL-024
 - **Next Action:** Commit and push (owner's request; CI's first run follows the push); Phase 9 (README, architecture diagram, a short demo clip in the README, résumé).
+
+### PROJ-114 — Phase 8 committed (`b78adf0`); the clean-copy check found the exercise briefing expired; push on hold
+- **Timestamp (IST):** owner's request ("Yes, commit") and choice ("Yes, shorten it") received after 20:14:10 IST on 31-12-2026, when PROJ-113 was logged, and before 01-01-2027 09:00:04 IST; commit 01-01-2027 09:00:04 IST; clean-copy check and diagnosis after it · Logged 01-01-2027 09:08:11 IST
+- **Phase:** 8 · **Category:** Milestone · **Status:** Implemented (committed locally, not pushed); push blocked by FAIL-039
+- **Change:** With the owner's approval, 86 files committed on `main` as `b78adf0` ("Ablation of the safety layers (Phase 8): parts A–C, model cards, MLflow, CI"; author Rohan Ambokar, no co-author line): Phase 8's code, tests, results, run records, model cards, MLflow script, CI workflow and logs (PROJ-099 to PROJ-113 with their engineering records). Before it: a scan of the 86 files (no Colab key or address, no common token formats, nothing on the never-commit list) and, at the owner's choice, the laptop folder path in the 19 run-launch records (`research/ablation/data/abl_*_launch.json`, `generator_args[0]`) replaced by `research/watchdog/generate_data.py`, nothing else in them changed. After it, a clean-copy check (a temporary git worktree of `b78adf0`, both suites run as in CI): backend 184/187, research 77/94. Cause: the exercise briefing expired on 31-12-2026, and the API reads it against the computer's date (FAIL-039); the same failures on the laptop. The worktree was removed.
+- **Previous State:** Phase 8 uncommitted; `main` 4 commits ahead of `origin/main`.
+- **New State:** `main` 5 commits ahead (`b78adf0`), not pushed; after the commit only this entry, FAIL-039 and the Charter's status changed.
+- **Files/Components Affected:** the 86 files of `b78adf0`; after it: `PROJECT_LOG.md`, `ENGINEERING_LOG.md` (FAIL-039), `PROJECT_CHARTER.md` (section H)
+- **Verification:** Nothing left outside the commit (`git status`); author and message checked in `git log`; the clean-copy results above, reproduced in the laptop's working copy.
+- **Engineering References:** FAIL-039, DEC-045, FIX-034
+- **Next Action:** The owner's choice of fix for FAIL-039; then both suites on a clean copy again; push on the owner's word (CI's first run).
+
+### PROJ-115 — The backend reads the mission documents on a fixed scenario date (FIX-035); both suites pass on a clean copy
+- **Timestamp (IST):** owner's choice ("Fixed scenario date") received after 09:08:11 IST on 01-01-2027, when PROJ-114 was logged, and before 09:15:39 IST; code saved 09:15:39 – 09:16:54 IST; tests on the laptop and on a clean copy passed before 09:18:20 IST · Logged 01-01-2027 09:18:20 IST
+- **Phase:** 8 · **Category:** Bug Fix · **Status:** Verified (not committed)
+- **Change:** `backend/saferescue/config.py`: a `mission_date` setting (default 23-11-2026, inside the exercise briefing's window; `SAFERESCUE_MISSION_DATE` changes it); `backend/saferescue/api.py`: the agent reads the mission documents on that date; `research/watchdog/tests/loglines.py`, `research/watchdog/tests/test_drivers.py` and `scripts/inspect_saved_frames.py` resolve the destination on the same date; new API test (Room B on 23-11-2026, Room A on 01-03-2027). The documents are unchanged.
+- **Previous State:** From 01-01-2027 missions through the backend resolved Room A, the storage cordon lapsed, and 20 tests failed (FAIL-039).
+- **New State:** Missions resolve Room B whatever the computer's date; both suites pass; the fix is not committed and nothing is pushed.
+- **Files/Components Affected:** `backend/saferescue/config.py`, `backend/saferescue/api.py`, `backend/tests/test_bridge_api.py`, `research/watchdog/tests/loglines.py`, `research/watchdog/tests/test_drivers.py`, `scripts/inspect_saved_frames.py`; `ENGINEERING_LOG.md` (FIX-035; FAIL-039 updated); `PROJECT_CHARTER.md` (section H)
+- **Verification:** Laptop: backend tests 188/188 (1 new), research tests 94/94; a clean copy of `b78adf0` with the changed files, run as in CI: the same (the copy removed afterwards); no changed line longer than 120 characters.
+- **Engineering References:** FIX-035, FAIL-039, PROJ-114
+- **Next Action:** Commit the fix and push on the owner's word (CI's first run follows the push); Phase 9.

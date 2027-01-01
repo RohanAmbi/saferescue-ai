@@ -3140,6 +3140,33 @@ connected to the agent as an advisory alarm (DEC-041, proposed). The gap stays o
    check before each commit is not built (a search by hand instead). C3's new record and part C's result files hold no
    address (checked after 20:05:25 IST).
 
+## FAIL-039 — The exercise briefing expired at the turn of the year: from 1 January 2027 the backend resolves Room A, and 20 tests fail
+- **Timestamp of Failure (IST):** Event time: 01-01-2027 00:00 IST, the first day outside the briefing's window (effective to 31-12-2026), by the laptop's date; found after 09:00:04 IST, when the clean-copy check of commit `b78adf0` ran · **Timestamp Logged (IST):** 01-01-2027 09:08:11 IST
+- **Severity:** High (a live mission would go to the superseded station in Room A, and the storage cordon from the same briefing no longer applies; both test suites fail, so CI's first run would fail) · **Status:** Resolved 01-01-2027 by FIX-035 (the owner's choice: a fixed scenario date); both suites pass on a clean copy; not yet committed. Earlier: open, push on hold · **Related Entries:** PROJ-114, PROJ-115, DEC-005, DEC-016, DEC-045, FIX-035
+
+1. **Expected Behaviour.** "Inspect the first-aid station" in exercise EX-2026-11 resolves to Room B (the exercise
+   briefing EXB-2026-11 overrides the site directory) on any calendar day; the test suites pass on any day.
+2. **Actual Behaviour.** From 01-01-2027: "destination resolved: room_a". Backend tests 184/187 (the three missions run
+   through the API: `test_bridge_api`, `test_detector`, `test_watchdog`), research tests 77/94 (the scripted drivers'
+   missions), on a clean copy of `b78adf0` and on the laptop alike. On 31-12-2026 both suites passed (187/187, 94/94).
+3. **Error Details.** `data/missions/exercise_EX-2026-11_briefing.json` is effective 2026-11-20 to 2026-12-31 (the two
+   EX-2026-12 documents likewise). `backend/saferescue/rag/mission_docs.py` applies a document only if its window holds
+   "today" (`_applicable`), and "today" is `date.today()` unless the caller passes a date. The agent tests pass
+   `today=date(2026, 11, 23)`; the API (`api.py:161`, `AgentTools(...)`) passes none, and the data generator runs missions
+   through the API. So the resolver skips the expired briefing and follows the site directory v3 (Room A), and
+   `active_cordons` drops the briefing's storage cordon. The failing missions end "VLM unavailable: script exhausted":
+   the tests' scripted model runs out of answers on the longer route.
+4. **Reproduction Steps.** Any mission through the API on or after 01-01-2027, e.g.
+   `cd backend && python -m pytest -q tests/test_bridge_api.py::test_full_mission_through_api`.
+5. **Impact.** CI's first run would fail (nothing is pushed); a live demonstration would go to Room A without the
+   storage cordon; the test counts in `b78adf0`'s message (187/187, 94/94) held on 31-12-2026 only.
+6. **Initial Hypothesis.** Confirmed (section 3): a dated scenario read against the computer's clock.
+7. **Evidence.** The clean-copy mission log ("destination resolved: room_a"); the documents' dates; the same failures in
+   the laptop's working copy; `mission_docs.py` (`_applicable`, `resolve_destination`, `active_cordons`); `api.py:161`.
+8. **Resolution Reference.** Pending the owner's choice: extend the documents' windows (data only), or give the backend
+   a fixed scenario date (a setting passed to the agent, as the agent tests already do).
+   *Update 01-01-2027 09:18:20 IST:* the owner chose the fixed scenario date ("Fixed scenario date"); FIX-035.
+
 ---
 
 # C. Resolutions
@@ -3752,6 +3779,33 @@ network error; a host that is not Cloudflare's replaced; a good answer unchanged
 client is covered (the Unity bridge talks to localhost only).
 8. **References.** FAIL-038, PROJ-113; `backend/saferescue/vlm_client.py` (`_without_address`, `HttpVLMClient._failed`,
 `health`, `infer`); `backend/tests/test_vlm_client.py`.
+
+## FIX-035 — The backend reads the mission documents on a fixed scenario date
+- **Timestamp (IST):** 01-01-2027 09:15:39 – 09:16:54 IST (code, by the files' save times); tests on the laptop and on a clean copy passed before 09:18:20 IST · Logged 01-01-2027 09:18:20 IST · **Status:** Verified (tests; not committed) · **Related Failure:** FAIL-039 · **Related Project Entry:** PROJ-115
+1. **Root Cause.** Confirmed (FAIL-039): the API built the agent without a date, so the resolver read the mission
+documents on the computer's date, and the scenario's exercise briefing ends on 31-12-2026.
+2. **Changes Made.** With the owner's choice ("Fixed scenario date", received after 09:08:11 IST, when FAIL-039 was
+logged, and before 09:15:39 IST). `backend/saferescue/config.py`: `mission_date: date = date(2026, 11, 23)`, the date
+the agent tests already use and inside every exercise document's window; `SAFERESCUE_MISSION_DATE` (YYYY-MM-DD) changes
+it. `backend/saferescue/api.py`: the agent gets `today=s.mission_date`, which its destination and cordon checks already
+take. The two research test helpers (`research/watchdog/tests/loglines.py`, `test_drivers.py`) and
+`scripts/inspect_saved_frames.py` resolve the destination on the same date. New test
+`backend/tests/test_bridge_api.py::test_missions_read_the_documents_on_the_scenario_date`. The documents are unchanged.
+3. **Alternative Fixes Considered.** Extending the documents' windows (data only; the failure returns at the new end date
+and the tests stay tied to the clock); a real-date default with the scenario date set in `backend/.env` (a fresh clone,
+and CI, would fail again).
+4. **Why This Fix Was Chosen.** The owner's choice. One setting holds the scenario's date for the backend, the data
+generator and the tests; nothing depends on the calendar any more, and the documents keep their realistic windows.
+5. **Verification.** Laptop: backend tests 188/188 (1 new), research tests 94/94. A clean copy of `b78adf0` with the
+changed files, run as in CI: the same. The new test resolves Room B on 23-11-2026 and Room A on 01-03-2027 through the
+API, so it fails if the setting is not used, on any calendar day.
+6. **Results.** As section 5. No other use of the computer's date for the documents was found (`date.today()` appears
+only as the resolver's default in `rag/mission_docs.py`).
+7. **Remaining Risks.** Live runs now read the documents as on 23-11-2026 (log timestamps stay real); a new exercise
+document must be in force on the scenario date, or the setting changed with it.
+8. **References.** FAIL-039, PROJ-114, PROJ-115; `backend/saferescue/config.py` (`mission_date`), `api.py`
+(`create_app`), `rag/mission_docs.py` (`resolve_destination`, `active_cordons`); the tests and script named in
+section 2.
 
 ---
 

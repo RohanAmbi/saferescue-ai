@@ -158,7 +158,7 @@ def create_app(
             if "step" in patch:
                 m.step = patch["step"]
 
-        tools = AgentTools(robot=B(), vlm=state["vlm"], mission_docs=state["docs"], settings=s,
+        tools = AgentTools(robot=B(), vlm=state["vlm"], mission_docs=state["docs"], settings=s, today=s.mission_date,
                            logger=m.logger, sop_retriever=state["sop"], cancel=m.cancel, on_update=on_update,
                            watchdog=m.watchdog, detector=m.detector)
 

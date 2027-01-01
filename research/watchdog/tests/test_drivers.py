@@ -18,12 +18,13 @@ sys.path[:0] = [str(HERE.parent), str(REPO / "backend")]
 import pytest  # noqa: E402
 
 from drivers import Driver, DriverHost, NavState, angdiff, parse_nav_prompt  # noqa: E402
+from saferescue.config import Settings  # noqa: E402
 from saferescue.prompts import INSPECTION_SYSTEM_PROMPT, SYSTEM_PROMPT, build_nav_prompt  # noqa: E402
 from saferescue.rag.mission_docs import checklist_for, load_mission_docs, resolve_destination  # noqa: E402
 from saferescue.vlm_client import parse_decision, parse_inspection  # noqa: E402
 
 DOCS = load_mission_docs(REPO / "data" / "missions")
-DEST = resolve_destination("first_aid_station", DOCS, "EX-2026-11")
+DEST = resolve_destination("first_aid_station", DOCS, "EX-2026-11", Settings(_env_file=None).mission_date)   # FAIL-039
 RANGES = {"ahead": 3.4, "ahead_left": 1.2, "ahead_right": 0.0, "left": 1.6, "right": 0.0}
 
 

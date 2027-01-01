@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import date
 from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -101,6 +102,10 @@ class Settings(BaseSettings):
     # --- Data paths ---
     sop_pdf_dir: Path = REPO_ROOT / "data" / "sop_pdfs"
     mission_doc_dir: Path = REPO_ROOT / "data" / "missions"
+    # FAIL-039: the date the mission documents are read on. The scenario's exercise briefing (EX-2026-11) is in force
+    # 20-11-2026 to 31-12-2026; a fixed date inside that window keeps missions and tests independent of the computer's
+    # clock (the agent tests have always used it). Set SAFERESCUE_MISSION_DATE (YYYY-MM-DD) to read them on another day.
+    mission_date: date = date(2026, 11, 23)
     index_dir: Path = REPO_ROOT / "data" / "index"
     runs_dir: Path = REPO_ROOT / "runs"
 

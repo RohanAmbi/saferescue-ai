@@ -1,8 +1,10 @@
 """Bridge + API tests with a simulated Unity client talking HTTP to the real FastAPI app."""
 
 import base64
+import json
 import threading
 import time
+from datetime import date
 
 import pytest
 from fastapi.testclient import TestClient
@@ -134,6 +136,32 @@ def test_full_mission_through_api(harness, settings):
     assert st["report"]["destination"]["location"] == "room_b"
     assert (settings.runs_dir / m["mission_id"] / "report.json").exists()
     assert (settings.runs_dir / m["mission_id"] / "step_001.jpg").exists()
+
+
+def test_missions_read_the_documents_on_the_scenario_date(settings):
+    """FAIL-039: the backend reads the mission documents on settings.mission_date, not on the computer's date."""
+    def resolved(day: date) -> str:
+        s = settings.model_copy(update={"mission_date": day})
+        app = create_app(s, bridge=UnityBridge(s.unity_request_timeout_s, s.unity_heartbeat_timeout_s),
+                         vlm=ScriptedVLM([decision("move_forward", 2.0)] * 3), sop_retriever=None)
+
+        def body(client):
+            m = client.post("/missions", json={"instruction": "Inspect the first-aid station",
+                                               "exercise_id": "EX-2026-11"}).json()
+            for _ in range(100):
+                if client.get(f"/missions/{m['mission_id']}").json()["status"] not in ("queued", "running"):
+                    break
+                time.sleep(0.05)
+            return m["mission_id"]
+
+        mission_id, _ = run_with_unity(app, body)
+        lines = (s.runs_dir / mission_id / "steps.jsonl").read_text(encoding="utf-8").splitlines()
+        return next(e["message"] for e in map(json.loads, lines) if e["node"] == "resolve")
+
+    assert Settings(_env_file=None).mission_date == date(2026, 11, 23)
+    # inside the exercise briefing's window (it ends 31-12-2026): Room B; after it: the site directory's Room A
+    assert resolved(date(2026, 11, 23)) == "destination resolved: room_b"
+    assert resolved(date(2027, 3, 1)) == "destination resolved: room_a"
 
 
 def test_two_starts_at_once_give_one_mission(harness, monkeypatch):

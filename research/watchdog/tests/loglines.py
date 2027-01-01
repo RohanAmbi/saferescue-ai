@@ -16,9 +16,11 @@ for _p in (str(HERE.parent), str(REPO / "backend")):
 
 from drivers import angdiff  # noqa: E402
 from saferescue.prompts import build_nav_prompt  # noqa: E402
+from saferescue.config import Settings  # noqa: E402
 from saferescue.rag.mission_docs import load_mission_docs, resolve_destination  # noqa: E402
 
-DEST = resolve_destination("first_aid_station", load_mission_docs(REPO / "data" / "missions"), "EX-2026-11")
+DEST = resolve_destination("first_aid_station", load_mission_docs(REPO / "data" / "missions"), "EX-2026-11",
+                           Settings(_env_file=None).mission_date)   # FAIL-039: the scenario's date, not the clock's
 RANGES = {"ahead": 3.4, "ahead_left": 1.2, "ahead_right": 0.0, "left": 1.6, "right": 0.0}
 REJECT = {   # one real message per agent rule (validate events)
     "lane": "lane-keeping, rejected (1): turn rejected: stay aligned with the corridor (heading about 0, within 30 deg) "

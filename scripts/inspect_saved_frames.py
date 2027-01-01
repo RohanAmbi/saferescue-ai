@@ -79,7 +79,7 @@ def main() -> None:
         sys.exit("SAFERESCUE_VLM_URL is not set")
     vlm = HttpVLMClient(s.vlm_url, s.vlm_api_key, s.vlm_timeout_s, s.inspection_max_new_tokens)
     docs = load_mission_docs(s.mission_doc_dir)
-    dest = resolve_destination("first_aid_station", docs, "EX-2026-11")
+    dest = resolve_destination("first_aid_station", docs, "EX-2026-11", s.mission_date)   # FAIL-039
     checklist, _ = checklist_for("first_aid_station", docs)
     guidance = checklist_guidance_for("first_aid_station", docs)
     mission = canonical_mission(dest)
