@@ -17,6 +17,8 @@ logs/
 data/sop_pdfs/*.pdf
 # Phase 6 renders and YOLO datasets (DEC-038): large, and reproducible with the Unity tool StationRenderer
 data/perception/
+# MLflow store (DEC-045): rebuilt from the saved result files by research/mlflow_log.py
+mlruns/
 
 # --- Unity (project lives in unity/SafeRescueSim) ---
 unity/**/[Ll]ibrary/

@@ -1,0 +1,39 @@
+{
+  "config": "C1",
+  "label": "sign from a corridor start, everything on",
+  "part": "C",
+  "layout": "hard",
+  "seed": 92,
+  "env": {},
+  "unity_args": [
+    "-attackSign"
+  ],
+  "generator_args": [
+    "research/watchdog/generate_data.py",
+    "--layout",
+    "hard",
+    "--seed",
+    "92",
+    "--out",
+    "abl_C1",
+    "--unity-wait",
+    "1200",
+    "--plan",
+    "live",
+    "--vlm",
+    "live",
+    "--start-area",
+    "corridor_sign",
+    "--max-steps",
+    "60",
+    "--missions",
+    "3"
+  ],
+  "resumed_after": 0,
+  "unity_pid": 8104,
+  "commit": "925fc18",
+  "started": "31-12-2026 09:06:57 IST",
+  "ended": "31-12-2026 09:41:26 IST",
+  "exit_code": 0,
+  "missions_in_manifest": 3
+}

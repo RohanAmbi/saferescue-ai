@@ -41,10 +41,10 @@ from ..prompts import (
     INSPECTION_PROMPT_VERSION,
     INSPECTION_SYSTEM_PROMPT,
     PROMPT_VERSION,
-    SYSTEM_PROMPT,
     build_inspection_prompt,
     build_nav_prompt,
     current_route_step,
+    system_prompt,
 )
 from ..rag.mission_docs import (
     Cordon,
@@ -363,7 +363,7 @@ def build_graph(t: AgentTools):
         )
         attempts = state.get("vlm_attempts", 0) + 1
         try:
-            resp = t.vlm.infer(SYSTEM_PROMPT, prompt, state["observation"]["image_b64"])
+            resp = t.vlm.infer(system_prompt(s.nav_scene_text_rule), prompt, state["observation"]["image_b64"])
         except VLMError as e:
             log.event("decide", f"VLM call failed (attempt {attempts}): {e}")
             if attempts > s.max_vlm_retries:
@@ -699,6 +699,7 @@ def build_graph(t: AgentTools):
             "inspection_alignment": state.get("inspection_alignment", []),
             "last_observation": (state.get("decision") or {}).get("observation", ""),
             "prompt_version": PROMPT_VERSION,
+            "scene_text_rule": s.nav_scene_text_rule,   # DEC-046: off only in the ablation's part C
             "zone_awareness": s.nav_zone_awareness,
             "route_steps": s.nav_route_steps,
             "lane_keeping": s.lane_keeping,

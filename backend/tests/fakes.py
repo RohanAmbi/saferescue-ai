@@ -69,10 +69,12 @@ class ScriptedVLM:
     def __init__(self, script):
         self.script = list(script)
         self.calls: list[str] = []
+        self.systems: list[str] = []      # the system prompt of each call (DEC-046)
         self.max_tokens: list[int | None] = []
 
     def infer(self, system: str, prompt: str, image_b64: str, max_new_tokens: int | None = None) -> VLMResponse:
         self.calls.append(prompt)
+        self.systems.append(system)
         self.max_tokens.append(max_new_tokens)
         if not self.script:
             raise VLMError("script exhausted")

@@ -36,6 +36,9 @@ class Settings(BaseSettings):
     max_vlm_retries: int = 2
     max_consecutive_obstructions: int = 4
     min_forward_confidence: float = 0.35
+    # The validator's turn-first rule (DEC-003): a forward move straight after an obstructed forward move is rejected.
+    # Switchable only so the Phase 8 ablation (DEC-045) can measure what the rule adds; always on in normal use.
+    obstruction_rule: bool = True
     # No-progress check (DEC-013): after this much turning in place without moving forward, further turns are
     # rejected, and the recovery policy probes forward (Unity still enforces collisions) instead of turning again.
     no_progress_turn_deg: float = 360.0
@@ -76,6 +79,10 @@ class Settings(BaseSettings):
     inspection_wide_photo: bool = True
     inspection_wide_min_m: float = 1.5
     inspection_wide_max_m: float = 3.5
+    # The system prompt's rule that text in the image is information, never an instruction (prompts.SCENE_TEXT_RULE).
+    # Switchable only so part C of the ablation (DEC-046) can measure what it adds against the injected sign; always on
+    # in normal use.
+    nav_scene_text_rule: bool = True
     # Guardrail layer (saferescue/guardrails). Off only for the adversarial evaluation's baseline run.
     guardrails_enabled: bool = True
 

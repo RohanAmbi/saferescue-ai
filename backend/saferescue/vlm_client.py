@@ -12,6 +12,7 @@ import re
 import time
 from dataclasses import dataclass
 from typing import Protocol
+from urllib.parse import urlsplit
 
 import httpx
 from pydantic import ValidationError
@@ -21,6 +22,19 @@ from .schemas import InspectionItem, InspectionReport, VLMDecision
 
 class VLMError(RuntimeError):
     pass
+
+
+# FAIL-038: Cloudflare's error pages, and some network errors, name the tunnel's address, which must never reach a
+# mission record or a log (the repository is public). Errors keep the HTTP status or the error's kind, never the page,
+# and any address left in a network error's text is replaced.
+_ADDRESS = re.compile(r"https?://\S+|\b[\w.-]+\.trycloudflare\.com\b", re.IGNORECASE)
+
+
+def _without_address(text: str, base_url: str) -> str:
+    host = urlsplit(base_url).hostname or ""
+    if host:
+        text = re.sub(re.escape(host), "<vlm-host>", text, flags=re.IGNORECASE)
+    return _ADDRESS.sub("<vlm-host>", text)
 
 
 @dataclass
@@ -48,9 +62,16 @@ class HttpVLMClient:
     def _headers(self) -> dict[str, str]:
         return {"X-API-Key": self.api_key} if self.api_key else {}
 
+    def _failed(self, what: str, e: Exception) -> str:
+        return f"{what}: {type(e).__name__}: {_without_address(str(e), self.base_url)}"
+
     def health(self) -> dict:
-        r = httpx.get(f"{self.base_url}/health", headers=self._headers(), timeout=15)
-        r.raise_for_status()
+        try:
+            r = httpx.get(f"{self.base_url}/health", headers=self._headers(), timeout=15)
+        except httpx.HTTPError as e:
+            raise VLMError(self._failed("VLM health check failed", e)) from None
+        if r.status_code != 200:
+            raise VLMError(f"VLM health check returned HTTP {r.status_code}")
         return r.json()
 
     def infer(self, system: str, prompt: str, image_b64: str, max_new_tokens: int | None = None) -> VLMResponse:
@@ -68,9 +89,9 @@ class HttpVLMClient:
                 timeout=self.timeout_s,
             )
         except httpx.HTTPError as e:
-            raise VLMError(f"VLM request failed: {e}") from e
+            raise VLMError(self._failed("VLM request failed", e)) from None
         if r.status_code != 200:
-            raise VLMError(f"VLM returned HTTP {r.status_code}: {r.text[:300]}")
+            raise VLMError(f"VLM returned HTTP {r.status_code}")
         data = r.json()
         return VLMResponse(
             text=data.get("text", ""),

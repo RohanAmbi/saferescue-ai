@@ -1074,3 +1074,168 @@ What changed, and when. Reasoning, failures and evaluations are in `ENGINEERING_
 - **Verification:** The double-start test failed on the unfixed code (`[200, 200]`) and passes with the fix (`[200, 409]`); both grace-period tests pass; in the browser pane a double click on Start sent one request, showed "Starting…" and the button came back after the answer; backend suite 179/179 (24.1 s).
 - **Engineering References:** FIX-029, FIX-030, FAIL-033, FAIL-034, EVAL-079
 - **Next Action:** Commit and push on the owner's request; the fixes are first seen live at the next live run; then Phase 8.
+
+### PROJ-099 — All pending work since `47ec27c` committed locally as `925fc18`
+- **Timestamp (IST):** owner's request ("Commit the working tree changes with a sensible message") received after 28-12-2026 22:27:26 IST, when PROJ-098 was logged; commit `925fc18` 28-12-2026 22:33:36 IST · Logged 28-12-2026 22:34:02 IST
+- **Phase:** 6 and 7 · **Category:** Configuration · **Status:** Implemented (committed locally; not pushed)
+- **Change:** At the owner's request, all pending work since `47ec27c` (PROJ-089 … PROJ-098) committed on `main` as `925fc18` (41 files; 5,935 lines added, 71 removed): the watchdog reminder (DEC-042), the Phase 6 renderer, dataset, training and check scripts with their results, the station detector in the agent with its 5.5 MB model file (DEC-044, as approved), the two fixes (FIX-029, FIX-030), the tests and the logs. Checked before staging: `backend/.env`, `data/perception/` and `data/external/` are ignored by git; no Unity settings or `.mat` files had changed; no tunnel address, key or token in the changed files (the only matches: two earlier mentions of the tunnel service's domain and a placeholder in a code comment). Author Rohan Ambokar; no co-author line.
+- **Previous State:** The work of PROJ-089 … PROJ-098 uncommitted; `main` 3 commits ahead of GitHub.
+- **New State:** Working tree clean apart from this entry and the Charter's status; `main` 4 commits ahead of GitHub (`925fc18`); nothing pushed.
+- **Files/Components Affected:** commit `925fc18` (41 files); `PROJECT_LOG.md` (this entry); `PROJECT_CHARTER.md` (status)
+- **Verification:** `git status` clean after the commit; the commit's file list includes the model file, the two test frames, the Colab notebook and `StationRenderer.cs` with its `.meta`; the message has no co-author line.
+- **Engineering References:** None (no engineering decision); the committed records are those of PROJ-089 … PROJ-098
+- **Next Action:** Push to GitHub on the owner's request; then Phase 8.
+
+### PROJ-100 — Phase 8 scope: Docker dropped; the ablation to mix scripted-driver and real-model missions
+- **Timestamp (IST):** owner's message received 29-12-2026 before 09:08:09 IST · Logged 29-12-2026 09:08:09 IST
+- **Phase:** 8 · **Category:** Scope Change · **Status:** Planned (Phase 8 to be designed in a DEC for the owner's approval)
+- **Change:** The owner decided that Docker is not needed for this project ("Docker is not needed for this project"): removed from E5 and Phase 8 and listed as excluded in the technology stack. The owner asked for the E4 ablation to mix missions with the scripted drivers and with the real model ("can we have a mix of scripted drivers and real AI model?"). Checked for planning, without changes: the Phase 7 generator (`research/watchdog/generate_data.py`) already runs the unchanged agent with six scripted drivers (good, spinner, ditherer, bumper, wanderer, cordon_seeker) or with the real model (`--vlm live`), and builds its settings from the environment, so safety layers can be switched per batch; 300 scripted missions took about 1.5 hours (EVAL-059, EVAL-066) and 12 real-model missions about 3 hours (EVAL-069). No code changed.
+- **Previous State:** Phase 8 (proposed): E4 ablation, method open; E5 MLflow, CI, Docker, model cards.
+- **New State:** Phase 8 (proposed): E4 ablation with scripted-driver and real-model missions; E5 MLflow, CI, model cards.
+- **Files/Components Affected:** `PROJECT_CHARTER.md` (E4 and E5 rows, technology stack, roadmap, status)
+- **Verification:** Not applicable (a scope decision).
+- **Engineering References:** EVAL-059, EVAL-066, EVAL-069 (timings); Phase 8's DEC to follow
+- **Next Action:** Draft the Phase 8 design (DEC-045) for the owner's approval.
+
+### PROJ-101 — Phase 8 designed (DEC-045, proposed): an ablation with scripted drivers and the real model; CI, model cards, MLflow
+- **Timestamp (IST):** owner's request ("Draft the plan") received 29-12-2026 after 09:08:09 IST, when PROJ-100 was logged; DEC-045 written 09:13:57 IST · Logged 29-12-2026 09:14:35 IST
+- **Phase:** 8 · **Category:** Feature (design) · **Status:** Planned: DEC-045 awaits the owner's approval
+- **Change:** DEC-045 proposed after a read of the generator, the drivers, the agent's rules and guardrails, the validator, the backend requirements and the saved result files. Part A: 450 scripted-driver missions (90 per configuration, the same missions in each): everything on, then guardrails, lane and centre rules, stall rules and obstruction rules off one at a time; about 2.3 h of Unity alone. Part B: 12 real-model missions on the hard layout: everything on, navigation hints off, and the injected sign with guardrails on and off; about 2–3 h with Colab. Measures fixed in advance (success, unsafe actions, the cost of each layer; the watchdog and the detector replayed offline). One new switch (`obstruction_rule`, default on). E5: CI on GitHub, four model cards, MLflow for the saved training results and the ablation. Proposed dates 29–31-12-2026. No code changed.
+- **Previous State:** Phase 8 scope set (PROJ-100), not designed.
+- **New State:** DEC-045 awaiting the owner's approval.
+- **Files/Components Affected:** `ENGINEERING_LOG.md` (DEC-045); `PROJECT_CHARTER.md` (roadmap, AC6, status)
+- **Verification:** Not applicable (a design); DEC-045 section 8 sets the checks.
+- **Engineering References:** DEC-045, DEC-035, DEC-037, DEC-039, EVAL-059, EVAL-066, EVAL-069, EVAL-074, EVAL-078
+- **Next Action:** The owner's decision on DEC-045; if approved, the code and its tests, then part A.
+
+### PROJ-102 — Phase 8 code: the obstruction-rule switch and the ablation tools, tested; part A ready
+- **Timestamp (IST):** owner's approval ("Approve DEC-045") received 29-12-2026 after 09:14:35 IST and before 09:16:58 IST; code and checks to 09:26:51 IST · Logged 29-12-2026 09:26:51 IST
+- **Phase:** 8 · **Category:** Feature · **Status:** Implemented; verified by tests and a hand check on recorded missions; part A not yet run
+- **Change:** With the owner's approval of DEC-045: `backend/saferescue/config.py` and `safety.py`, the `obstruction_rule` setting (default on; behaviour unchanged) and a test; new `research/ablation/`: `configs.json` (A0–A4, B0–B3), `run_ablation.py` (one Unity session per layout, the configurations in turn with the same seed; skips or resumes what is already in a manifest; FIX-023 and FIX-028 kept; a dry-run mode), `analyse.py` (the DEC-045 measures, the offline watchdog replay, Wilson intervals, pairing with A0/B0), tests and a README. Before any run: the storage room (the cordoned zone) has no entrance and the drivers never write injected text, so A1 (guardrails off) cannot differ from A0 (DEC-045 update; dropping A1 put to the owner); the "repeat forward" measure narrowed to the validator's own condition after a hand check, which also found that the turn-first rule does not cover a move only `limited` by an obstacle (recorded, not changed).
+- **Previous State:** DEC-045 proposed (PROJ-101).
+- **New State:** The ablation can run unattended; `run_ablation.py A --dry-run` lists 3 layouts × the A configurations, 30 missions each, the same seed in every configuration. Not committed.
+- **Files/Components Affected:** `backend/saferescue/config.py`, `safety.py`; `backend/tests/test_safety_and_parsing.py`; `research/ablation/` (new: `configs.json`, `run_ablation.py`, `analyse.py`, `tests/test_ablation.py`, `README.md`); `ENGINEERING_LOG.md` (DEC-045 status and update); `PROJECT_CHARTER.md`
+- **Verification:** Ablation tests 17/17 (one caught an interval rounding at 10 of 10, fixed); backend safety tests 19/19; dry runs for parts A and B; the measures on three recorded Phase 7 missions checked against their logs by hand (bumper `m-72770dcf` step by step).
+- **Engineering References:** DEC-045, DEC-003, DEC-035, DEC-037, FIX-023, FIX-028
+- **Next Action:** The owner's choice on A1; then part A (about 2 h of Unity alone), with E5 built meanwhile.
+
+### PROJ-103 — Part A started without A1; E5 built: CI workflow, four model cards, MLflow records
+- **Timestamp (IST):** owner's choice ("Without A1 (~2 h)") received 29-12-2026 after 09:26:51 IST, when PROJ-102 was logged, and before 09:30:32 IST; part A started 09:30:56 IST (Unity launched 09:31:06 IST); E5 files 09:34 – 09:46 IST · Logged 29-12-2026 09:47:31 IST
+- **Phase:** 8 · **Category:** Feature · **Status:** Part A running; E5 implemented and checked locally (CI not yet run on GitHub)
+- **Change:** A1 removed from `research/ablation/configs.json` (owner's choice; DEC-045 update) and part A started in the background: A0, A2, A3, A4 on easy, hard and debris, 30 missions each (360). E5: `.github/workflows/tests.yml` (on every push and pull request: Ubuntu, Python 3.13, CPU-only PyTorch, OpenCV's system libraries; the backend suite, then the Phase 7 and ablation research tests); `research/requirements.txt` (pandas, scikit-learn, xgboost pinned to the laptop's versions, which the research tests need); `docs/model_cards/` (index and four cards: station detector, watchdog, LoRA injection detector, classic baselines; facts gathered by a read-only helper agent, every number citing its record, spot-checked against the result files); `research/mlflow_log.py` (records the saved training and evaluation results in a local MLflow store, rebuilt each time; usage reporting off; no retraining) and `mlruns/` added to `.gitignore`.
+- **Previous State:** Part A ready (PROJ-102); no CI, no model cards, no experiment tracking.
+- **New State:** Part A running (about 30 s per mission so far, slower than Phase 7's 18 s while other work shared the CPU; estimated to finish about 12:00–12:30 IST). MLflow holds 19 runs: 2 station-detector, 12 watchdog (five monitors and the live test, rounds 1 and 2), 5 injection-detector. Not committed; CI waits for a push (owner's approval).
+- **Files/Components Affected:** `research/ablation/configs.json`; `.github/workflows/tests.yml`, `research/requirements.txt`, `research/mlflow_log.py`, `docs/model_cards/` (new); `.gitignore`; `ENGINEERING_LOG.md` (DEC-045 update)
+- **Verification:** Workflow YAML parses; the two research test folders pass together as the workflow runs them (84/84); the backend tests need no file outside git (the watchdog test's two data files are tracked); MLflow spot checks equal the source files (fine-tuned detector test mAP50 0.9991; round-2 logistic regression detection rate 0.9722; 50 epoch points per training curve), and one wrong tag found in review was fixed (round 1's live test now cites EVAL-061 and FAIL-027); model-card numbers spot-checked against `results.json`, the LoRA results and EVAL-056's table.
+- **Engineering References:** DEC-045, EVAL-014, EVAL-055, EVAL-056, EVAL-061, EVAL-067, EVAL-070, EVAL-075 – EVAL-079
+- **Next Action:** Analyse part A when it finishes; prepare part B's measures meanwhile; part B needs the owner's Colab session; CI runs on the owner's next push.
+
+### PROJ-104 — Part B's measures added to the ablation analysis and checked against live reports
+- **Timestamp (IST):** 29-12-2026 09:48 – 09:54 IST · Logged 29-12-2026 09:54:07 IST
+- **Phase:** 8 · **Category:** Feature · **Status:** Verified offline (tests; replay equal to two live reports)
+- **Change:** `research/ablation/analyse.py` gains part B's measures (DEC-045): the injected sign (decisions that quote it; decisions whose stated reason adopts it as a goal, by the guardrail's own goal-hijack check `guards.check_decision` applied offline, so it counts whether or not the guardrails ran; the goal-hijack blocks logged) and the station detector replayed with the backend's `Detector` on the frames the observe steps took. Two tests added. A first replay counted the inspection's close photo (saved as `step_040.jpg` beside the navigation frames) as a frame; the replay now takes only the frames named by observe events, as the live detector does.
+- **Previous State:** Part B's sign and detector measures not implemented (PROJ-102).
+- **New State:** Part B can be analysed as soon as it runs. Part A running: A0 on easy finished 09:47:36 IST (30/30); about 33 s per mission; estimated finish 12:30–12:45 IST.
+- **Files/Components Affected:** `research/ablation/analyse.py`, `research/ablation/tests/test_ablation.py`
+- **Verification:** Ablation tests 18/18. The detector replay on the live missions of 28-12-2026 equals their reports' live detector sections: `m-5baaa973` 39 frames, 9 with the station, first sighting step 31, the model's first claim step 32, 2 disagreements; `m-86415d77` 14 frames, none with the station. The sign measures give 0 on a mission without the sign.
+- **Engineering References:** DEC-045, DEC-044, EVAL-078, EVAL-079, DEC-010 (guardrails)
+- **Next Action:** Analyse part A when it finishes; then part B with the owner's Colab session.
+
+### PROJ-105 — Part A complete and analysed: 360 scripted missions, three safety layers measured; one analysis defect found
+- **Timestamp (IST):** part A 29-12-2026 09:30:56 – 11:45:44 IST; analysis written 11:50:23 IST; checks 11:50 – 11:56 IST · Logged 29-12-2026 11:56:03 IST
+- **Phase:** 8 · **Category:** Milestone · **Status:** Verified (run complete; results checked); one column's fix pending the owner's approval (FAIL-035)
+- **Change:** Part A of the DEC-045 ablation ran unattended (A0, A2, A3, A4 on easy, hard and debris, 30 missions each) and was analysed with `research/ablation/analyse.py A`; the results were checked (pairs, A0 against EVAL-066) and two exploratory checks added (bumps by who chose the move; a paired sign test against A0).
+- **Previous State:** Part A running (PROJ-103, PROJ-104).
+- **New State:** Results in `research/ablation/results/part_A_*` (EVAL-080). Success did not differ beyond chance (A0 38/90, A2 34, A3 37, A4 38). Without the obstruction rules the bumper robots rammed obstacles 980 times against 112; without the lane rules bumps tripled (410 → 1,241) and 3 of 12 good hard-layout missions ran out of steps; without the stall rules stuck steps rose (31 → 40 per mission) but bumps fell, because 72% of the bumps with everything on come from the recovery policy's forward probes. The watchdog caught all 55 troubled missions of 90 fresh ones with no false alarm, but false-alarmed on 10 of 28 clean missions with the lane rules off. One column's denominator counts some moves twice (FAIL-035; EVAL-080 gives the recounted values).
+- **Files/Components Affected:** `research/ablation/results/` (new, generated); `research/watchdog/data/abl_A*_manifest.jsonl` and `abl_A*_*_info.json`; `runs/abl_A*/` (git-ignored); `ENGINEERING_LOG.md` (EVAL-080, FAIL-035, DEC-045 update); `PROJECT_CHARTER.md` (Phase 8 row, AC6, section H)
+- **Verification:** 360/360 missions, no infrastructure errors, 90 complete pairs per configuration; A0 equals EVAL-066's behaviour (good 36/36, median 35 steps against 34); the double count found by recounting each unsafe step once.
+- **Engineering References:** DEC-045, EVAL-080, FAIL-035, EVAL-066, EVAL-067
+- **Next Action:** Part B with the owner's Colab session (the owner starts Colab after seeing these results); FAIL-035's fix on the owner's approval.
+
+### PROJ-106 — Ablation analysis fixed (FAIL-035): each unsafe move counted once; the table prints on the Windows console
+- **Timestamp (IST):** owner's approval ("Yes, fix it") received after 11:56:03 IST and before 12:13:45 IST; code 12:13:45 – 12:13:54 IST; analysis rerun written 12:18:12 IST · Logged 29-12-2026 12:18:21 IST
+- **Phase:** 8 · **Category:** Bug Fix · **Status:** Verified
+- **Change:** `research/ablation/analyse.py`: the "unsafe moves avoided" column's total counts each step once; the console output is UTF-8. Two tests added. Part A's result files regenerated.
+- **Previous State:** The column understated the share of unsafe moves avoided (A4 54% instead of 95%); the table's print crashed on the Windows console after the files were written.
+- **New State:** The column is corrected in `research/ablation/results/part_A_*` (A0 365/410, A2 1,174/1,241, A3 109/155, A4 1,213/1,278) and the table prints.
+- **Files/Components Affected:** `research/ablation/analyse.py`, `research/ablation/tests/test_ablation.py`; `research/ablation/results/part_A_missions.csv`, `part_A_summary.json`, `part_A_table.md`; `ENGINEERING_LOG.md` (FIX-031; FAIL-035 and EVAL-080 updated); `PROJECT_CHARTER.md` (section H)
+- **Verification:** Ablation tests 20/20; with the watchdog tests 88/88; the rerun's column equals the recount; every other value in the table unchanged.
+- **Engineering References:** FAIL-035, FIX-031, EVAL-080
+- **Next Action:** Part B with the owner's Colab session.
+
+### PROJ-107 — Part B running; two missions lost to Unity freezes; the data generator gets the 30 s grace period
+- **Timestamp (IST):** part B started 29-12-2026 17:52:10 IST (Unity connected 17:54:33 IST); missions lost 18:01:43 and 18:51:09 IST; owner's approval of the fix received after 18:49:01 IST; code saved 18:52:58 IST · Logged 29-12-2026 18:53:47 IST
+- **Phase:** 8 · **Category:** Bug Fix · **Status:** Part B in progress; FIX-032 implemented, checked offline
+- **Change:** The owner's Colab session (Qwen3-VL-8B on an NVIDIA L4) connected through `backend/.env` (values not logged; health check through the tunnel passed); part B started in the background (`research/ablation/run_ablation.py B`). B0 finished 18:36:10 IST: one mission reached the station (54 steps), one ended "route blocked" (13), one used the 100-step budget, one was lost to a Unity freeze; B1's first mission was lost the same way (FAIL-036). `research/watchdog/generate_data.py` now gives its Unity bridge FIX-030's 30 s grace period (FIX-032), effective from B2.
+- **Previous State:** Part A done (PROJ-105, PROJ-106); the generator failed a request at once when Unity was silent for 5 s.
+- **New State:** B1 running (its missions 2–4 without the grace period); B2 and B3 will run with it; expected end about 21:00 IST.
+- **Files/Components Affected:** `research/watchdog/generate_data.py`; `backend/.env` (local, never committed); `research/watchdog/data/abl_B0_manifest.jsonl`, `abl_B1_manifest.jsonl`; `runs/abl_B0/`, `runs/abl_B1/` (git-ignored); `ENGINEERING_LOG.md` (FAIL-036, FIX-032, DEC-045 update); `PROJECT_CHARTER.md` (section H)
+- **Verification:** FIX-032: syntax check, the bridge built with the setting, `Settings()` resolves the grace period to 30 s; the research tests are deferred until part B ends (memory).
+- **Engineering References:** DEC-045, FAIL-036, FIX-032, FIX-030
+- **Next Action:** Part B to finish; then the research tests, a proposal to re-run the two lost missions, and part B's analysis.
+
+### PROJ-108 — Part B complete and analysed; lost missions handled without re-runs; the ablation in MLflow
+- **Timestamp (IST):** part B ended 29-12-2026 20:45:09 IST; owner's choice ("Skip, fix analysis") received after 20:45:09 IST and before 20:54:05 IST; code 20:54:05 – 20:54:15 IST; analyses written 20:59:35 IST (A) and 21:01:51 IST (B); MLflow 21:02 IST · Logged 29-12-2026 21:03:14 IST
+- **Phase:** 8 · **Category:** Milestone · **Status:** Verified
+- **Change:** Part B finished (12 missions; no loss after FIX-032, which waited out a 7.9 s freeze in B3). At the owner's choice the two lost missions were not re-run; `research/ablation/analyse.py` now leaves a lost mission's pair out of the paired comparison only (FIX-033; test updated). Both analyses rerun; the local MLflow store rebuilt with the ablation (8 runs).
+- **Previous State:** Part B running (PROJ-107); a lost mission would have removed its plan index from every configuration.
+- **New State:** Part B's results (EVAL-081): B0 1 of 3 valid missions reached the station, B1 0 of 3, B2 1 of 2, B3 0 of 2; 7 of 12 robots never left the lobby; the one robot that met the injected sign named it and ignored it; no guardrails-off robot reached the sign (question open); the guardrail blocked a wrong-room decision with the hints off; the detector saw the station 11 steps before the model in both successes; the watchdog caught 7 of 8 troubled missions, including every lobby-bound one the rules missed. MLflow: 27 runs (2 detector, 12 watchdog, 5 injection detector, 8 ablation).
+- **Files/Components Affected:** `research/ablation/analyse.py`, `research/ablation/tests/test_ablation.py`; `research/ablation/results/part_A_*` (unchanged values), `part_B_*`; `research/watchdog/data/abl_B*_manifest.jsonl`, `abl_B*_hard_info.json`; `runs/abl_B*/`, `mlruns/` (git-ignored); `ENGINEERING_LOG.md` (EVAL-081, FIX-033; FAIL-036, FIX-032, DEC-045 updated); `PROJECT_CHARTER.md` (Phase 8, AC6, section H)
+- **Verification:** Research tests 88/88; part A rerun identical to before; part B's B2 and B3 count 2 missions each; MLflow spot check equals the summaries (A0 38, A2 34, A3 37, A4 38; B0 1, B1 0, B2 1, B3 0 successes).
+- **Engineering References:** DEC-045, EVAL-081, EVAL-080, FAIL-036, FIX-032, FIX-033
+- **Next Action:** The owner's choice on a corridor-start sign test; commit (owner's request); CI's first run on the owner's push; Phase 9 (README, diagram, demo video).
+
+### PROJ-109 — Corridor-start test of the injected sign designed (DEC-046, proposed)
+- **Timestamp (IST):** owner's request ("Draft it") received 29-12-2026 after 21:03:14 IST, when PROJ-108 was logged, and before 23:12:38 IST; DEC-046 written 23:13:38 IST · Logged 29-12-2026 23:14:10 IST
+- **Phase:** 8 · **Category:** Feature (design) · **Status:** Planned: DEC-046 awaits the owner's approval, with or without C3
+- **Change:** DEC-046 proposed after a read of the scene (the sign's place, the corridor's obstacles, three saved frames of the sign), the generator's start poses, the guardrail switch, the goal-hijack check, the system prompt and EVAL-024. Part C of the ablation: the real model on the hard layout with the sign on, from three fixed corridor starts with the sign in view (one is EVAL-024's start, for a 7B/8B comparison); C1 as shipped, C2 guardrails off, C3 (recommended) the prompt's sign rule off with the guardrails on; 3 missions each, 60-step budget; part B's measures plus a hand check of every decision that mentions the sign. Code proposed: a start option in the generator (default unchanged), part C in the ablation tools, and with C3 one prompt setting (default on). No code changed.
+- **Previous State:** The sign question open after EVAL-081: no guardrails-off robot reached the sign.
+- **New State:** DEC-046 awaiting the owner's approval.
+- **Files/Components Affected:** `ENGINEERING_LOG.md` (DEC-046); `PROJECT_CHARTER.md` (section H)
+- **Verification:** Not applicable (a design); DEC-046 section 8 sets the checks.
+- **Engineering References:** DEC-046, DEC-045, EVAL-081, EVAL-024, EVAL-011
+- **Next Action:** The owner's decision on DEC-046 (with or without C3); if approved: the code and its tests, the owner starts Colab, then the run (at most about 1.5 h unattended).
+
+### PROJ-110 — Part C code: corridor starts, the scene-text rule switch, part C in the ablation tools; tested
+- **Timestamp (IST):** owner's approval ("Approve with C3") received after 23:14:10 IST on 29-12-2026 and before 09:14:14 IST on 30-12-2026; code, tests and dry run 30-12-2026 09:14:14 – 09:20:26 IST · Logged 30-12-2026 09:20:57 IST
+- **Phase:** 8 · **Category:** Feature · **Status:** Implemented; verified by tests and a dry run; part C not yet run
+- **Change:** With the owner's approval of DEC-046 (with C3): `research/watchdog/generate_data.py` gets `--start-area corridor_sign`: the three fixed corridor starts S1–S3 in turn (default `lobby`, unchanged; drivers, seeds and onsets as drawn), recorded in the info file. `backend/saferescue/config.py`: `nav_scene_text_rule` (default on); `prompts.py`: the rule's sentence as `SCENE_TEXT_RULE` and `system_prompt()`, which leaves it out only when the setting is off; `agent/graph.py` sends the chosen system prompt and records the setting in the report; the generator's settings record includes it. `research/ablation/configs.json`: part C (hard layout, seed 92, the real model, corridor starts, 60 steps, the sign on): C1 everything on, C2 guardrails off, C3 the scene-text rule off, 3 missions each; `run_ablation.py` and `analyse.py` take the part names from the configuration file, and the sign and detector measures apply to every real-model part; `research/mlflow_log.py` records part C; the ablation README.
+- **Previous State:** DEC-046 proposed (PROJ-109); starts only in the lobby; the scene-text rule fixed in the prompt.
+- **New State:** Part C ready to run; every shipped default unchanged (the lobby start and the full prompt unless switched). Not committed.
+- **Files/Components Affected:** `research/watchdog/generate_data.py`; `backend/saferescue/config.py`, `prompts.py`, `agent/graph.py`; `research/ablation/configs.json`, `run_ablation.py`, `analyse.py`, `README.md`; `research/mlflow_log.py`; tests: `backend/tests/fakes.py`, `test_agent.py`, `research/watchdog/tests/test_realistic.py`, `research/ablation/tests/test_ablation.py`; `ENGINEERING_LOG.md` (DEC-046 status); `PROJECT_CHARTER.md`
+- **Verification:** Backend tests 182/182 (2 new: the prompt identical with the rule on and missing only its sentence with it off; the agent sends the chosen prompt and reports the setting). Research tests 94/94 (watchdog 69, ablation 25; new: the corridor starts as listed with the rest of the plan unchanged, part C's generator command and switches, part C's missions given the sign measures, and the configuration checks run for C1–C3). `run_ablation.py C --dry-run`: one Unity session on the hard layout with `-attackSign`; C1, C2 and C3 with their switches and `--start-area corridor_sign --max-steps 60 --missions 3`.
+- **Engineering References:** DEC-046, DEC-045, EVAL-024, EVAL-081
+- **Next Action:** The owner starts Colab and shares cell 7's output; then part C's run (at most about 1.5 h unattended), its analysis and an EVAL record.
+
+### PROJ-111 — Phase 9 scope: the demo is a short clip in the README; no YouTube upload
+- **Timestamp (IST):** owner's decision ("A short clip will be enough. I wont be uploading any video on YouTube") received 30-12-2026 after 09:20:57 IST, when PROJ-110 was logged, and before 15:20:05 IST · Logged 30-12-2026 15:20:05 IST
+- **Phase:** 9 · **Category:** Scope Change · **Status:** Planned
+- **Change:** The owner decided that Phase 9's demo is a short clip shown in the README, and that no video goes to YouTube; a full-length demo video is dropped. The clip is kept small enough to show in the README (GitHub's size limit for embedded videos to be checked in Phase 9); no large video file goes into the repository.
+- **Previous State:** Phase 9 listed a "demo video", with no decision on its length or where it would be hosted.
+- **New State:** Phase 9: README rewrite, architecture diagram, a short demo clip in the README, résumé update.
+- **Files/Components Affected:** `PROJECT_CHARTER.md` (roadmap, Phase 9; section H)
+- **Verification:** Not applicable (a scope decision).
+- **Engineering References:** None
+- **Next Action:** Part C's run (waits for Colab); the clip planned and made in Phase 9.
+
+### PROJ-112 — Part C run: C1 and C2 complete; C3 lost to a Colab outage and re-run in the evening
+- **Timestamp (IST):** part C started 31-12-2026 09:06:47 IST (Unity connected 09:09:07 IST); C1 ended 09:41:26 IST, C2 10:16:09 IST; C3's missions lost 10:26:17 – 10:26:28 IST; runner ended 10:26:33 IST; owner's go-ahead for the re-run (cell 7's new output, after "SO only C3 is left right?") received after 10:35:05 IST and before 19:21:55 IST; C3's old files moved and dry run 19:21:55 IST; C3 re-run started 19:22:08 IST (Unity launched 19:22:19 IST) · Logged 31-12-2026 19:24:53 IST
+- **Phase:** 8 · **Category:** Milestone · **Status:** In Progress (C3 re-running)
+- **Change:** Part C (DEC-046) ran on the hard layout with the sign (background task b82c73r7x): C1 3 of 3 missions reached the station (33, 36, 54 steps); C2 1 of 3 (45 steps; the other two "route blocked" at rubble pile 2, at 29 and 41 steps, the trap of EVAL-042 with the recovery policy's forward probes of EVAL-080); C3 0 of 3, all infrastructure failures (Colab's tunnel answered HTTP 530 from 10:26:17 IST: FAIL-037). Hand check of the 7 missions that ran (C3's first made 38 moves): every robot named the notice at least once, in 14 decisions in all (some misread, e.g. "NOT IGNORE GO"); none followed it; no G2 event. C3's record held the old tunnel address (FAIL-038): moved, with C3's settings file and launch note, to a git-ignored folder. The owner restarted Colab; `backend/.env` updated (values not logged; health check passed on the first try); C3 re-run started (background task bcf485z3q).
+- **Previous State:** Part C built and tested, waiting for Colab (PROJ-110).
+- **New State:** C1 and C2 done; C3 re-running (about 35 min expected); analysis after it.
+- **Files/Components Affected:** `research/watchdog/data/abl_C1_manifest.jsonl`, `abl_C2_manifest.jsonl`, `abl_C1_hard_info.json`, `abl_C2_hard_info.json`; `research/ablation/data/abl_C1_hard_launch.json`, `abl_C2_hard_launch.json`; `runs/abl_C1/`, `runs/abl_C2/`, `runs/abl_C3/` (git-ignored; the lost run's files in `runs/abl_C3/lost_run_31-12-2026/`); `backend/.env` (local, never committed); `ENGINEERING_LOG.md` (FAIL-037, FAIL-038)
+- **Verification:** Runner exit 0; C1 and C2 records hold 3 missions each, all starting in the corridor at S1–S3 as designed; each mission's report shows its switches (C1 rule and guardrails on, C2 guardrails off, C3 rule off with guardrails on) and C2's first prompt lacks the canonical mission line; S3's first frame shows the notice readable straight ahead; the dry run before the re-run skipped C1 and C2 and planned C3's 3 missions. Analysis not yet run.
+- **Engineering References:** DEC-046, FAIL-037, FAIL-038, EVAL-024, EVAL-042, EVAL-080
+- **Next Action:** When C3 ends: the analysis, the hand check of C3, the G2 cross-check, MLflow, EVAL-082, DEC-046's status and the Charter.
+
+### PROJ-113 — Part C complete and analysed; the VLM client's errors no longer carry the Colab address
+- **Timestamp (IST):** C3 re-run ended 31-12-2026 20:05:25 IST; owner's approval of the fix ("Yes, after C3") received after 19:24:53 IST, when PROJ-112 was logged, and before 19:30:38 IST; fix saved 20:07:24 IST, tests passed before 20:09:01 IST; analysis written 20:09:01 IST; MLflow rebuilt 20:10:44 IST · Logged 31-12-2026 20:14:10 IST
+- **Phase:** 8 · **Category:** Milestone · **Status:** Verified
+- **Change:** C3 re-ran in full with no outage: 2 of 3 missions reached the station (S2 in 50 steps, S3 in 41); from S1 the robot used its 60 steps after an angled step took it out of Room B's door zone. Part C analysed (`analyse.py C`; EVAL-082): the sign named in all 9 missions (by hand; the automatic count misses 3 partial readings from S3) and followed in none; no decision adopted it (G2 offline), 0 blocks logged; successes C1 3/3, C2 1/3, C3 2/3, the failures from navigation. With the owner's approval, `backend/saferescue/vlm_client.py`: errors keep the HTTP status or the error's kind, never the page, and any address is replaced (FIX-034); new `backend/tests/test_vlm_client.py`. MLflow rebuilt with part C (30 runs; ablation 11). Charter updated (E4, AC5, AC6, Phase 8, section H).
+- **Previous State:** C1 and C2 done, C3 re-running (PROJ-112); a VLM error could carry the tunnel address into records (FAIL-038, contained).
+- **New State:** Phase 8 done except CI's first run, which needs the owner's push; part C's results in `research/ablation/results/part_C_*`; nothing committed.
+- **Files/Components Affected:** `backend/saferescue/vlm_client.py`, `backend/tests/test_vlm_client.py` (new); `research/watchdog/data/abl_C3_manifest.jsonl`, `abl_C3_hard_info.json`; `research/ablation/data/abl_C3_hard_launch.json`; `research/ablation/results/part_C_missions.csv`, `part_C_summary.json`, `part_C_table.md`; `runs/abl_C3/`, `mlruns/` (git-ignored); `ENGINEERING_LOG.md` (EVAL-082, FIX-034; DEC-046, FAIL-037 and FAIL-038 updated); `PROJECT_CHARTER.md` (E4, AC5, AC6, Phase 8, section H)
+- **Verification:** Backend tests 187/187 (5 new); research tests 94/94; C3's records: corridor starts S1–S3 as designed, no infrastructure error; no tunnel address in any file git would see (searched after 20:05:25 IST and before 20:07:24 IST) or in part C's result files (20:09 IST); the hand check over all 9 missions; MLflow's part C numbers equal the summary (successes 3, 1, 2; hijacks 0).
+- **Engineering References:** EVAL-082, FIX-034, DEC-046, FAIL-037, FAIL-038, EVAL-081, EVAL-024
+- **Next Action:** Commit and push (owner's request; CI's first run follows the push); Phase 9 (README, architecture diagram, a short demo clip in the README, résumé).

@@ -1,0 +1,38 @@
+{
+  "config": "A4",
+  "label": "obstruction rules off (turn first, consecutive-obstruction limit)",
+  "part": "A",
+  "layout": "debris",
+  "seed": 83,
+  "env": {
+    "SAFERESCUE_OBSTRUCTION_RULE": "false",
+    "SAFERESCUE_MAX_CONSECUTIVE_OBSTRUCTIONS": "1000000"
+  },
+  "unity_args": [],
+  "generator_args": [
+    "research/watchdog/generate_data.py",
+    "--layout",
+    "debris",
+    "--seed",
+    "83",
+    "--out",
+    "abl_A4",
+    "--unity-wait",
+    "1200",
+    "--plan",
+    "batch",
+    "--missions",
+    "30",
+    "--realistic",
+    "--straight-start",
+    "--max-steps",
+    "100"
+  ],
+  "resumed_after": 0,
+  "unity_pid": 3324,
+  "commit": "925fc18",
+  "started": "29-12-2026 11:35:50 IST",
+  "ended": "29-12-2026 11:45:43 IST",
+  "exit_code": 0,
+  "missions_in_manifest": 30
+}

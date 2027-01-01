@@ -41,9 +41,11 @@ def validate_decision(decision: VLMDecision, ctx: SafetyContext, s: Settings) ->
                     f"< {s.min_forward_confidence:.2f}; turn to gather more evidence instead"
                 ),
             )
-        # Policy: do not drive straight into something Unity just reported as blocking.
+        # Policy: do not drive straight into something Unity just reported as blocking (the setting exists only for the
+        # DEC-045 ablation).
         if (
-            ctx.last_action == Action.MOVE_FORWARD
+            s.obstruction_rule
+            and ctx.last_action == Action.MOVE_FORWARD
             and ctx.last_result is not None
             and ctx.last_result.status == "obstructed"
         ):

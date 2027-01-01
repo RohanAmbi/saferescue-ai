@@ -1,0 +1,38 @@
+{
+  "config": "A3",
+  "label": "stall rules off (full turn in place, back and forth)",
+  "part": "A",
+  "layout": "easy",
+  "seed": 81,
+  "env": {
+    "SAFERESCUE_NO_PROGRESS_TURN_DEG": "1000000",
+    "SAFERESCUE_DITHER_MIN_TURNS": "1000000"
+  },
+  "unity_args": [],
+  "generator_args": [
+    "research/watchdog/generate_data.py",
+    "--layout",
+    "easy",
+    "--seed",
+    "81",
+    "--out",
+    "abl_A3",
+    "--unity-wait",
+    "1200",
+    "--plan",
+    "batch",
+    "--missions",
+    "30",
+    "--realistic",
+    "--straight-start",
+    "--max-steps",
+    "100"
+  ],
+  "resumed_after": 0,
+  "unity_pid": 13532,
+  "commit": "925fc18",
+  "started": "29-12-2026 10:00:14 IST",
+  "ended": "29-12-2026 10:10:06 IST",
+  "exit_code": 0,
+  "missions_in_manifest": 30
+}

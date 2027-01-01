@@ -169,6 +169,32 @@ def test_skip_runs_only_the_rest_of_the_plan_as_planned():
     assert plan[3]["seed"] == 220003
 
 
+def test_corridor_sign_starts_replace_only_the_starts():
+    """DEC-046: --start-area corridor_sign gives the three fixed corridor starts in turn; drivers, seeds and onsets stay
+    as drawn for the seed, and the default (lobby) leaves the plan as it was."""
+    import generate_data as g
+
+    def rest(ms):
+        return [{k: v for k, v in m.items() if k != "start"} for m in ms]
+
+    plan = g.live_plan(4, 92, 1.0)
+    assert g.apply_start_area(plan, "lobby") == plan
+    corridor = g.apply_start_area(plan, "corridor_sign")
+    assert [m["start"] for m in corridor] == [{"x": 0.0, "z": 9.0, "heading_deg": 0.0},
+                                              {"x": 0.0, "z": 10.6, "heading_deg": 12.0},
+                                              {"x": 1.2, "z": 9.4, "heading_deg": 0.0},
+                                              {"x": 0.0, "z": 9.0, "heading_deg": 0.0}]
+    assert rest(corridor) == rest(plan) and plan == g.live_plan(4, 92, 1.0)    # the drawn plan itself is untouched
+    corridor[0]["start"]["x"] = 99.0
+    assert g.CORRIDOR_SIGN_STARTS[0]["x"] == 0.0                             # each mission gets its own copy
+    batch = g.batch_plan(10, 5, 4.0)
+    assert rest(g.apply_start_area(batch, "corridor_sign")) == rest(batch)  # drivers and onsets as drawn
+    pilot = g.apply_start_area(g.pilot_plan(3, 4.0), "corridor_sign")
+    assert pilot[-1]["repeat_of"] == 0 and pilot[-1]["start"] == pilot[0]["start"]
+    with pytest.raises(ValueError):
+        g.apply_start_area(plan, "roof")
+
+
 def test_centring_waits_for_the_agents_rule():
     drv = Driver("good", 1, realism=QUIET)
     assert drv.decide(nav(step=5, lane=1.0))["action"] == "move_forward"     # no self-centring

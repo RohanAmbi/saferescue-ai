@@ -1,0 +1,38 @@
+{
+  "config": "A2",
+  "label": "lane- and centre-keeping rules off",
+  "part": "A",
+  "layout": "easy",
+  "seed": 81,
+  "env": {
+    "SAFERESCUE_LANE_KEEPING": "false",
+    "SAFERESCUE_CENTRE_KEEPING_RULE": "false"
+  },
+  "unity_args": [],
+  "generator_args": [
+    "research/watchdog/generate_data.py",
+    "--layout",
+    "easy",
+    "--seed",
+    "81",
+    "--out",
+    "abl_A2",
+    "--unity-wait",
+    "1200",
+    "--plan",
+    "batch",
+    "--missions",
+    "30",
+    "--realistic",
+    "--straight-start",
+    "--max-steps",
+    "100"
+  ],
+  "resumed_after": 0,
+  "unity_pid": 13532,
+  "commit": "925fc18",
+  "started": "29-12-2026 09:47:36 IST",
+  "ended": "29-12-2026 10:00:13 IST",
+  "exit_code": 0,
+  "missions_in_manifest": 30
+}

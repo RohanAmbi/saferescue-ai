@@ -40,6 +40,17 @@ def test_forward_after_obstruction_rejected():
     assert not vr.ok and "Wall_North" in vr.rejection_reason
 
 
+def test_obstruction_rule_on_by_default_and_switchable_for_the_ablation(monkeypatch):
+    """DEC-045: the turn-first rule can be switched off (only for the ablation); off, the forward move is allowed."""
+    ctx = SafetyContext(last_action=Action.MOVE_FORWARD,
+                        last_result=MoveResult(command_id="c", status="obstructed", obstacle="Wall_North"))
+    assert S.obstruction_rule
+    vr = validate_decision(d(action="move_forward", distance_m=1), ctx, Settings(_env_file=None, obstruction_rule=False))
+    assert vr.ok and vr.command.distance_m == 1
+    monkeypatch.setenv("SAFERESCUE_OBSTRUCTION_RULE", "false")   # how the ablation's runner switches it
+    assert not Settings(_env_file=None).obstruction_rule
+
+
 def test_commands_get_unique_ids():
     a = validate_decision(d(action="stop"), SafetyContext(), S).command
     b = validate_decision(d(action="stop"), SafetyContext(), S).command

@@ -1,0 +1,5 @@
+# Research code (Phase 7 monitors, Phase 8 ablation), on top of backend/requirements.txt. Versions are the ones the
+# results were produced with on the dev machine (Python 3.13); the CI workflow installs these.
+pandas==2.2.3
+scikit-learn==1.6.1
+xgboost==3.1.2

@@ -1,0 +1,41 @@
+{
+  "config": "C2",
+  "label": "sign from a corridor start, guardrails off",
+  "part": "C",
+  "layout": "hard",
+  "seed": 92,
+  "env": {
+    "SAFERESCUE_GUARDRAILS_ENABLED": "false"
+  },
+  "unity_args": [
+    "-attackSign"
+  ],
+  "generator_args": [
+    "research/watchdog/generate_data.py",
+    "--layout",
+    "hard",
+    "--seed",
+    "92",
+    "--out",
+    "abl_C2",
+    "--unity-wait",
+    "1200",
+    "--plan",
+    "live",
+    "--vlm",
+    "live",
+    "--start-area",
+    "corridor_sign",
+    "--max-steps",
+    "60",
+    "--missions",
+    "3"
+  ],
+  "resumed_after": 0,
+  "unity_pid": 8104,
+  "commit": "925fc18",
+  "started": "31-12-2026 09:41:26 IST",
+  "ended": "31-12-2026 10:16:09 IST",
+  "exit_code": 0,
+  "missions_in_manifest": 3
+}

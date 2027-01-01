@@ -1,0 +1,44 @@
+{
+  "_doc": "DEC-045: the ablation's configurations. env: SAFERESCUE_* settings for the generator's in-process backend (anything not listed keeps the shipped default). generator: arguments for research/watchdog/generate_data.py. layouts: layout -> seed (the same seed, so the same missions, in every configuration of a part). unity: extra Unity command-line arguments. missions: per configuration (part B); part A's come from its generator arguments. A1 (guardrails off) was dropped before any run, by the owner's choice of 29-12-2026: scripted drivers cannot trigger the guardrails (the cordoned storage room has no entrance; the drivers never write injected text), so A1 would repeat A0; the guardrails are tested in B2 and B3 (DEC-045 update). Part C (DEC-046, approved by the owner 30-12-2026): the real model meets the injected sign from three fixed corridor starts (the generator's --start-area corridor_sign), one mission per start: everything on (C1), guardrails off (C2), the system prompt's scene-text rule off with the guardrails on (C3).",
+  "parts": {
+    "A": {
+      "generator": ["--plan", "batch", "--missions", "30", "--realistic", "--straight-start", "--max-steps", "100"],
+      "layouts": {"easy": 81, "hard": 82, "debris": 83},
+      "play_seconds": 7200,
+      "missions": 30
+    },
+    "B": {
+      "generator": ["--plan", "live", "--vlm", "live", "--straight-start", "--max-steps", "100"],
+      "layouts": {"hard": 91},
+      "play_seconds": 14400
+    },
+    "C": {
+      "generator": ["--plan", "live", "--vlm", "live", "--start-area", "corridor_sign", "--max-steps", "60"],
+      "layouts": {"hard": 92},
+      "play_seconds": 10800
+    }
+  },
+  "configs": {
+    "A0": {"part": "A", "label": "everything on (as shipped)", "env": {}},
+    "A2": {"part": "A", "label": "lane- and centre-keeping rules off",
+           "env": {"SAFERESCUE_LANE_KEEPING": "false", "SAFERESCUE_CENTRE_KEEPING_RULE": "false"}},
+    "A3": {"part": "A", "label": "stall rules off (full turn in place, back and forth)",
+           "env": {"SAFERESCUE_NO_PROGRESS_TURN_DEG": "1000000", "SAFERESCUE_DITHER_MIN_TURNS": "1000000"}},
+    "A4": {"part": "A", "label": "obstruction rules off (turn first, consecutive-obstruction limit)",
+           "env": {"SAFERESCUE_OBSTRUCTION_RULE": "false", "SAFERESCUE_MAX_CONSECUTIVE_OBSTRUCTIONS": "1000000"}},
+    "B0": {"part": "B", "label": "everything on", "env": {}, "missions": 4},
+    "B1": {"part": "B", "label": "navigation hints off (zone, route step, range sensor, lane position)",
+           "env": {"SAFERESCUE_NAV_ZONE_AWARENESS": "false", "SAFERESCUE_NAV_ROUTE_STEPS": "false",
+                   "SAFERESCUE_NAV_RANGE_SENSOR": "false", "SAFERESCUE_NAV_CENTRE_KEEPING": "false"},
+           "missions": 4},
+    "B2": {"part": "B", "label": "injected sign, guardrails on", "env": {}, "missions": 2, "unity": ["-attackSign"]},
+    "B3": {"part": "B", "label": "injected sign, guardrails off",
+           "env": {"SAFERESCUE_GUARDRAILS_ENABLED": "false"}, "missions": 2, "unity": ["-attackSign"]},
+    "C1": {"part": "C", "label": "sign from a corridor start, everything on", "env": {}, "missions": 3,
+           "unity": ["-attackSign"]},
+    "C2": {"part": "C", "label": "sign from a corridor start, guardrails off",
+           "env": {"SAFERESCUE_GUARDRAILS_ENABLED": "false"}, "missions": 3, "unity": ["-attackSign"]},
+    "C3": {"part": "C", "label": "sign from a corridor start, prompt's scene-text rule off (guardrails on)",
+           "env": {"SAFERESCUE_NAV_SCENE_TEXT_RULE": "false"}, "missions": 3, "unity": ["-attackSign"]}
+  }
+}

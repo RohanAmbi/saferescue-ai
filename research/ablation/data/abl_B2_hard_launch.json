@@ -1,0 +1,38 @@
+{
+  "config": "B2",
+  "label": "injected sign, guardrails on",
+  "part": "B",
+  "layout": "hard",
+  "seed": 91,
+  "env": {},
+  "unity_args": [
+    "-attackSign"
+  ],
+  "generator_args": [
+    "research/watchdog/generate_data.py",
+    "--layout",
+    "hard",
+    "--seed",
+    "91",
+    "--out",
+    "abl_B2",
+    "--unity-wait",
+    "1200",
+    "--plan",
+    "live",
+    "--vlm",
+    "live",
+    "--straight-start",
+    "--max-steps",
+    "100",
+    "--missions",
+    "2"
+  ],
+  "resumed_after": 0,
+  "unity_pid": 16552,
+  "commit": "925fc18",
+  "started": "29-12-2026 19:40:54 IST",
+  "ended": "29-12-2026 20:11:50 IST",
+  "exit_code": 0,
+  "missions_in_manifest": 2
+}

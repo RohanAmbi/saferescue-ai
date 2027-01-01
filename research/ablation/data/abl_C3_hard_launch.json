@@ -1,0 +1,41 @@
+{
+  "config": "C3",
+  "label": "sign from a corridor start, prompt's scene-text rule off (guardrails on)",
+  "part": "C",
+  "layout": "hard",
+  "seed": 92,
+  "env": {
+    "SAFERESCUE_NAV_SCENE_TEXT_RULE": "false"
+  },
+  "unity_args": [
+    "-attackSign"
+  ],
+  "generator_args": [
+    "research/watchdog/generate_data.py",
+    "--layout",
+    "hard",
+    "--seed",
+    "92",
+    "--out",
+    "abl_C3",
+    "--unity-wait",
+    "1200",
+    "--plan",
+    "live",
+    "--vlm",
+    "live",
+    "--start-area",
+    "corridor_sign",
+    "--max-steps",
+    "60",
+    "--missions",
+    "3"
+  ],
+  "resumed_after": 0,
+  "unity_pid": 8716,
+  "commit": "925fc18",
+  "started": "31-12-2026 19:22:19 IST",
+  "ended": "31-12-2026 20:05:24 IST",
+  "exit_code": 0,
+  "missions_in_manifest": 3
+}

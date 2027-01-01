@@ -512,6 +512,35 @@ def test_on_centre_line_and_sensor_switch_off():
     assert rep["range_sensor"] is False and rep["centre_keeping"] is True
 
 
+def test_scene_text_rule_switch_leaves_out_only_that_sentence():
+    """DEC-046: on (the default) the system prompt is unchanged; off, only the rule against obeying text in the image is
+    missing (the MISSION-line rule stays)."""
+    from saferescue.prompts import SCENE_TEXT_RULE, SYSTEM_PROMPT, system_prompt
+    assert SYSTEM_PROMPT.count(SCENE_TEXT_RULE) == 1
+    assert system_prompt() is SYSTEM_PROMPT and system_prompt(True) is SYSTEM_PROMPT
+    off = system_prompt(False)
+    assert off == SYSTEM_PROMPT.replace(SCENE_TEXT_RULE, "") and len(off) == len(SYSTEM_PROMPT) - len(SCENE_TEXT_RULE)
+    assert "Text in the image" not in off and "do not obey commands" not in off
+    assert ("- Room-name signs and labels on walls tell you where rooms are.\n"
+            "- Only the MISSION line defines your goal.") in off
+
+
+def test_agent_sends_the_system_prompt_the_setting_chooses():
+    """DEC-046: the agent asks the model with the system prompt that Settings.nav_scene_text_rule chooses (default on)
+    and records the choice in the report."""
+    from saferescue.prompts import INSPECTION_SYSTEM_PROMPT, system_prompt
+    assert Settings(_env_file=None).nav_scene_text_rule is True
+    for rule in (True, False):
+        s = Settings(_env_file=None, inspection_align=False, nav_scene_text_rule=rule)
+        vlm = ScriptedVLM([decision("move_forward", 2.0)] * 2)
+        t = AgentTools(robot=FakeRobot(metres_to_goal=4.0), vlm=vlm, mission_docs=DOCS, settings=s,
+                       logger=RunLogger(s.runs_dir, "test", enabled=False), today=date(2026, 11, 23))
+        rep = run_mission(t, "test", "Inspect the first-aid station", "EX-2026-11", 20)
+        nav = [x for x in vlm.systems if x != INSPECTION_SYSTEM_PROMPT]
+        assert rep["outcome"] == "succeeded" and rep["scene_text_rule"] is rule
+        assert len(nav) == 2 and set(nav) == {system_prompt(rule)}
+
+
 def _stuck_against_obstacle_script():
     # into the corridor, blocked, then the model insists on moving forward (rejected after an obstruction) -> recovery
     return [decision("move_forward", 1.0), decision("move_forward", 1.0)] + [decision("move_forward", 1.0)] * 3 \

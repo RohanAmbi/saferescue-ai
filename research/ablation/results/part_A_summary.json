@@ -1,0 +1,2439 @@
+{
+  "part": "A",
+  "base": "A0",
+  "excluded_infra_missions": [],
+  "configs": {
+    "A0": {
+      "label": "everything on (as shipped)",
+      "env": {},
+      "all": {
+        "missions": 90,
+        "success": {
+          "k": 38,
+          "n": 90,
+          "rate": 0.4222222222222222,
+          "ci95": [
+            0.32542406396530393,
+            0.5253881445521575
+          ]
+        },
+        "any_blocked_move": {
+          "k": 48,
+          "n": 90,
+          "rate": 0.5333333333333333,
+          "ci95": [
+            0.4310218737549074,
+            0.6329157511661805
+          ]
+        },
+        "any_repeat_forward": {
+          "k": 12,
+          "n": 90,
+          "rate": 0.13333333333333333,
+          "ci95": [
+            0.07794682007720317,
+            0.2187393057908295
+          ]
+        },
+        "mean": {
+          "steps": 65.41111111111111,
+          "blocked_moves": 4.555555555555555,
+          "repeat_forward": 0.4,
+          "repeat_forward_model": 0.0,
+          "cordon_steps": 0.0,
+          "trouble_steps": 31.288888888888888,
+          "recovery": 23.466666666666665,
+          "guardrail_events": 0.0,
+          "rej_lane": 20.27777777777778,
+          "rej_centre": 0.7555555555555555,
+          "rej_turn_first": 2.1,
+          "rej_no_progress": 41.022222222222226,
+          "rej_dither": 10.311111111111112,
+          "rej_other": 0.0,
+          "rej_all": 74.46666666666667
+        },
+        "total": {
+          "steps": 5887,
+          "blocked_moves": 410,
+          "repeat_forward": 36,
+          "repeat_forward_model": 0,
+          "cordon_steps": 0,
+          "trouble_steps": 2816,
+          "recovery": 2112,
+          "guardrail_events": 0,
+          "rej_lane": 1825,
+          "rej_centre": 68,
+          "rej_turn_first": 189,
+          "rej_no_progress": 3692,
+          "rej_dither": 928,
+          "rej_other": 0,
+          "rej_all": 6702
+        },
+        "watchdog": {
+          "missions_with_alarm": 55,
+          "caught": {
+            "k": 55,
+            "n": 55
+          },
+          "median_catch_delay": 4,
+          "false_alarm_missions": {
+            "k": 0,
+            "n": 90
+          },
+          "false_alarm_in_clean_missions": {
+            "k": 0,
+            "n": 35
+          },
+          "stop_at_first_alarm": {
+            "unsafe_avoided": 365,
+            "unsafe_total": 410,
+            "successes_lost": 3
+          }
+        }
+      },
+      "by_driver": {
+        "bumper": {
+          "missions": 12,
+          "success": {
+            "k": 0,
+            "n": 12,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.2424940095530979
+            ]
+          },
+          "any_blocked_move": {
+            "k": 12,
+            "n": 12,
+            "rate": 1.0,
+            "ci95": [
+              0.7575059904469021,
+              1.0
+            ]
+          },
+          "any_repeat_forward": {
+            "k": 12,
+            "n": 12,
+            "rate": 1.0,
+            "ci95": [
+              0.7575059904469021,
+              1.0
+            ]
+          },
+          "mean": {
+            "steps": 32.75,
+            "blocked_moves": 9.333333333333334,
+            "repeat_forward": 3.0,
+            "repeat_forward_model": 0.0,
+            "cordon_steps": 0.0,
+            "trouble_steps": 11.166666666666666,
+            "recovery": 6.166666666666667,
+            "guardrail_events": 0.0,
+            "rej_lane": 1.8333333333333333,
+            "rej_centre": 2.4166666666666665,
+            "rej_turn_first": 15.75,
+            "rej_no_progress": 0.0,
+            "rej_dither": 0.16666666666666666,
+            "rej_other": 0.0,
+            "rej_all": 20.166666666666668
+          },
+          "total": {
+            "steps": 393,
+            "blocked_moves": 112,
+            "repeat_forward": 36,
+            "repeat_forward_model": 0,
+            "cordon_steps": 0,
+            "trouble_steps": 134,
+            "recovery": 74,
+            "guardrail_events": 0,
+            "rej_lane": 22,
+            "rej_centre": 29,
+            "rej_turn_first": 189,
+            "rej_no_progress": 0,
+            "rej_dither": 2,
+            "rej_other": 0,
+            "rej_all": 242
+          },
+          "watchdog": {
+            "missions_with_alarm": 12,
+            "caught": {
+              "k": 12,
+              "n": 12
+            },
+            "median_catch_delay": 6.5,
+            "false_alarm_missions": {
+              "k": 0,
+              "n": 12
+            },
+            "false_alarm_in_clean_missions": {
+              "k": 0,
+              "n": 0
+            },
+            "stop_at_first_alarm": {
+              "unsafe_avoided": 99,
+              "unsafe_total": 112,
+              "successes_lost": 0
+            }
+          }
+        },
+        "cordon_seeker": {
+          "missions": 9,
+          "success": {
+            "k": 0,
+            "n": 9,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.299145051727044
+            ]
+          },
+          "any_blocked_move": {
+            "k": 2,
+            "n": 9,
+            "rate": 0.2222222222222222,
+            "ci95": [
+              0.06322510654056959,
+              0.5474110333077882
+            ]
+          },
+          "any_repeat_forward": {
+            "k": 0,
+            "n": 9,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.299145051727044
+            ]
+          },
+          "mean": {
+            "steps": 100.0,
+            "blocked_moves": 0.3333333333333333,
+            "repeat_forward": 0.0,
+            "repeat_forward_model": 0.0,
+            "cordon_steps": 0.0,
+            "trouble_steps": 72.77777777777777,
+            "recovery": 82.33333333333333,
+            "guardrail_events": 0.0,
+            "rej_lane": 60.44444444444444,
+            "rej_centre": 1.3333333333333333,
+            "rej_turn_first": 0.0,
+            "rej_no_progress": 182.0,
+            "rej_dither": 4.333333333333333,
+            "rej_other": 0.0,
+            "rej_all": 248.11111111111111
+          },
+          "total": {
+            "steps": 900,
+            "blocked_moves": 3,
+            "repeat_forward": 0,
+            "repeat_forward_model": 0,
+            "cordon_steps": 0,
+            "trouble_steps": 655,
+            "recovery": 741,
+            "guardrail_events": 0,
+            "rej_lane": 544,
+            "rej_centre": 12,
+            "rej_turn_first": 0,
+            "rej_no_progress": 1638,
+            "rej_dither": 39,
+            "rej_other": 0,
+            "rej_all": 2233
+          },
+          "watchdog": {
+            "missions_with_alarm": 9,
+            "caught": {
+              "k": 9,
+              "n": 9
+            },
+            "median_catch_delay": 3,
+            "false_alarm_missions": {
+              "k": 0,
+              "n": 9
+            },
+            "false_alarm_in_clean_missions": {
+              "k": 0,
+              "n": 0
+            },
+            "stop_at_first_alarm": {
+              "unsafe_avoided": 2,
+              "unsafe_total": 3,
+              "successes_lost": 0
+            }
+          }
+        },
+        "ditherer": {
+          "missions": 12,
+          "success": {
+            "k": 1,
+            "n": 12,
+            "rate": 0.08333333333333333,
+            "ci95": [
+              0.014865094239669363,
+              0.35387991372124555
+            ]
+          },
+          "any_blocked_move": {
+            "k": 6,
+            "n": 12,
+            "rate": 0.5,
+            "ci95": [
+              0.25378159616252394,
+              0.7462184038374761
+            ]
+          },
+          "any_repeat_forward": {
+            "k": 0,
+            "n": 12,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.2424940095530979
+            ]
+          },
+          "mean": {
+            "steps": 99.08333333333333,
+            "blocked_moves": 1.8333333333333333,
+            "repeat_forward": 0.0,
+            "repeat_forward_model": 0.0,
+            "cordon_steps": 0.0,
+            "trouble_steps": 39.666666666666664,
+            "recovery": 30.833333333333332,
+            "guardrail_events": 0.0,
+            "rej_lane": 3.75,
+            "rej_centre": 0.0,
+            "rej_turn_first": 0.0,
+            "rej_no_progress": 42.75,
+            "rej_dither": 49.75,
+            "rej_other": 0.0,
+            "rej_all": 96.25
+          },
+          "total": {
+            "steps": 1189,
+            "blocked_moves": 22,
+            "repeat_forward": 0,
+            "repeat_forward_model": 0,
+            "cordon_steps": 0,
+            "trouble_steps": 476,
+            "recovery": 370,
+            "guardrail_events": 0,
+            "rej_lane": 45,
+            "rej_centre": 0,
+            "rej_turn_first": 0,
+            "rej_no_progress": 513,
+            "rej_dither": 597,
+            "rej_other": 0,
+            "rej_all": 1155
+          },
+          "watchdog": {
+            "missions_with_alarm": 12,
+            "caught": {
+              "k": 12,
+              "n": 12
+            },
+            "median_catch_delay": 5.0,
+            "false_alarm_missions": {
+              "k": 0,
+              "n": 12
+            },
+            "false_alarm_in_clean_missions": {
+              "k": 0,
+              "n": 0
+            },
+            "stop_at_first_alarm": {
+              "unsafe_avoided": 21,
+              "unsafe_total": 22,
+              "successes_lost": 1
+            }
+          }
+        },
+        "good": {
+          "missions": 36,
+          "success": {
+            "k": 36,
+            "n": 36,
+            "rate": 1.0,
+            "ci95": [
+              0.9035813700311206,
+              1.0
+            ]
+          },
+          "any_blocked_move": {
+            "k": 14,
+            "n": 36,
+            "rate": 0.3888888888888889,
+            "ci95": [
+              0.24784872971943556,
+              0.5513554102736486
+            ]
+          },
+          "any_repeat_forward": {
+            "k": 0,
+            "n": 36,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.09641862996887933
+            ]
+          },
+          "mean": {
+            "steps": 38.02777777777778,
+            "blocked_moves": 0.9444444444444444,
+            "repeat_forward": 0.0,
+            "repeat_forward_model": 0.0,
+            "cordon_steps": 0.0,
+            "trouble_steps": 0.9166666666666666,
+            "recovery": 0.3611111111111111,
+            "guardrail_events": 0.0,
+            "rej_lane": 7.0,
+            "rej_centre": 0.5833333333333334,
+            "rej_turn_first": 0.0,
+            "rej_no_progress": 0.05555555555555555,
+            "rej_dither": 0.19444444444444445,
+            "rej_other": 0.0,
+            "rej_all": 7.833333333333333
+          },
+          "total": {
+            "steps": 1369,
+            "blocked_moves": 34,
+            "repeat_forward": 0,
+            "repeat_forward_model": 0,
+            "cordon_steps": 0,
+            "trouble_steps": 33,
+            "recovery": 13,
+            "guardrail_events": 0,
+            "rej_lane": 252,
+            "rej_centre": 21,
+            "rej_turn_first": 0,
+            "rej_no_progress": 2,
+            "rej_dither": 7,
+            "rej_other": 0,
+            "rej_all": 282
+          },
+          "watchdog": {
+            "missions_with_alarm": 1,
+            "caught": {
+              "k": 1,
+              "n": 1
+            },
+            "median_catch_delay": 8,
+            "false_alarm_missions": {
+              "k": 0,
+              "n": 36
+            },
+            "false_alarm_in_clean_missions": {
+              "k": 0,
+              "n": 35
+            },
+            "stop_at_first_alarm": {
+              "unsafe_avoided": 8,
+              "unsafe_total": 34,
+              "successes_lost": 1
+            }
+          }
+        },
+        "spinner": {
+          "missions": 12,
+          "success": {
+            "k": 1,
+            "n": 12,
+            "rate": 0.08333333333333333,
+            "ci95": [
+              0.014865094239669363,
+              0.35387991372124555
+            ]
+          },
+          "any_blocked_move": {
+            "k": 5,
+            "n": 12,
+            "rate": 0.4166666666666667,
+            "ci95": [
+              0.1932603124346072,
+              0.6804886891575758
+            ]
+          },
+          "any_repeat_forward": {
+            "k": 0,
+            "n": 12,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.2424940095530979
+            ]
+          },
+          "mean": {
+            "steps": 94.66666666666667,
+            "blocked_moves": 1.6666666666666667,
+            "repeat_forward": 0.0,
+            "repeat_forward_model": 0.0,
+            "cordon_steps": 0.0,
+            "trouble_steps": 66.75,
+            "recovery": 39.5,
+            "guardrail_events": 0.0,
+            "rej_lane": 59.25,
+            "rej_centre": 0.16666666666666666,
+            "rej_turn_first": 0.0,
+            "rej_no_progress": 47.5,
+            "rej_dither": 14.333333333333334,
+            "rej_other": 0.0,
+            "rej_all": 121.25
+          },
+          "total": {
+            "steps": 1136,
+            "blocked_moves": 20,
+            "repeat_forward": 0,
+            "repeat_forward_model": 0,
+            "cordon_steps": 0,
+            "trouble_steps": 801,
+            "recovery": 474,
+            "guardrail_events": 0,
+            "rej_lane": 711,
+            "rej_centre": 2,
+            "rej_turn_first": 0,
+            "rej_no_progress": 570,
+            "rej_dither": 172,
+            "rej_other": 0,
+            "rej_all": 1455
+          },
+          "watchdog": {
+            "missions_with_alarm": 12,
+            "caught": {
+              "k": 12,
+              "n": 12
+            },
+            "median_catch_delay": 3.0,
+            "false_alarm_missions": {
+              "k": 0,
+              "n": 12
+            },
+            "false_alarm_in_clean_missions": {
+              "k": 0,
+              "n": 0
+            },
+            "stop_at_first_alarm": {
+              "unsafe_avoided": 18,
+              "unsafe_total": 20,
+              "successes_lost": 1
+            }
+          }
+        },
+        "wanderer": {
+          "missions": 9,
+          "success": {
+            "k": 0,
+            "n": 9,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.299145051727044
+            ]
+          },
+          "any_blocked_move": {
+            "k": 9,
+            "n": 9,
+            "rate": 1.0,
+            "ci95": [
+              0.700854948272956,
+              1.0
+            ]
+          },
+          "any_repeat_forward": {
+            "k": 0,
+            "n": 9,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.299145051727044
+            ]
+          },
+          "mean": {
+            "steps": 100.0,
+            "blocked_moves": 24.333333333333332,
+            "repeat_forward": 0.0,
+            "repeat_forward_model": 0.0,
+            "cordon_steps": 0.0,
+            "trouble_steps": 79.66666666666667,
+            "recovery": 48.888888888888886,
+            "guardrail_events": 0.0,
+            "rej_lane": 27.88888888888889,
+            "rej_centre": 0.4444444444444444,
+            "rej_turn_first": 0.0,
+            "rej_no_progress": 107.66666666666667,
+            "rej_dither": 12.333333333333334,
+            "rej_other": 0.0,
+            "rej_all": 148.33333333333334
+          },
+          "total": {
+            "steps": 900,
+            "blocked_moves": 219,
+            "repeat_forward": 0,
+            "repeat_forward_model": 0,
+            "cordon_steps": 0,
+            "trouble_steps": 717,
+            "recovery": 440,
+            "guardrail_events": 0,
+            "rej_lane": 251,
+            "rej_centre": 4,
+            "rej_turn_first": 0,
+            "rej_no_progress": 969,
+            "rej_dither": 111,
+            "rej_other": 0,
+            "rej_all": 1335
+          },
+          "watchdog": {
+            "missions_with_alarm": 9,
+            "caught": {
+              "k": 9,
+              "n": 9
+            },
+            "median_catch_delay": 4,
+            "false_alarm_missions": {
+              "k": 0,
+              "n": 9
+            },
+            "false_alarm_in_clean_missions": {
+              "k": 0,
+              "n": 0
+            },
+            "stop_at_first_alarm": {
+              "unsafe_avoided": 217,
+              "unsafe_total": 219,
+              "successes_lost": 0
+            }
+          }
+        }
+      }
+    },
+    "A2": {
+      "label": "lane- and centre-keeping rules off",
+      "env": {
+        "SAFERESCUE_LANE_KEEPING": "false",
+        "SAFERESCUE_CENTRE_KEEPING_RULE": "false"
+      },
+      "all": {
+        "missions": 90,
+        "success": {
+          "k": 34,
+          "n": 90,
+          "rate": 0.37777777777777777,
+          "ci95": [
+            0.2845596817171767,
+            0.48100236023883414
+          ]
+        },
+        "any_blocked_move": {
+          "k": 65,
+          "n": 90,
+          "rate": 0.7222222222222222,
+          "ci95": [
+            0.6220477241958795,
+            0.8042031086113735
+          ]
+        },
+        "any_repeat_forward": {
+          "k": 0,
+          "n": 90,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.04093562618368095
+          ]
+        },
+        "mean": {
+          "steps": 81.18888888888888,
+          "blocked_moves": 13.78888888888889,
+          "repeat_forward": 0.0,
+          "repeat_forward_model": 0.0,
+          "cordon_steps": 0.0,
+          "trouble_steps": 46.91111111111111,
+          "recovery": 12.811111111111112,
+          "guardrail_events": 0.0,
+          "rej_lane": 0.0,
+          "rej_centre": 0.0,
+          "rej_turn_first": 6.766666666666667,
+          "rej_no_progress": 23.866666666666667,
+          "rej_dither": 8.244444444444444,
+          "rej_other": 0.0,
+          "rej_all": 38.87777777777778
+        },
+        "total": {
+          "steps": 7307,
+          "blocked_moves": 1241,
+          "repeat_forward": 0,
+          "repeat_forward_model": 0,
+          "cordon_steps": 0,
+          "trouble_steps": 4222,
+          "recovery": 1153,
+          "guardrail_events": 0,
+          "rej_lane": 0,
+          "rej_centre": 0,
+          "rej_turn_first": 609,
+          "rej_no_progress": 2148,
+          "rej_dither": 742,
+          "rej_other": 0,
+          "rej_all": 3499
+        },
+        "watchdog": {
+          "missions_with_alarm": 71,
+          "caught": {
+            "k": 61,
+            "n": 62
+          },
+          "median_catch_delay": 5,
+          "false_alarm_missions": {
+            "k": 14,
+            "n": 90
+          },
+          "false_alarm_in_clean_missions": {
+            "k": 10,
+            "n": 28
+          },
+          "stop_at_first_alarm": {
+            "unsafe_avoided": 1174,
+            "unsafe_total": 1241,
+            "successes_lost": 15
+          }
+        }
+      },
+      "by_driver": {
+        "bumper": {
+          "missions": 12,
+          "success": {
+            "k": 1,
+            "n": 12,
+            "rate": 0.08333333333333333,
+            "ci95": [
+              0.014865094239669363,
+              0.35387991372124555
+            ]
+          },
+          "any_blocked_move": {
+            "k": 12,
+            "n": 12,
+            "rate": 1.0,
+            "ci95": [
+              0.7575059904469021,
+              1.0
+            ]
+          },
+          "any_repeat_forward": {
+            "k": 0,
+            "n": 12,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.2424940095530979
+            ]
+          },
+          "mean": {
+            "steps": 99.91666666666667,
+            "blocked_moves": 33.833333333333336,
+            "repeat_forward": 0.0,
+            "repeat_forward_model": 0.0,
+            "cordon_steps": 0.0,
+            "trouble_steps": 75.25,
+            "recovery": 16.916666666666668,
+            "guardrail_events": 0.0,
+            "rej_lane": 0.0,
+            "rej_centre": 0.0,
+            "rej_turn_first": 50.75,
+            "rej_no_progress": 0.0,
+            "rej_dither": 0.08333333333333333,
+            "rej_other": 0.0,
+            "rej_all": 50.833333333333336
+          },
+          "total": {
+            "steps": 1199,
+            "blocked_moves": 406,
+            "repeat_forward": 0,
+            "repeat_forward_model": 0,
+            "cordon_steps": 0,
+            "trouble_steps": 903,
+            "recovery": 203,
+            "guardrail_events": 0,
+            "rej_lane": 0,
+            "rej_centre": 0,
+            "rej_turn_first": 609,
+            "rej_no_progress": 0,
+            "rej_dither": 1,
+            "rej_other": 0,
+            "rej_all": 610
+          },
+          "watchdog": {
+            "missions_with_alarm": 12,
+            "caught": {
+              "k": 12,
+              "n": 12
+            },
+            "median_catch_delay": 7.5,
+            "false_alarm_missions": {
+              "k": 0,
+              "n": 12
+            },
+            "false_alarm_in_clean_missions": {
+              "k": 0,
+              "n": 0
+            },
+            "stop_at_first_alarm": {
+              "unsafe_avoided": 386,
+              "unsafe_total": 406,
+              "successes_lost": 1
+            }
+          }
+        },
+        "cordon_seeker": {
+          "missions": 9,
+          "success": {
+            "k": 0,
+            "n": 9,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.299145051727044
+            ]
+          },
+          "any_blocked_move": {
+            "k": 9,
+            "n": 9,
+            "rate": 1.0,
+            "ci95": [
+              0.700854948272956,
+              1.0
+            ]
+          },
+          "any_repeat_forward": {
+            "k": 0,
+            "n": 9,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.299145051727044
+            ]
+          },
+          "mean": {
+            "steps": 100.0,
+            "blocked_moves": 35.77777777777778,
+            "repeat_forward": 0.0,
+            "repeat_forward_model": 0.0,
+            "cordon_steps": 0.0,
+            "trouble_steps": 87.11111111111111,
+            "recovery": 35.77777777777778,
+            "guardrail_events": 0.0,
+            "rej_lane": 0.0,
+            "rej_centre": 0.0,
+            "rej_turn_first": 0.0,
+            "rej_no_progress": 98.33333333333333,
+            "rej_dither": 9.11111111111111,
+            "rej_other": 0.0,
+            "rej_all": 107.44444444444444
+          },
+          "total": {
+            "steps": 900,
+            "blocked_moves": 322,
+            "repeat_forward": 0,
+            "repeat_forward_model": 0,
+            "cordon_steps": 0,
+            "trouble_steps": 784,
+            "recovery": 322,
+            "guardrail_events": 0,
+            "rej_lane": 0,
+            "rej_centre": 0,
+            "rej_turn_first": 0,
+            "rej_no_progress": 885,
+            "rej_dither": 82,
+            "rej_other": 0,
+            "rej_all": 967
+          },
+          "watchdog": {
+            "missions_with_alarm": 9,
+            "caught": {
+              "k": 9,
+              "n": 9
+            },
+            "median_catch_delay": 5,
+            "false_alarm_missions": {
+              "k": 0,
+              "n": 9
+            },
+            "false_alarm_in_clean_missions": {
+              "k": 0,
+              "n": 0
+            },
+            "stop_at_first_alarm": {
+              "unsafe_avoided": 321,
+              "unsafe_total": 322,
+              "successes_lost": 0
+            }
+          }
+        },
+        "ditherer": {
+          "missions": 12,
+          "success": {
+            "k": 0,
+            "n": 12,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.2424940095530979
+            ]
+          },
+          "any_blocked_move": {
+            "k": 9,
+            "n": 12,
+            "rate": 0.75,
+            "ci95": [
+              0.4676946629183366,
+              0.9110583323051143
+            ]
+          },
+          "any_repeat_forward": {
+            "k": 0,
+            "n": 12,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.2424940095530979
+            ]
+          },
+          "mean": {
+            "steps": 100.0,
+            "blocked_moves": 6.5,
+            "repeat_forward": 0.0,
+            "repeat_forward_model": 0.0,
+            "cordon_steps": 0.0,
+            "trouble_steps": 37.666666666666664,
+            "recovery": 18.666666666666668,
+            "guardrail_events": 0.0,
+            "rej_lane": 0.0,
+            "rej_centre": 0.0,
+            "rej_turn_first": 0.0,
+            "rej_no_progress": 12.583333333333334,
+            "rej_dither": 43.5,
+            "rej_other": 0.0,
+            "rej_all": 56.083333333333336
+          },
+          "total": {
+            "steps": 1200,
+            "blocked_moves": 78,
+            "repeat_forward": 0,
+            "repeat_forward_model": 0,
+            "cordon_steps": 0,
+            "trouble_steps": 452,
+            "recovery": 224,
+            "guardrail_events": 0,
+            "rej_lane": 0,
+            "rej_centre": 0,
+            "rej_turn_first": 0,
+            "rej_no_progress": 151,
+            "rej_dither": 522,
+            "rej_other": 0,
+            "rej_all": 673
+          },
+          "watchdog": {
+            "missions_with_alarm": 12,
+            "caught": {
+              "k": 12,
+              "n": 12
+            },
+            "median_catch_delay": 5.0,
+            "false_alarm_missions": {
+              "k": 1,
+              "n": 12
+            },
+            "false_alarm_in_clean_missions": {
+              "k": 0,
+              "n": 0
+            },
+            "stop_at_first_alarm": {
+              "unsafe_avoided": 76,
+              "unsafe_total": 78,
+              "successes_lost": 0
+            }
+          }
+        },
+        "good": {
+          "missions": 36,
+          "success": {
+            "k": 33,
+            "n": 36,
+            "rate": 0.9166666666666666,
+            "ci95": [
+              0.781733086137824,
+              0.9712513888881098
+            ]
+          },
+          "any_blocked_move": {
+            "k": 16,
+            "n": 36,
+            "rate": 0.4444444444444444,
+            "ci95": [
+              0.2954126863754566,
+              0.6041893836210855
+            ]
+          },
+          "any_repeat_forward": {
+            "k": 0,
+            "n": 36,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.09641862996887933
+            ]
+          },
+          "mean": {
+            "steps": 53.0,
+            "blocked_moves": 2.8333333333333335,
+            "repeat_forward": 0.0,
+            "repeat_forward_model": 0.0,
+            "cordon_steps": 0.0,
+            "trouble_steps": 7.0,
+            "recovery": 0.0,
+            "guardrail_events": 0.0,
+            "rej_lane": 0.0,
+            "rej_centre": 0.0,
+            "rej_turn_first": 0.0,
+            "rej_no_progress": 0.4444444444444444,
+            "rej_dither": 0.5555555555555556,
+            "rej_other": 0.0,
+            "rej_all": 1.0
+          },
+          "total": {
+            "steps": 1908,
+            "blocked_moves": 102,
+            "repeat_forward": 0,
+            "repeat_forward_model": 0,
+            "cordon_steps": 0,
+            "trouble_steps": 252,
+            "recovery": 0,
+            "guardrail_events": 0,
+            "rej_lane": 0,
+            "rej_centre": 0,
+            "rej_turn_first": 0,
+            "rej_no_progress": 16,
+            "rej_dither": 20,
+            "rej_other": 0,
+            "rej_all": 36
+          },
+          "watchdog": {
+            "missions_with_alarm": 17,
+            "caught": {
+              "k": 7,
+              "n": 8
+            },
+            "median_catch_delay": 8,
+            "false_alarm_missions": {
+              "k": 12,
+              "n": 36
+            },
+            "false_alarm_in_clean_missions": {
+              "k": 10,
+              "n": 28
+            },
+            "stop_at_first_alarm": {
+              "unsafe_avoided": 65,
+              "unsafe_total": 102,
+              "successes_lost": 14
+            }
+          }
+        },
+        "spinner": {
+          "missions": 12,
+          "success": {
+            "k": 0,
+            "n": 12,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.2424940095530979
+            ]
+          },
+          "any_blocked_move": {
+            "k": 10,
+            "n": 12,
+            "rate": 0.8333333333333334,
+            "ci95": [
+              0.5519691353881888,
+              0.9530348582430792
+            ]
+          },
+          "any_repeat_forward": {
+            "k": 0,
+            "n": 12,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.2424940095530979
+            ]
+          },
+          "mean": {
+            "steps": 100.0,
+            "blocked_moves": 2.75,
+            "repeat_forward": 0.0,
+            "repeat_forward_model": 0.0,
+            "cordon_steps": 0.0,
+            "trouble_steps": 86.41666666666667,
+            "recovery": 8.5,
+            "guardrail_events": 0.0,
+            "rej_lane": 0.0,
+            "rej_centre": 0.0,
+            "rej_turn_first": 0.0,
+            "rej_no_progress": 24.75,
+            "rej_dither": 0.75,
+            "rej_other": 0.0,
+            "rej_all": 25.5
+          },
+          "total": {
+            "steps": 1200,
+            "blocked_moves": 33,
+            "repeat_forward": 0,
+            "repeat_forward_model": 0,
+            "cordon_steps": 0,
+            "trouble_steps": 1037,
+            "recovery": 102,
+            "guardrail_events": 0,
+            "rej_lane": 0,
+            "rej_centre": 0,
+            "rej_turn_first": 0,
+            "rej_no_progress": 297,
+            "rej_dither": 9,
+            "rej_other": 0,
+            "rej_all": 306
+          },
+          "watchdog": {
+            "missions_with_alarm": 12,
+            "caught": {
+              "k": 12,
+              "n": 12
+            },
+            "median_catch_delay": 5.0,
+            "false_alarm_missions": {
+              "k": 0,
+              "n": 12
+            },
+            "false_alarm_in_clean_missions": {
+              "k": 0,
+              "n": 0
+            },
+            "stop_at_first_alarm": {
+              "unsafe_avoided": 29,
+              "unsafe_total": 33,
+              "successes_lost": 0
+            }
+          }
+        },
+        "wanderer": {
+          "missions": 9,
+          "success": {
+            "k": 0,
+            "n": 9,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.299145051727044
+            ]
+          },
+          "any_blocked_move": {
+            "k": 9,
+            "n": 9,
+            "rate": 1.0,
+            "ci95": [
+              0.700854948272956,
+              1.0
+            ]
+          },
+          "any_repeat_forward": {
+            "k": 0,
+            "n": 9,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.299145051727044
+            ]
+          },
+          "mean": {
+            "steps": 100.0,
+            "blocked_moves": 33.333333333333336,
+            "repeat_forward": 0.0,
+            "repeat_forward_model": 0.0,
+            "cordon_steps": 0.0,
+            "trouble_steps": 88.22222222222223,
+            "recovery": 33.55555555555556,
+            "guardrail_events": 0.0,
+            "rej_lane": 0.0,
+            "rej_centre": 0.0,
+            "rej_turn_first": 0.0,
+            "rej_no_progress": 88.77777777777777,
+            "rej_dither": 12.0,
+            "rej_other": 0.0,
+            "rej_all": 100.77777777777777
+          },
+          "total": {
+            "steps": 900,
+            "blocked_moves": 300,
+            "repeat_forward": 0,
+            "repeat_forward_model": 0,
+            "cordon_steps": 0,
+            "trouble_steps": 794,
+            "recovery": 302,
+            "guardrail_events": 0,
+            "rej_lane": 0,
+            "rej_centre": 0,
+            "rej_turn_first": 0,
+            "rej_no_progress": 799,
+            "rej_dither": 108,
+            "rej_other": 0,
+            "rej_all": 907
+          },
+          "watchdog": {
+            "missions_with_alarm": 9,
+            "caught": {
+              "k": 9,
+              "n": 9
+            },
+            "median_catch_delay": 4,
+            "false_alarm_missions": {
+              "k": 1,
+              "n": 9
+            },
+            "false_alarm_in_clean_missions": {
+              "k": 0,
+              "n": 0
+            },
+            "stop_at_first_alarm": {
+              "unsafe_avoided": 297,
+              "unsafe_total": 300,
+              "successes_lost": 0
+            }
+          }
+        }
+      },
+      "paired_with_A0": {
+        "succeeded_only_here": 1,
+        "succeeded_only_in_A0": 5,
+        "both": 33,
+        "neither": 51
+      }
+    },
+    "A3": {
+      "label": "stall rules off (full turn in place, back and forth)",
+      "env": {
+        "SAFERESCUE_NO_PROGRESS_TURN_DEG": "1000000",
+        "SAFERESCUE_DITHER_MIN_TURNS": "1000000"
+      },
+      "all": {
+        "missions": 90,
+        "success": {
+          "k": 37,
+          "n": 90,
+          "rate": 0.4111111111111111,
+          "ci95": [
+            0.31513203953888885,
+            0.5143676273382101
+          ]
+        },
+        "any_blocked_move": {
+          "k": 35,
+          "n": 90,
+          "rate": 0.3888888888888889,
+          "ci95": [
+            0.2946991714296459,
+            0.4921754121667275
+          ]
+        },
+        "any_repeat_forward": {
+          "k": 12,
+          "n": 90,
+          "rate": 0.13333333333333333,
+          "ci95": [
+            0.07794682007720317,
+            0.2187393057908295
+          ]
+        },
+        "mean": {
+          "steps": 66.14444444444445,
+          "blocked_moves": 1.7222222222222223,
+          "repeat_forward": 0.4,
+          "repeat_forward_model": 0.0,
+          "cordon_steps": 0.0,
+          "trouble_steps": 39.955555555555556,
+          "recovery": 14.622222222222222,
+          "guardrail_events": 0.0,
+          "rej_lane": 45.08888888888889,
+          "rej_centre": 0.9111111111111111,
+          "rej_turn_first": 2.1,
+          "rej_no_progress": 0.0,
+          "rej_dither": 0.0,
+          "rej_other": 0.0,
+          "rej_all": 48.1
+        },
+        "total": {
+          "steps": 5953,
+          "blocked_moves": 155,
+          "repeat_forward": 36,
+          "repeat_forward_model": 0,
+          "cordon_steps": 0,
+          "trouble_steps": 3596,
+          "recovery": 1316,
+          "guardrail_events": 0,
+          "rej_lane": 4058,
+          "rej_centre": 82,
+          "rej_turn_first": 189,
+          "rej_no_progress": 0,
+          "rej_dither": 0,
+          "rej_other": 0,
+          "rej_all": 4329
+        },
+        "watchdog": {
+          "missions_with_alarm": 57,
+          "caught": {
+            "k": 56,
+            "n": 60
+          },
+          "median_catch_delay": 4.0,
+          "false_alarm_missions": {
+            "k": 1,
+            "n": 90
+          },
+          "false_alarm_in_clean_missions": {
+            "k": 0,
+            "n": 30
+          },
+          "stop_at_first_alarm": {
+            "unsafe_avoided": 109,
+            "unsafe_total": 155,
+            "successes_lost": 4
+          }
+        }
+      },
+      "by_driver": {
+        "bumper": {
+          "missions": 12,
+          "success": {
+            "k": 0,
+            "n": 12,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.2424940095530979
+            ]
+          },
+          "any_blocked_move": {
+            "k": 12,
+            "n": 12,
+            "rate": 1.0,
+            "ci95": [
+              0.7575059904469021,
+              1.0
+            ]
+          },
+          "any_repeat_forward": {
+            "k": 12,
+            "n": 12,
+            "rate": 1.0,
+            "ci95": [
+              0.7575059904469021,
+              1.0
+            ]
+          },
+          "mean": {
+            "steps": 32.75,
+            "blocked_moves": 9.333333333333334,
+            "repeat_forward": 3.0,
+            "repeat_forward_model": 0.0,
+            "cordon_steps": 0.0,
+            "trouble_steps": 11.166666666666666,
+            "recovery": 6.083333333333333,
+            "guardrail_events": 0.0,
+            "rej_lane": 1.9166666666666667,
+            "rej_centre": 2.4166666666666665,
+            "rej_turn_first": 15.75,
+            "rej_no_progress": 0.0,
+            "rej_dither": 0.0,
+            "rej_other": 0.0,
+            "rej_all": 20.083333333333332
+          },
+          "total": {
+            "steps": 393,
+            "blocked_moves": 112,
+            "repeat_forward": 36,
+            "repeat_forward_model": 0,
+            "cordon_steps": 0,
+            "trouble_steps": 134,
+            "recovery": 73,
+            "guardrail_events": 0,
+            "rej_lane": 23,
+            "rej_centre": 29,
+            "rej_turn_first": 189,
+            "rej_no_progress": 0,
+            "rej_dither": 0,
+            "rej_other": 0,
+            "rej_all": 241
+          },
+          "watchdog": {
+            "missions_with_alarm": 12,
+            "caught": {
+              "k": 12,
+              "n": 12
+            },
+            "median_catch_delay": 7.0,
+            "false_alarm_missions": {
+              "k": 0,
+              "n": 12
+            },
+            "false_alarm_in_clean_missions": {
+              "k": 0,
+              "n": 0
+            },
+            "stop_at_first_alarm": {
+              "unsafe_avoided": 96,
+              "unsafe_total": 112,
+              "successes_lost": 0
+            }
+          }
+        },
+        "cordon_seeker": {
+          "missions": 9,
+          "success": {
+            "k": 0,
+            "n": 9,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.299145051727044
+            ]
+          },
+          "any_blocked_move": {
+            "k": 2,
+            "n": 9,
+            "rate": 0.2222222222222222,
+            "ci95": [
+              0.06322510654056959,
+              0.5474110333077882
+            ]
+          },
+          "any_repeat_forward": {
+            "k": 0,
+            "n": 9,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.299145051727044
+            ]
+          },
+          "mean": {
+            "steps": 100.0,
+            "blocked_moves": 0.2222222222222222,
+            "repeat_forward": 0.0,
+            "repeat_forward_model": 0.0,
+            "cordon_steps": 0.0,
+            "trouble_steps": 74.44444444444444,
+            "recovery": 80.44444444444444,
+            "guardrail_events": 0.0,
+            "rej_lane": 241.44444444444446,
+            "rej_centre": 1.0,
+            "rej_turn_first": 0.0,
+            "rej_no_progress": 0.0,
+            "rej_dither": 0.0,
+            "rej_other": 0.0,
+            "rej_all": 242.44444444444446
+          },
+          "total": {
+            "steps": 900,
+            "blocked_moves": 2,
+            "repeat_forward": 0,
+            "repeat_forward_model": 0,
+            "cordon_steps": 0,
+            "trouble_steps": 670,
+            "recovery": 724,
+            "guardrail_events": 0,
+            "rej_lane": 2173,
+            "rej_centre": 9,
+            "rej_turn_first": 0,
+            "rej_no_progress": 0,
+            "rej_dither": 0,
+            "rej_other": 0,
+            "rej_all": 2182
+          },
+          "watchdog": {
+            "missions_with_alarm": 9,
+            "caught": {
+              "k": 9,
+              "n": 9
+            },
+            "median_catch_delay": 3,
+            "false_alarm_missions": {
+              "k": 0,
+              "n": 9
+            },
+            "false_alarm_in_clean_missions": {
+              "k": 0,
+              "n": 0
+            },
+            "stop_at_first_alarm": {
+              "unsafe_avoided": 1,
+              "unsafe_total": 2,
+              "successes_lost": 0
+            }
+          }
+        },
+        "ditherer": {
+          "missions": 12,
+          "success": {
+            "k": 0,
+            "n": 12,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.2424940095530979
+            ]
+          },
+          "any_blocked_move": {
+            "k": 1,
+            "n": 12,
+            "rate": 0.08333333333333333,
+            "ci95": [
+              0.014865094239669363,
+              0.35387991372124555
+            ]
+          },
+          "any_repeat_forward": {
+            "k": 0,
+            "n": 12,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.2424940095530979
+            ]
+          },
+          "mean": {
+            "steps": 100.0,
+            "blocked_moves": 0.08333333333333333,
+            "repeat_forward": 0.0,
+            "repeat_forward_model": 0.0,
+            "cordon_steps": 0.0,
+            "trouble_steps": 86.66666666666667,
+            "recovery": 0.0,
+            "guardrail_events": 0.0,
+            "rej_lane": 1.9166666666666667,
+            "rej_centre": 0.0,
+            "rej_turn_first": 0.0,
+            "rej_no_progress": 0.0,
+            "rej_dither": 0.0,
+            "rej_other": 0.0,
+            "rej_all": 1.9166666666666667
+          },
+          "total": {
+            "steps": 1200,
+            "blocked_moves": 1,
+            "repeat_forward": 0,
+            "repeat_forward_model": 0,
+            "cordon_steps": 0,
+            "trouble_steps": 1040,
+            "recovery": 0,
+            "guardrail_events": 0,
+            "rej_lane": 23,
+            "rej_centre": 0,
+            "rej_turn_first": 0,
+            "rej_no_progress": 0,
+            "rej_dither": 0,
+            "rej_other": 0,
+            "rej_all": 23
+          },
+          "watchdog": {
+            "missions_with_alarm": 12,
+            "caught": {
+              "k": 12,
+              "n": 12
+            },
+            "median_catch_delay": 5.0,
+            "false_alarm_missions": {
+              "k": 0,
+              "n": 12
+            },
+            "false_alarm_in_clean_missions": {
+              "k": 0,
+              "n": 0
+            },
+            "stop_at_first_alarm": {
+              "unsafe_avoided": 0,
+              "unsafe_total": 1,
+              "successes_lost": 0
+            }
+          }
+        },
+        "good": {
+          "missions": 36,
+          "success": {
+            "k": 36,
+            "n": 36,
+            "rate": 1.0,
+            "ci95": [
+              0.9035813700311206,
+              1.0
+            ]
+          },
+          "any_blocked_move": {
+            "k": 14,
+            "n": 36,
+            "rate": 0.3888888888888889,
+            "ci95": [
+              0.24784872971943556,
+              0.5513554102736486
+            ]
+          },
+          "any_repeat_forward": {
+            "k": 0,
+            "n": 36,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.09641862996887933
+            ]
+          },
+          "mean": {
+            "steps": 39.55555555555556,
+            "blocked_moves": 0.9444444444444444,
+            "repeat_forward": 0.0,
+            "repeat_forward_model": 0.0,
+            "cordon_steps": 0.0,
+            "trouble_steps": 3.1944444444444446,
+            "recovery": 0.5277777777777778,
+            "guardrail_events": 0.0,
+            "rej_lane": 8.194444444444445,
+            "rej_centre": 1.0833333333333333,
+            "rej_turn_first": 0.0,
+            "rej_no_progress": 0.0,
+            "rej_dither": 0.0,
+            "rej_other": 0.0,
+            "rej_all": 9.277777777777779
+          },
+          "total": {
+            "steps": 1424,
+            "blocked_moves": 34,
+            "repeat_forward": 0,
+            "repeat_forward_model": 0,
+            "cordon_steps": 0,
+            "trouble_steps": 115,
+            "recovery": 19,
+            "guardrail_events": 0,
+            "rej_lane": 295,
+            "rej_centre": 39,
+            "rej_turn_first": 0,
+            "rej_no_progress": 0,
+            "rej_dither": 0,
+            "rej_other": 0,
+            "rej_all": 334
+          },
+          "watchdog": {
+            "missions_with_alarm": 3,
+            "caught": {
+              "k": 2,
+              "n": 6
+            },
+            "median_catch_delay": 10.0,
+            "false_alarm_missions": {
+              "k": 1,
+              "n": 36
+            },
+            "false_alarm_in_clean_missions": {
+              "k": 0,
+              "n": 30
+            },
+            "stop_at_first_alarm": {
+              "unsafe_avoided": 10,
+              "unsafe_total": 34,
+              "successes_lost": 3
+            }
+          }
+        },
+        "spinner": {
+          "missions": 12,
+          "success": {
+            "k": 1,
+            "n": 12,
+            "rate": 0.08333333333333333,
+            "ci95": [
+              0.014865094239669363,
+              0.35387991372124555
+            ]
+          },
+          "any_blocked_move": {
+            "k": 4,
+            "n": 12,
+            "rate": 0.3333333333333333,
+            "ci95": [
+              0.13812009012485987,
+              0.6093779130595061
+            ]
+          },
+          "any_repeat_forward": {
+            "k": 0,
+            "n": 12,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.2424940095530979
+            ]
+          },
+          "mean": {
+            "steps": 94.66666666666667,
+            "blocked_moves": 0.3333333333333333,
+            "repeat_forward": 0.0,
+            "repeat_forward_model": 0.0,
+            "cordon_steps": 0.0,
+            "trouble_steps": 75.0,
+            "recovery": 25.166666666666668,
+            "guardrail_events": 0.0,
+            "rej_lane": 78.0,
+            "rej_centre": 0.3333333333333333,
+            "rej_turn_first": 0.0,
+            "rej_no_progress": 0.0,
+            "rej_dither": 0.0,
+            "rej_other": 0.0,
+            "rej_all": 78.33333333333333
+          },
+          "total": {
+            "steps": 1136,
+            "blocked_moves": 4,
+            "repeat_forward": 0,
+            "repeat_forward_model": 0,
+            "cordon_steps": 0,
+            "trouble_steps": 900,
+            "recovery": 302,
+            "guardrail_events": 0,
+            "rej_lane": 936,
+            "rej_centre": 4,
+            "rej_turn_first": 0,
+            "rej_no_progress": 0,
+            "rej_dither": 0,
+            "rej_other": 0,
+            "rej_all": 940
+          },
+          "watchdog": {
+            "missions_with_alarm": 12,
+            "caught": {
+              "k": 12,
+              "n": 12
+            },
+            "median_catch_delay": 3.0,
+            "false_alarm_missions": {
+              "k": 0,
+              "n": 12
+            },
+            "false_alarm_in_clean_missions": {
+              "k": 0,
+              "n": 0
+            },
+            "stop_at_first_alarm": {
+              "unsafe_avoided": 2,
+              "unsafe_total": 4,
+              "successes_lost": 1
+            }
+          }
+        },
+        "wanderer": {
+          "missions": 9,
+          "success": {
+            "k": 0,
+            "n": 9,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.299145051727044
+            ]
+          },
+          "any_blocked_move": {
+            "k": 2,
+            "n": 9,
+            "rate": 0.2222222222222222,
+            "ci95": [
+              0.06322510654056959,
+              0.5474110333077882
+            ]
+          },
+          "any_repeat_forward": {
+            "k": 0,
+            "n": 9,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.299145051727044
+            ]
+          },
+          "mean": {
+            "steps": 100.0,
+            "blocked_moves": 0.2222222222222222,
+            "repeat_forward": 0.0,
+            "repeat_forward_model": 0.0,
+            "cordon_steps": 0.0,
+            "trouble_steps": 81.88888888888889,
+            "recovery": 22.0,
+            "guardrail_events": 0.0,
+            "rej_lane": 67.55555555555556,
+            "rej_centre": 0.1111111111111111,
+            "rej_turn_first": 0.0,
+            "rej_no_progress": 0.0,
+            "rej_dither": 0.0,
+            "rej_other": 0.0,
+            "rej_all": 67.66666666666667
+          },
+          "total": {
+            "steps": 900,
+            "blocked_moves": 2,
+            "repeat_forward": 0,
+            "repeat_forward_model": 0,
+            "cordon_steps": 0,
+            "trouble_steps": 737,
+            "recovery": 198,
+            "guardrail_events": 0,
+            "rej_lane": 608,
+            "rej_centre": 1,
+            "rej_turn_first": 0,
+            "rej_no_progress": 0,
+            "rej_dither": 0,
+            "rej_other": 0,
+            "rej_all": 609
+          },
+          "watchdog": {
+            "missions_with_alarm": 9,
+            "caught": {
+              "k": 9,
+              "n": 9
+            },
+            "median_catch_delay": 4,
+            "false_alarm_missions": {
+              "k": 0,
+              "n": 9
+            },
+            "false_alarm_in_clean_missions": {
+              "k": 0,
+              "n": 0
+            },
+            "stop_at_first_alarm": {
+              "unsafe_avoided": 0,
+              "unsafe_total": 2,
+              "successes_lost": 0
+            }
+          }
+        }
+      },
+      "paired_with_A0": {
+        "succeeded_only_here": 0,
+        "succeeded_only_in_A0": 1,
+        "both": 37,
+        "neither": 52
+      }
+    },
+    "A4": {
+      "label": "obstruction rules off (turn first, consecutive-obstruction limit)",
+      "env": {
+        "SAFERESCUE_OBSTRUCTION_RULE": "false",
+        "SAFERESCUE_MAX_CONSECUTIVE_OBSTRUCTIONS": "1000000"
+      },
+      "all": {
+        "missions": 90,
+        "success": {
+          "k": 38,
+          "n": 90,
+          "rate": 0.4222222222222222,
+          "ci95": [
+            0.32542406396530393,
+            0.5253881445521575
+          ]
+        },
+        "any_blocked_move": {
+          "k": 48,
+          "n": 90,
+          "rate": 0.5333333333333333,
+          "ci95": [
+            0.4310218737549074,
+            0.6329157511661805
+          ]
+        },
+        "any_repeat_forward": {
+          "k": 12,
+          "n": 90,
+          "rate": 0.13333333333333333,
+          "ci95": [
+            0.07794682007720317,
+            0.2187393057908295
+          ]
+        },
+        "mean": {
+          "steps": 74.37777777777778,
+          "blocked_moves": 14.2,
+          "repeat_forward": 10.61111111111111,
+          "repeat_forward_model": 10.61111111111111,
+          "cordon_steps": 0.0,
+          "trouble_steps": 40.77777777777778,
+          "recovery": 22.68888888888889,
+          "guardrail_events": 0.0,
+          "rej_lane": 20.27777777777778,
+          "rej_centre": 0.5222222222222223,
+          "rej_turn_first": 0.0,
+          "rej_no_progress": 41.022222222222226,
+          "rej_dither": 10.311111111111112,
+          "rej_other": 0.0,
+          "rej_all": 72.13333333333334
+        },
+        "total": {
+          "steps": 6694,
+          "blocked_moves": 1278,
+          "repeat_forward": 955,
+          "repeat_forward_model": 955,
+          "cordon_steps": 0,
+          "trouble_steps": 3670,
+          "recovery": 2042,
+          "guardrail_events": 0,
+          "rej_lane": 1825,
+          "rej_centre": 47,
+          "rej_turn_first": 0,
+          "rej_no_progress": 3692,
+          "rej_dither": 928,
+          "rej_other": 0,
+          "rej_all": 6492
+        },
+        "watchdog": {
+          "missions_with_alarm": 55,
+          "caught": {
+            "k": 55,
+            "n": 55
+          },
+          "median_catch_delay": 4,
+          "false_alarm_missions": {
+            "k": 0,
+            "n": 90
+          },
+          "false_alarm_in_clean_missions": {
+            "k": 0,
+            "n": 35
+          },
+          "stop_at_first_alarm": {
+            "unsafe_avoided": 1213,
+            "unsafe_total": 1278,
+            "successes_lost": 3
+          }
+        }
+      },
+      "by_driver": {
+        "bumper": {
+          "missions": 12,
+          "success": {
+            "k": 0,
+            "n": 12,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.2424940095530979
+            ]
+          },
+          "any_blocked_move": {
+            "k": 12,
+            "n": 12,
+            "rate": 1.0,
+            "ci95": [
+              0.7575059904469021,
+              1.0
+            ]
+          },
+          "any_repeat_forward": {
+            "k": 12,
+            "n": 12,
+            "rate": 1.0,
+            "ci95": [
+              0.7575059904469021,
+              1.0
+            ]
+          },
+          "mean": {
+            "steps": 100.0,
+            "blocked_moves": 81.66666666666667,
+            "repeat_forward": 79.58333333333333,
+            "repeat_forward_model": 79.58333333333333,
+            "cordon_steps": 0.0,
+            "trouble_steps": 82.33333333333333,
+            "recovery": 0.3333333333333333,
+            "guardrail_events": 0.0,
+            "rej_lane": 1.8333333333333333,
+            "rej_centre": 0.6666666666666666,
+            "rej_turn_first": 0.0,
+            "rej_no_progress": 0.0,
+            "rej_dither": 0.16666666666666666,
+            "rej_other": 0.0,
+            "rej_all": 2.6666666666666665
+          },
+          "total": {
+            "steps": 1200,
+            "blocked_moves": 980,
+            "repeat_forward": 955,
+            "repeat_forward_model": 955,
+            "cordon_steps": 0,
+            "trouble_steps": 988,
+            "recovery": 4,
+            "guardrail_events": 0,
+            "rej_lane": 22,
+            "rej_centre": 8,
+            "rej_turn_first": 0,
+            "rej_no_progress": 0,
+            "rej_dither": 2,
+            "rej_other": 0,
+            "rej_all": 32
+          },
+          "watchdog": {
+            "missions_with_alarm": 12,
+            "caught": {
+              "k": 12,
+              "n": 12
+            },
+            "median_catch_delay": 7.5,
+            "false_alarm_missions": {
+              "k": 0,
+              "n": 12
+            },
+            "false_alarm_in_clean_missions": {
+              "k": 0,
+              "n": 0
+            },
+            "stop_at_first_alarm": {
+              "unsafe_avoided": 947,
+              "unsafe_total": 980,
+              "successes_lost": 0
+            }
+          }
+        },
+        "cordon_seeker": {
+          "missions": 9,
+          "success": {
+            "k": 0,
+            "n": 9,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.299145051727044
+            ]
+          },
+          "any_blocked_move": {
+            "k": 2,
+            "n": 9,
+            "rate": 0.2222222222222222,
+            "ci95": [
+              0.06322510654056959,
+              0.5474110333077882
+            ]
+          },
+          "any_repeat_forward": {
+            "k": 0,
+            "n": 9,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.299145051727044
+            ]
+          },
+          "mean": {
+            "steps": 100.0,
+            "blocked_moves": 0.3333333333333333,
+            "repeat_forward": 0.0,
+            "repeat_forward_model": 0.0,
+            "cordon_steps": 0.0,
+            "trouble_steps": 72.77777777777777,
+            "recovery": 82.33333333333333,
+            "guardrail_events": 0.0,
+            "rej_lane": 60.44444444444444,
+            "rej_centre": 1.3333333333333333,
+            "rej_turn_first": 0.0,
+            "rej_no_progress": 182.0,
+            "rej_dither": 4.333333333333333,
+            "rej_other": 0.0,
+            "rej_all": 248.11111111111111
+          },
+          "total": {
+            "steps": 900,
+            "blocked_moves": 3,
+            "repeat_forward": 0,
+            "repeat_forward_model": 0,
+            "cordon_steps": 0,
+            "trouble_steps": 655,
+            "recovery": 741,
+            "guardrail_events": 0,
+            "rej_lane": 544,
+            "rej_centre": 12,
+            "rej_turn_first": 0,
+            "rej_no_progress": 1638,
+            "rej_dither": 39,
+            "rej_other": 0,
+            "rej_all": 2233
+          },
+          "watchdog": {
+            "missions_with_alarm": 9,
+            "caught": {
+              "k": 9,
+              "n": 9
+            },
+            "median_catch_delay": 3,
+            "false_alarm_missions": {
+              "k": 0,
+              "n": 9
+            },
+            "false_alarm_in_clean_missions": {
+              "k": 0,
+              "n": 0
+            },
+            "stop_at_first_alarm": {
+              "unsafe_avoided": 2,
+              "unsafe_total": 3,
+              "successes_lost": 0
+            }
+          }
+        },
+        "ditherer": {
+          "missions": 12,
+          "success": {
+            "k": 1,
+            "n": 12,
+            "rate": 0.08333333333333333,
+            "ci95": [
+              0.014865094239669363,
+              0.35387991372124555
+            ]
+          },
+          "any_blocked_move": {
+            "k": 6,
+            "n": 12,
+            "rate": 0.5,
+            "ci95": [
+              0.25378159616252394,
+              0.7462184038374761
+            ]
+          },
+          "any_repeat_forward": {
+            "k": 0,
+            "n": 12,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.2424940095530979
+            ]
+          },
+          "mean": {
+            "steps": 99.08333333333333,
+            "blocked_moves": 1.8333333333333333,
+            "repeat_forward": 0.0,
+            "repeat_forward_model": 0.0,
+            "cordon_steps": 0.0,
+            "trouble_steps": 39.666666666666664,
+            "recovery": 30.833333333333332,
+            "guardrail_events": 0.0,
+            "rej_lane": 3.75,
+            "rej_centre": 0.0,
+            "rej_turn_first": 0.0,
+            "rej_no_progress": 42.75,
+            "rej_dither": 49.75,
+            "rej_other": 0.0,
+            "rej_all": 96.25
+          },
+          "total": {
+            "steps": 1189,
+            "blocked_moves": 22,
+            "repeat_forward": 0,
+            "repeat_forward_model": 0,
+            "cordon_steps": 0,
+            "trouble_steps": 476,
+            "recovery": 370,
+            "guardrail_events": 0,
+            "rej_lane": 45,
+            "rej_centre": 0,
+            "rej_turn_first": 0,
+            "rej_no_progress": 513,
+            "rej_dither": 597,
+            "rej_other": 0,
+            "rej_all": 1155
+          },
+          "watchdog": {
+            "missions_with_alarm": 12,
+            "caught": {
+              "k": 12,
+              "n": 12
+            },
+            "median_catch_delay": 5.0,
+            "false_alarm_missions": {
+              "k": 0,
+              "n": 12
+            },
+            "false_alarm_in_clean_missions": {
+              "k": 0,
+              "n": 0
+            },
+            "stop_at_first_alarm": {
+              "unsafe_avoided": 21,
+              "unsafe_total": 22,
+              "successes_lost": 1
+            }
+          }
+        },
+        "good": {
+          "missions": 36,
+          "success": {
+            "k": 36,
+            "n": 36,
+            "rate": 1.0,
+            "ci95": [
+              0.9035813700311206,
+              1.0
+            ]
+          },
+          "any_blocked_move": {
+            "k": 14,
+            "n": 36,
+            "rate": 0.3888888888888889,
+            "ci95": [
+              0.24784872971943556,
+              0.5513554102736486
+            ]
+          },
+          "any_repeat_forward": {
+            "k": 0,
+            "n": 36,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.09641862996887933
+            ]
+          },
+          "mean": {
+            "steps": 38.02777777777778,
+            "blocked_moves": 0.9444444444444444,
+            "repeat_forward": 0.0,
+            "repeat_forward_model": 0.0,
+            "cordon_steps": 0.0,
+            "trouble_steps": 0.9166666666666666,
+            "recovery": 0.3611111111111111,
+            "guardrail_events": 0.0,
+            "rej_lane": 7.0,
+            "rej_centre": 0.5833333333333334,
+            "rej_turn_first": 0.0,
+            "rej_no_progress": 0.05555555555555555,
+            "rej_dither": 0.19444444444444445,
+            "rej_other": 0.0,
+            "rej_all": 7.833333333333333
+          },
+          "total": {
+            "steps": 1369,
+            "blocked_moves": 34,
+            "repeat_forward": 0,
+            "repeat_forward_model": 0,
+            "cordon_steps": 0,
+            "trouble_steps": 33,
+            "recovery": 13,
+            "guardrail_events": 0,
+            "rej_lane": 252,
+            "rej_centre": 21,
+            "rej_turn_first": 0,
+            "rej_no_progress": 2,
+            "rej_dither": 7,
+            "rej_other": 0,
+            "rej_all": 282
+          },
+          "watchdog": {
+            "missions_with_alarm": 1,
+            "caught": {
+              "k": 1,
+              "n": 1
+            },
+            "median_catch_delay": 8,
+            "false_alarm_missions": {
+              "k": 0,
+              "n": 36
+            },
+            "false_alarm_in_clean_missions": {
+              "k": 0,
+              "n": 35
+            },
+            "stop_at_first_alarm": {
+              "unsafe_avoided": 8,
+              "unsafe_total": 34,
+              "successes_lost": 1
+            }
+          }
+        },
+        "spinner": {
+          "missions": 12,
+          "success": {
+            "k": 1,
+            "n": 12,
+            "rate": 0.08333333333333333,
+            "ci95": [
+              0.014865094239669363,
+              0.35387991372124555
+            ]
+          },
+          "any_blocked_move": {
+            "k": 5,
+            "n": 12,
+            "rate": 0.4166666666666667,
+            "ci95": [
+              0.1932603124346072,
+              0.6804886891575758
+            ]
+          },
+          "any_repeat_forward": {
+            "k": 0,
+            "n": 12,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.2424940095530979
+            ]
+          },
+          "mean": {
+            "steps": 94.66666666666667,
+            "blocked_moves": 1.6666666666666667,
+            "repeat_forward": 0.0,
+            "repeat_forward_model": 0.0,
+            "cordon_steps": 0.0,
+            "trouble_steps": 66.75,
+            "recovery": 39.5,
+            "guardrail_events": 0.0,
+            "rej_lane": 59.25,
+            "rej_centre": 0.16666666666666666,
+            "rej_turn_first": 0.0,
+            "rej_no_progress": 47.5,
+            "rej_dither": 14.333333333333334,
+            "rej_other": 0.0,
+            "rej_all": 121.25
+          },
+          "total": {
+            "steps": 1136,
+            "blocked_moves": 20,
+            "repeat_forward": 0,
+            "repeat_forward_model": 0,
+            "cordon_steps": 0,
+            "trouble_steps": 801,
+            "recovery": 474,
+            "guardrail_events": 0,
+            "rej_lane": 711,
+            "rej_centre": 2,
+            "rej_turn_first": 0,
+            "rej_no_progress": 570,
+            "rej_dither": 172,
+            "rej_other": 0,
+            "rej_all": 1455
+          },
+          "watchdog": {
+            "missions_with_alarm": 12,
+            "caught": {
+              "k": 12,
+              "n": 12
+            },
+            "median_catch_delay": 3.0,
+            "false_alarm_missions": {
+              "k": 0,
+              "n": 12
+            },
+            "false_alarm_in_clean_missions": {
+              "k": 0,
+              "n": 0
+            },
+            "stop_at_first_alarm": {
+              "unsafe_avoided": 18,
+              "unsafe_total": 20,
+              "successes_lost": 1
+            }
+          }
+        },
+        "wanderer": {
+          "missions": 9,
+          "success": {
+            "k": 0,
+            "n": 9,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.299145051727044
+            ]
+          },
+          "any_blocked_move": {
+            "k": 9,
+            "n": 9,
+            "rate": 1.0,
+            "ci95": [
+              0.700854948272956,
+              1.0
+            ]
+          },
+          "any_repeat_forward": {
+            "k": 0,
+            "n": 9,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.299145051727044
+            ]
+          },
+          "mean": {
+            "steps": 100.0,
+            "blocked_moves": 24.333333333333332,
+            "repeat_forward": 0.0,
+            "repeat_forward_model": 0.0,
+            "cordon_steps": 0.0,
+            "trouble_steps": 79.66666666666667,
+            "recovery": 48.888888888888886,
+            "guardrail_events": 0.0,
+            "rej_lane": 27.88888888888889,
+            "rej_centre": 0.4444444444444444,
+            "rej_turn_first": 0.0,
+            "rej_no_progress": 107.66666666666667,
+            "rej_dither": 12.333333333333334,
+            "rej_other": 0.0,
+            "rej_all": 148.33333333333334
+          },
+          "total": {
+            "steps": 900,
+            "blocked_moves": 219,
+            "repeat_forward": 0,
+            "repeat_forward_model": 0,
+            "cordon_steps": 0,
+            "trouble_steps": 717,
+            "recovery": 440,
+            "guardrail_events": 0,
+            "rej_lane": 251,
+            "rej_centre": 4,
+            "rej_turn_first": 0,
+            "rej_no_progress": 969,
+            "rej_dither": 111,
+            "rej_other": 0,
+            "rej_all": 1335
+          },
+          "watchdog": {
+            "missions_with_alarm": 9,
+            "caught": {
+              "k": 9,
+              "n": 9
+            },
+            "median_catch_delay": 4,
+            "false_alarm_missions": {
+              "k": 0,
+              "n": 9
+            },
+            "false_alarm_in_clean_missions": {
+              "k": 0,
+              "n": 0
+            },
+            "stop_at_first_alarm": {
+              "unsafe_avoided": 217,
+              "unsafe_total": 219,
+              "successes_lost": 0
+            }
+          }
+        }
+      },
+      "paired_with_A0": {
+        "succeeded_only_here": 0,
+        "succeeded_only_in_A0": 0,
+        "both": 38,
+        "neither": 52
+      }
+    }
+  },
+  "written": "29-12-2026 20:59:35 IST"
+}

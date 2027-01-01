@@ -1,0 +1,41 @@
+# DEC-045 (E5): the test suites on every push and pull request. Neither Unity nor the Colab model is needed: the tests
+# use a fake robot, a scripted model and a fake Unity client; the real station-detector model runs on the CPU.
+name: tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      YOLO_OFFLINE: "1"   # ultralytics: no network checks and no usage reporting
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            research/requirements.txt
+      - name: System libraries for OpenCV (used by ultralytics)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgl1 libglib2.0-0
+      - name: CPU-only PyTorch (the default build brings CUDA libraries the tests do not need)
+        run: python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+      - name: Backend and research requirements
+        run: python -m pip install -r backend/requirements.txt -r research/requirements.txt
+      - name: Backend tests
+        working-directory: backend
+        run: python -m pytest -q
+      - name: Research tests (Phase 7 monitors, Phase 8 ablation tools)
+        run: python -m pytest -q research/watchdog/tests research/ablation/tests
